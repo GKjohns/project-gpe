@@ -56,7 +56,7 @@ export interface NightlyDeps {
   now?: () => Date
 }
 
-/** Nightly runs started inside the window, oldest first, with their paper. */
+/** Papers with a nightly run started inside the window (each with its newest run), oldest first. */
 async function recentNightly(now: Date, siteUrl: string): Promise<NightlyStarted[]> {
   const supa = useSupabase()
   const cutoff = new Date(now.getTime() - NIGHTLY_WINDOW_MS).toISOString()
@@ -67,7 +67,9 @@ async function recentNightly(now: Date, siteUrl: string): Promise<NightlyStarted
   }
   const papers = must(await supa.from('papers').select('id, slug, title').in('id', runs.map(r => r.paper_id)))
   const byId = new Map(papers.map(p => [p.id, p]))
-  return runs.flatMap((r) => {
+  // One per paper, its newest run: a retry of a nightly run is the same digest, not another one against the cap.
+  const latest = [...new Map(runs.map(r => [r.paper_id, r])).values()]
+  return latest.flatMap((r) => {
     const p = byId.get(r.paper_id)
     return p ? [{ runId: r.id, slug: p.slug, title: p.title, dir: (r.metrics as unknown as { nightly: NightlyMeta }).nightly.dir, url: `${siteUrl}/${p.slug}` }] : []
   })
@@ -146,16 +148,21 @@ export async function runNightly(opts: NightlyOptions, deps: NightlyDeps): Promi
   // A dir that got a paper since it was queued (by hand, or on an earlier night) leaves pending.
   let queue: NightlyQueue = enqueueNew(opts.dryRun ? report.preview!.queue : await loadQueue(), { newDirs: [], paperDirs: await paperDirs(), now: now().toISOString() })
   // What this call decides; applied to a fresh read of the queue at the end, not to the snapshot above.
-  const settled: { started: string[], dropped: { dir: string, score: number, reason: string }[], scored: { dir: string, score: number, reason: string }[] } = { started: [], dropped: [], scored: [] }
+  let settled: { started: string[], dropped: { dir: string, score: number, reason: string }[], scored: { dir: string, score: number, reason: string }[] } = { started: [], dropped: [], scored: [] }
+  // Applies what has been decided so far and forgets it, so it can run twice: once before any digest starts (scores
+  // and drops are safe before money is spent) and once after (the started dirs leave pending).
   const persist = async () => {
+    const decided = { ...settled, now: now().toISOString() }
     if (opts.dryRun) {
-      queue = settleQueue(queue, { ...settled, now: now().toISOString() })
+      queue = settleQueue(queue, decided)
     } else {
       // Re-read before writing: the scoring call takes a while, and a sync that enqueued meanwhile must not be overwritten.
       const fresh = enqueueNew(await loadQueue(), { newDirs: [], paperDirs: await paperDirs(), now: now().toISOString() })
-      queue = settleQueue(fresh, { ...settled, now: now().toISOString() })
-      await saveQueue(queue)
+      const next = settleQueue(fresh, decided)
+      await saveQueue(next)
+      queue = next
     }
+    settled = { started: [], dropped: [], scored: [] }
   }
 
   // The cap is per night, not per call: a retry after a timeout finds the first call's runs here and starts no more.
@@ -193,6 +200,8 @@ export async function runNightly(opts: NightlyOptions, deps: NightlyDeps): Promi
       await persist()
       throw new NightlyUnavailableError('INNGEST_EVENT_KEY is not set, so a digest cannot start; the queue was scored and nothing was started')
     } else {
+      // Before the first paid start: a queue that cannot be saved fails the call here, with nothing started.
+      await persist()
       let stopped: string | null = null
       for (const candidate of candidates.filter(c => c.decision === 'started')) {
         if (stopped) {
@@ -219,7 +228,17 @@ export async function runNightly(opts: NightlyOptions, deps: NightlyDeps): Promi
       }
     }
   }
-  await persist()
+  try {
+    await persist()
+  } catch (err) {
+    if (!started.length || opts.dryRun) {
+      throw err
+    }
+    // Digests are running and the caller must hear about them. The started dirs have papers now, so the next call's
+    // prune removes them from pending even though this write failed.
+    console.error(`[proofmap] nightly: digests started but the queue could not be saved: ${err instanceof Error ? err.message : String(err)}`)
+    queue = settleQueue(queue, { ...settled, now: now().toISOString() })
+  }
   return {
     catalog: { sha: report.sha, previousSha: report.previousSha, changed: report.sha !== report.previousSha, newManuscripts: report.newManuscripts.length },
     queue: { pending: queue.pending.length, dropped: queue.dropped.length },

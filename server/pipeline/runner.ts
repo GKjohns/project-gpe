@@ -12,7 +12,15 @@ export interface StepRunner {
   waitForEvent<T>(name: string, opts: { match: Record<string, unknown>, timeoutMs: number }): Promise<T | null>
   sleep(ms: number): Promise<void>
 }
-export interface RunContext { runId: string, paperId: string, profile: Profile, method: StructureMethod, budgetUsd: number }
+export interface RunContext {
+  runId: string
+  paperId: string
+  profile: Profile
+  method: StructureMethod
+  budgetUsd: number
+  /** Nightly runs are unattended: critique's review items are decided by the run itself, with no wait for a person. */
+  autoReview?: boolean
+}
 export type PipelineFn = (ctx: RunContext, step: StepRunner) => Promise<void>
 
 export class BudgetExceeded extends Error {
@@ -199,7 +207,8 @@ export async function beginRun(runId: string): Promise<RunContext | null> {
     paperId: run.paperId,
     profile: run.profile,
     method: run.structureMethod,
-    budgetUsd: run.budgetUsd
+    budgetUsd: run.budgetUsd,
+    ...(run.metrics?.nightly ? { autoReview: true } : {})
   }
   await appendEvent(runId, 'run', 'info', 'run started', { profile: ctx.profile, method: ctx.method })
   return ctx

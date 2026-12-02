@@ -5,16 +5,19 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nightlyBodySchema } from '../shared/schemas'
 import type { PaperDigest } from '../shared/types'
-import { DROPPED_MAX, NIGHTLY_QUEUE_KEY, enqueueNew, parseQueue, settleQueue } from '../server/catalog/queue'
+import { DROPPED_MAX, NIGHTLY_QUEUE_KEY, enqueueNew, parseQueue, saveQueue, settleQueue } from '../server/catalog/queue'
 import type { NightlyQueue } from '../server/catalog/queue'
 import { syncCatalog } from '../server/catalog/sync'
 import { toyDigest } from '../server/fixtures/toy-digest'
 import { GONE_REASON, nightlyBudget, nightlyQueue, nightlyRuns, runNightly } from '../server/nightly'
 import { autoPublish, evaluateGates } from '../server/nightly/gates'
-import { scorePrompt } from '../server/nightly/score'
+import { cleanModelText, scorePrompt } from '../server/nightly/score'
 import { selectCandidates, slugFromTitle, uniqueSlug } from '../server/nightly/select'
 import { callObject } from '../server/pipeline/llm'
-import { finishRun } from '../server/pipeline/runner'
+import { beginRun, finishRun } from '../server/pipeline/runner'
+import { autoDecide, critiqueReviewStage } from '../server/pipeline/stages/critique'
+import { retryMetrics } from '../server/utils/runs'
+import { stageOutputs } from '../server/utils/stageOutputs'
 import { startRun } from '../server/utils/dispatch'
 import { bearerToken } from '../server/utils/operator'
 import { failedPaperId } from '../server/utils/startDigest'
@@ -207,28 +210,36 @@ describe('candidate selection', () => {
 describe('slugs', () => {
   it('derives a clean slug from the title', () => {
     expect(slugFromTitle('The Exponential Time Hypothesis is False')).toBe('exponential-time-hypothesis-is-false')
-    expect(slugFromTitle('Erdős\'s unit-distance problem: a counterexample')).toBe('erdos-s-unit-distance-problem-a')
+    expect(slugFromTitle('Erdős\'s unit-distance problem: a counterexample')).toBe('erdoss-unit-distance-problem-a-counterexample')
+    // Possessives stay one word (straight or curly apostrophe), and 60 characters keep the last word whole.
+    expect(slugFromTitle('Paths, trees and grids separate Valiant\'s hierarchy')).toBe('paths-trees-and-grids-separate-valiants-hierarchy')
+    expect(slugFromTitle('Paths, trees and grids separate Valiant’s hierarchy')).toBe('paths-trees-and-grids-separate-valiants-hierarchy')
     expect(slugFromTitle('  The irrationality exponent of $\\pi$ is 2 ')).toBe('irrationality-exponent-of-is-2')
   })
 
-  it('stays within 40 characters, cut at a word, and matches the slug rule', () => {
+  it('stays within 60 characters, cut between words, never ending on a stopword or a short fragment', () => {
     const slug = slugFromTitle('A Fully Polynomial Randomized Approximation Scheme for Perfect Matchings in General Graphs')
-    expect(slug).toBe('fully-polynomial-randomized')
+    expect(slug).toBe('fully-polynomial-randomized-approximation-scheme-for-perfect')
+    // The limit falls inside "hamiltonian": that word goes, then the trailing "for"; "of" and "the" go the same way.
+    expect(slugFromTitle('Superpolynomial arithmetic circuit lower bounds for Hamiltonian cycle')).toBe('superpolynomial-arithmetic-circuit-lower-bounds')
+    expect(slugFromTitle('The logarithmic exponent of integer multiplication on tapes of the multitape kind')).toBe('logarithmic-exponent-of-integer-multiplication-on-tapes')
+    // A title that fits is never trimmed, whatever it ends on.
+    expect(slugFromTitle('The irrationality exponent of pi is 2')).toBe('irrationality-exponent-of-pi-is-2')
     for (const s of [slug, slugFromTitle('x'.repeat(80)), slugFromTitle('∑', 'Some-Dir-October-5-2026'), slugFromTitle('', '')]) {
-      expect(s).toMatch(/^[a-z0-9-]{2,40}$/)
+      expect(s).toMatch(/^[a-z0-9-]{2,60}$/)
       expect(s).not.toMatch(/^-|-$/)
     }
     expect(slugFromTitle('∑', 'Some-Dir-October-5-2026')).toBe('some-dir-october-5-2026')
     expect(slugFromTitle('', '')).toBe('paper')
   })
 
-  it('suffixes a taken or reserved slug, still within 40', () => {
+  it('suffixes a taken or reserved slug, still within 60', () => {
     expect(uniqueSlug('eth', [])).toBe('eth')
     expect(uniqueSlug('eth', ['eth'])).toBe('eth-2')
     expect(uniqueSlug('eth', ['eth', 'eth-2'])).toBe('eth-3')
     expect(uniqueSlug('admin', [])).toBe('admin-2')
-    const long = 'x'.repeat(40)
-    expect(uniqueSlug(long, [long])).toBe(`${'x'.repeat(38)}-2`)
+    const long = 'x'.repeat(60)
+    expect(uniqueSlug(long, [long])).toBe(`${'x'.repeat(58)}-2`)
   })
 })
 
@@ -268,6 +279,12 @@ describe('auto-publish gates', () => {
     expect(failing({ run: goodRun, digest: { ...d(), render: { status: 'arxiv_pdf', pdf_url: '/x', synctex: false, rendered_at: 'now' } }, openReviewItems: 0 })).toEqual(['render'])
     expect(failing({ run: goodRun, digest: { ...d(), render: { status: 'compiled', pdf_url: '/x', synctex: false, rendered_at: 'now' } }, openReviewItems: 0 })).toEqual(['render'])
     expect(failing({ run: goodRun, digest: d(), openReviewItems: 2 })).toEqual(['review'])
+    // Items the run decided itself count as decided; one still open fails, auto-review or not.
+    expect(failing({ run: goodRun, digest: d(), openReviewItems: 1, autoReviewed: 3 })).toEqual(['review'])
+    const review = (n?: number) => evaluateGates({ run: goodRun, digest: d(), openReviewItems: 0, autoReviewed: n }).find(g => g.name === 'review')
+    expect(review(3)).toEqual({ name: 'review', pass: true, detail: '3 items auto-decided' })
+    expect(review(1)!.detail).toBe('1 item auto-decided')
+    expect(review()!.detail).toBe('no open review items')
     expect(failing({ run: goodRun, digest: null, openReviewItems: 0 })).toEqual(['digest_from_run', 'nodes', 'roots', 'headline', 'render'])
   })
 })
@@ -332,6 +349,26 @@ describe('auto-publish when a run finishes', () => {
     paper().public = true
     await finishRun(RUN_ID)
     expect(paper().public).toBe(true)
+  })
+})
+
+describe('model text is made safe for jsonb', () => {
+  it('drops NUL and other control characters, folds whitespace, repairs lone surrogates', () => {
+    expect(cleanModelText('  Proves\u0000 the\u0007 conjecture\tin\nfull.\u001f\u007f ')).toBe('Proves the conjecture in full.')
+    expect(cleanModelText('lone \uD83D surrogate, paired \uD83D\uDE00')).toBe('lone \uFFFD surrogate, paired \uD83D\uDE00')
+  })
+
+  it('scores carry a cleaned reason, and saveQueue strips a NUL from anything that still has one', async () => {
+    await syncCatalog({ fetchImpl: fakeFetch() })
+    forget(PI)
+    mockCall.mockResolvedValue({ object: { scores: [{ id: 1, score: 9, reason: 'Named\u0000 conjecture.\u0001' }] }, usage } as never)
+    const res = await runNightly(nightlyBodySchema.parse({ maxPapers: 0 + 1 }), { siteUrl: SITE, fetchImpl: fakeFetch(SHA2) })
+    expect(res.candidates[0]!.reason).toBe('Named conjecture.')
+    expect((fake.tables.runs![0]!.metrics as { nightly: { reason: string } }).nightly.reason).toBe('Named conjecture.')
+
+    await saveQueue({ pending: [{ dir: 'a', firstSeenAt: 't', score: 8, reason: 'bad\u0000reason' }], dropped: [{ dir: 'b', score: 1, reason: 'x\u0000', at: 't' }] })
+    expect(JSON.stringify(queueRow())).not.toContain('\\u0000')
+    expect(queueRow()).toEqual({ pending: [{ dir: 'a', firstSeenAt: 't', score: 8, reason: 'badreason' }], dropped: [{ dir: 'b', score: 1, reason: 'x', at: 't' }] })
   })
 })
 
@@ -406,7 +443,7 @@ describe('runNightly', () => {
     for (const s of res.started) {
       const p = papers.find(x => x.slug === s.slug)!
       const r = fake.tables.runs!.find(x => x.id === s.runId)!
-      expect(s.slug).toMatch(/^[a-z0-9-]{2,40}$/)
+      expect(s.slug).toMatch(/^[a-z0-9-]{2,60}$/)
       expect(s.url).toBe(`${SITE}/${s.slug}`)
       expect(p).toMatchObject({ public: false, source_kind: 'github', source_ref: `https://github.com/openai/math/tree/main/preprints/${s.dir}/build`, manuscript_dir: s.dir, latest_run_id: s.runId, title: s.title })
       expect(r).toMatchObject({ paper_id: p.id, profile: 'careful', structure_method: 'pipeline', budget_usd: 12, status: 'queued' })
@@ -619,6 +656,76 @@ describe('runNightly', () => {
     expect(ranked.candidates.length).toBeLessThanOrEqual(20)
   })
 
+  it('saves scores and drops before the first digest starts, and still reports the starts if the last save fails', async () => {
+    await seedQueue()
+    scoreBy({ 'irrationality': 9, 'stable coordinate': 8, 'explicit': 2 })
+    const atStart: NightlyQueue[] = []
+    mockStart.mockImplementation(async () => {
+      atStart.push(structuredClone(queueRow()!))
+      return 'local' as never
+    })
+    // The queue write after the starts fails, as it did with a NUL in a reason (Postgres 22P05).
+    const from = fake.client.from.bind(fake.client)
+    let writes = 0
+    vi.spyOn(fake.client, 'from').mockImplementation(((t: string) => {
+      const q = from(t as never) as unknown as Record<string, (...a: unknown[]) => unknown>
+      if (t === 'catalog_meta') {
+        const upsert = q.upsert!.bind(q)
+        q.upsert = (...a: unknown[]) => ((a[0] as { key: string }).key === NIGHTLY_QUEUE_KEY && ++writes >= 3
+          ? Promise.resolve({ data: null, error: { message: 'unsupported Unicode escape sequence', code: '22P05' } })
+          : upsert(...a))
+      }
+      return q
+    }) as never)
+    const res = await runNightly(opts(), deps())
+    // Write 1 is the sync's enqueue, write 2 the scores and drops, write 3 (after the starts) the one that fails.
+    expect(writes).toBe(3)
+    expect(atStart).toHaveLength(2)
+    expect(atStart[0]!.pending.map(p => [p.dir, p.score]).sort()).toEqual([[NONCOORD, 8], [PI, 9]].sort())
+    expect(atStart[0]!.dropped.map(d => d.dir)).toEqual([EXPLICIT])
+    expect(res.started.map(s => s.dir)).toEqual([PI, NONCOORD])
+    expect(res.queue).toEqual({ pending: 0, dropped: 1 })
+    vi.restoreAllMocks()
+    // The failed write left the started dirs pending in the stored row; the next call prunes them (they have papers).
+    expect(queueRow()!.dropped).toHaveLength(1)
+    const next = await runNightly(opts(), deps())
+    expect(queueRow()!.pending).toEqual([])
+    expect(next.started.map(s => s.dir)).toEqual([PI, NONCOORD])
+  })
+
+  it('a queue that cannot be saved fails the call before anything starts', async () => {
+    await seedQueue()
+    scoreBy({ irrationality: 9 })
+    const from = fake.client.from.bind(fake.client)
+    let writes = 0
+    vi.spyOn(fake.client, 'from').mockImplementation(((t: string) => {
+      const q = from(t as never) as unknown as Record<string, (...a: unknown[]) => unknown>
+      if (t === 'catalog_meta') {
+        const upsert = q.upsert!.bind(q)
+        q.upsert = (...a: unknown[]) => ((a[0] as { key: string }).key === NIGHTLY_QUEUE_KEY && ++writes >= 2
+          ? Promise.resolve({ data: null, error: { message: 'unsupported Unicode escape sequence', code: '22P05' } })
+          : upsert(...a))
+      }
+      return q
+    }) as never)
+    await expect(runNightly(opts(), deps())).rejects.toThrow(/22P05/)
+    vi.restoreAllMocks()
+    expect(mockStart).not.toHaveBeenCalled()
+    expect(fake.tables.papers ?? []).toEqual([])
+  })
+
+  it('a retry of a nightly run is the same digest: it does not use up the night\'s cap', async () => {
+    await seedQueue()
+    scoreBy({ 'irrationality': 9, 'stable coordinate': 8, 'explicit': 8.5 })
+    const first = await runNightly(opts({ maxPapers: 1 }), deps())
+    const parent = fake.tables.runs![0]!
+    fake.tables.runs!.push({ ...structuredClone(parent), id: randomUUID(), parent_run_id: parent.id, started_at: new Date(Date.now() + 1000).toISOString() })
+    const second = await runNightly(opts({ maxPapers: 2 }), deps())
+    expect(second.started).toHaveLength(2)
+    expect(second.started[0]).toMatchObject({ dir: first.started[0]!.dir, runId: fake.tables.runs![1]!.id })
+    expect(second.started[1]!.dir).toBe(EXPLICIT)
+  })
+
   it('gives a second paper with the same title the next free slug', async () => {
     await seedQueue()
     scoreBy({ irrationality: 9 })
@@ -708,5 +815,74 @@ describe('GET /api/admin/nightly/queue', () => {
 
   it('is empty before the queue exists', async () => {
     expect(await nightlyQueue(30)).toMatchObject({ pending: [], dropped: [], budget: { weeklyBudgetUsd: 30 } })
+  })
+})
+
+describe('unattended review (nightly runs)', () => {
+  const paperId = '33333333-3333-4333-8333-333333333333'
+  const runId = '44444444-4444-4444-8444-444444444444'
+  const nightly = { autoPublish: true, score: 9, reason: 'r', dir: PI }
+  const fix = (kind: string, target: string[]) => ({ kind, target, note: 'maybe', confidence: 0.6 })
+  function seed(metrics: unknown) {
+    fake = createFakeSupabase({
+      papers: [{ id: paperId, slug: 'p', title: 'p', authors: [], source_kind: 'github', source_ref: 'x', public: false, manuscript_dir: PI, digest: null }],
+      runs: [{ id: runId, paper_id: paperId, parent_run_id: null, status: 'running', stage: 'critique', profile: 'careful', structure_method: 'pipeline', progress: {}, metrics, budget_usd: 10, cost_usd: 0.5, error: null, agent_token: null, started_at: new Date().toISOString(), finished_at: null }],
+      review_items: [
+        { id: randomUUID(), run_id: runId, kind: 'remove_edge', payload: fix('remove_edge', ['thm-main', 'lem-hash']), decision: null, decided_at: null },
+        { id: randomUUID(), run_id: runId, kind: 'drop', payload: fix('drop', ['lem-univariate']), decision: null, decided_at: null },
+        { id: randomUUID(), run_id: runId, kind: 'drop', payload: fix('drop', ['lem-restrict']), decision: 'accept', decided_at: 'earlier' },
+        { id: randomUUID(), run_id: randomUUID(), kind: 'merge', payload: fix('merge', ['a', 'b']), decision: null, decided_at: null }
+      ]
+    })
+    setSupabase(fake.client)
+  }
+
+  it('a nightly run begins with autoReview on; any other run does not', async () => {
+    seed({ nightly })
+    expect(await beginRun(runId)).toMatchObject({ runId, autoReview: true })
+    seed(null)
+    expect(await beginRun(runId)).not.toHaveProperty('autoReview')
+  })
+
+  it('rejects every open item at once, keeps a person\'s decision, and records the tally on the run', async () => {
+    seed({ nightly })
+    expect(await autoDecide(runId)).toBe(2)
+    const mine = fake.tables.review_items!.filter(i => i.run_id === runId)
+    expect(mine.map(i => i.decision)).toEqual(['reject', 'reject', 'accept'])
+    expect(fake.tables.review_items!.at(-1)!.decision).toBeNull()
+    expect((fake.tables.runs![0]!.metrics as { nightly: unknown }).nightly).toEqual({ ...nightly, autoReviewed: { count: 2, decisions: { reject: 2 }, kinds: { remove_edge: 1, drop: 1 } } })
+    expect(fake.tables.run_events!.at(-1)!.message).toContain('2 review items auto-decided')
+    // Repeating (an Inngest step retry) decides nothing more and leaves the tally alone.
+    expect(await autoDecide(runId)).toBe(0)
+    expect((fake.tables.runs![0]!.metrics as { nightly: { autoReviewed: { count: number } } }).nightly.autoReviewed.count).toBe(2)
+  })
+
+  it('the review step of a nightly run discards the undecided fixes and resumes without a person', async () => {
+    seed({ nightly })
+    const nodes = structuredClone(toyDigest.nodes)
+    await stageOutputs.put(runId, 'critique', { nodes, result: { ok: false, fixes: [] }, applied: [], skipped: [], pending: [fix('remove_edge', ['thm-main', 'lem-hash'])], reviewed: false })
+    const accepted = await critiqueReviewStage({ runId, paperId, profile: 'careful', method: 'pipeline', budgetUsd: 10, autoReview: true }, false)
+    // Only a person's accept can apply a fix; the two the run rejected change nothing (node and edge both still there).
+    expect(accepted).toBeLessThanOrEqual(1)
+    const out = await stageOutputs.get<{ nodes: { id: string, deps_paper: string[] }[], reviewed: boolean, pending: unknown[] }>(runId, 'critique')
+    expect(out).toMatchObject({ reviewed: true, pending: [] })
+    expect(out!.nodes.map(n => n.id)).toContain('lem-univariate')
+    expect(out!.nodes.find(n => n.id === 'thm-main')!.deps_paper).toContain('lem-hash')
+    expect(fake.tables.runs![0]!.status).toBe('running')
+    expect(fake.tables.review_items!.filter(i => i.run_id === runId && i.decision === null)).toEqual([])
+  })
+
+  it('a manual run\'s review step decides nothing itself', async () => {
+    seed(null)
+    await stageOutputs.put(runId, 'critique', { nodes: structuredClone(toyDigest.nodes), result: { ok: false, fixes: [] }, applied: [], skipped: [], pending: [], reviewed: false })
+    await critiqueReviewStage({ runId, paperId, profile: 'careful', method: 'pipeline', budgetUsd: 10 }, false)
+    expect(fake.tables.review_items!.filter(i => i.run_id === runId).map(i => i.decision)).toEqual([null, null, 'accept'])
+    expect(fake.tables.runs![0]!.metrics).toBeNull()
+  })
+
+  it('a re-run inherits the nightly flag without the parent\'s outcome', () => {
+    expect(retryMetrics({ calls: 3, nightly: { ...nightly, gates: [{ name: 'review', pass: false, detail: 'x' }], published: false, autoReviewed: { count: 1, decisions: { reject: 1 }, kinds: { drop: 1 } } } } as never)).toEqual({ metrics: { nightly } })
+    expect(retryMetrics({ calls: 3 } as never)).toEqual({})
+    expect(retryMetrics(null)).toEqual({})
   })
 })

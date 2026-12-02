@@ -34,27 +34,42 @@ export function selectCandidates<T extends Scored>(scored: T[], opts: { minScore
   })
 }
 
-/** slugSchema's ceiling. */
-export const SLUG_MAX = 40
+/** Nightly slugs may be longer than the form's 40 (slugSchema): a title cut at 40 loses its last word too often. */
+export const SLUG_MAX = 60
 const LEADING_ARTICLE = /^(?:a|an|the|on)-(?=.)/
+/** Words a cut slug must not end on (nor on any 1 or 2 letter fragment). */
+const STOPWORDS = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'are', 'its', 'not', 'over', 'into', 'via', 'under', 'between', 'their', 'all', 'any', 'has', 'have', 'which', 'whose', 'but', 'nor'])
 
 /** Lowercase ASCII words joined by dashes: accents folded, TeX commands and punctuation dropped. */
 function dashed(text: string): string {
   return text
     .normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .replace(/\\[a-zA-Z]+/g, ' ')
+    // A possessive or contraction stays one word: "Valiant's" → "valiants", not "valiant-s".
+    .replace(/['\u2018\u2019\u02BC`]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 }
 
-/** Cut at a word boundary where there is one at or after half of `max`, so a slug never ends mid-word needlessly. */
+/**
+ * At most `max` characters, cut between words: the word the limit falls in goes entirely, and then so does any
+ * trailing stopword or 1 to 2 letter fragment ("…-separate-valiants-hi" and "…-bounds-for" never happen). A slug
+ * that fits is left alone, and a single word longer than `max` is simply cut.
+ */
 function clip(slug: string, max: number): string {
   if (slug.length <= max) {
     return slug
   }
   const cut = slug.slice(0, max + 1).lastIndexOf('-')
-  return (cut >= max / 2 ? slug.slice(0, cut) : slug.slice(0, max)).replace(/-+$/, '')
+  if (cut <= 0) {
+    return slug.slice(0, max)
+  }
+  const words = slug.slice(0, cut).split('-').filter(Boolean)
+  while (words.length > 1 && (words.at(-1)!.length <= 2 || STOPWORDS.has(words.at(-1)!))) {
+    words.pop()
+  }
+  return words.join('-')
 }
 
 /** A slug from the paper's title ("The Exponential Time Hypothesis is False" → "exponential-time-hypothesis-is-false"); the dir stands in for a title with no usable letters. */

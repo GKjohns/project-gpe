@@ -138,4 +138,6 @@ export interface NightlyMeta {
   dir: string
   gates?: NightlyGate[]
   published?: boolean
+  /** Set when the run decided its own review items instead of waiting for a person (server/pipeline/stages/critique.ts). */
+  autoReviewed?: { count: number, decisions: Record<string, number>, kinds: Record<string, number> }
 }

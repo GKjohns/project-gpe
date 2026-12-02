@@ -1,6 +1,7 @@
 // The nightly queue: manuscripts a catalog sync saw for the first time, waiting to be scored and digested
 // (server/nightly/). It is one catalog_meta row, so there is no schema for it. Pure rules first, then the read and write.
 import type { Json } from '#supabase/database'
+import { jsonbSafe } from '../utils/stageOutputs'
 import { must, selectAll, useSupabase } from '../utils/supabase'
 
 export const NIGHTLY_QUEUE_KEY = 'nightly-queue'
@@ -74,7 +75,8 @@ export async function loadQueue(): Promise<NightlyQueue | null> {
 }
 
 export async function saveQueue(queue: NightlyQueue) {
-  must(await useSupabase().from('catalog_meta').upsert({ key: NIGHTLY_QUEUE_KEY, value: queue as unknown as Json }, { onConflict: 'key' }))
+  // jsonbSafe: a reason is model text, and one NUL in it would fail the whole write (Postgres 22P05).
+  must(await useSupabase().from('catalog_meta').upsert({ key: NIGHTLY_QUEUE_KEY, value: jsonbSafe(queue) as unknown as Json }, { onConflict: 'key' }))
 }
 
 /** Every manuscript dir that already has a paper (any paper, public or not). */

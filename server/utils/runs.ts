@@ -34,6 +34,15 @@ export async function createRun(input: {
   return row.id
 }
 
+/**
+ * What a re-run inherits from its parent's metrics: the nightly flag (why it was picked, and that it may publish
+ * itself), without the parent's outcome. So a retried nightly run is still unattended and still auto-publishes.
+ */
+export function retryMetrics(parent: RunMetrics | null): { metrics?: Pick<RunMetrics, 'nightly'> } {
+  const n = parent?.nightly
+  return n ? { metrics: { nightly: { autoPublish: n.autoPublish, score: n.score, reason: n.reason, dir: n.dir } } } : {}
+}
+
 export async function getRun(runId: string): Promise<RunRow | undefined> {
   const row = must(await useSupabase().from('runs').select('*').eq('id', runId).maybeSingle())
   return row ? runRow(row) : undefined
