@@ -27,15 +27,18 @@ export function normalizeIndexText(s: string): string {
     .join('\n\n')
 }
 
+// Upstream puts an empty link target in front of some cells (`<a name="family-379"></a>**379. …`, since Nov 2026). It
+// carries no content, so any run of empty `<a name|id="…"></a>` anchors at the start of a cell is skipped.
+const LEADING_ANCHORS = /^(?:<a\s+(?:name|id)=(?:"[^"]*"|'[^']*')\s*>\s*<\/a>\s*)+/i
 const FAMILY_CELL = /^\*\*(\d{3})\. (.+?)\*\*\s*(.*)$/s
 const MEMBER_CELL = /^&emsp;\[(.+?)\]\(preprints\/([^/]+)\/([^)]+)\)\s*(.*)$/s
 
-/** CONTENTS.md: a bold `NNN. Title.` cell starts a family; each `&emsp;[title](preprints/<dir>/<pdf>)` cell after it is a member. */
+/** CONTENTS.md: a bold `NNN. Title.` cell (after any empty leading anchors) starts a family; each `&emsp;[title](preprints/<dir>/<pdf>)` cell after it is a member. */
 export function parseContents(md: string): { families: IndexFamily[], errors: string[] } {
   const families: IndexFamily[] = []
   const errors: string[] = []
   for (const [, raw] of md.matchAll(/<td>([\s\S]*?)<\/td>/g)) {
-    const cell = raw!.trim()
+    const cell = raw!.trim().replace(LEADING_ANCHORS, '')
     const fam = FAMILY_CELL.exec(cell)
     const mem = fam ? null : MEMBER_CELL.exec(cell)
     if (fam) {

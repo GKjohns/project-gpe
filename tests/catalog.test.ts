@@ -83,6 +83,38 @@ describe('parsing the index', () => {
   })
 })
 
+describe('parsing the index: cells with a leading anchor (upstream, Nov 2026)', () => {
+  const contents = () => parseContents(file('anchored-CONTENTS.md'))
+  const STRONG = 'Strongly-polynomial-linear-programming-November-24-2026'
+  const HIRSCH = 'Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026'
+
+  it('reads `<a name="family-380"></a>**380. …**` as a family, so its members do not land on 378', () => {
+    const c = contents()
+    expect(c.errors).toEqual([])
+    expect(c.families.map(f => [f.number, f.members.map(m => m.dir)])).toEqual([
+      [378, ['The-Exponential-Time-Hypothesis-is-False-October-25-2026']],
+      [380, [STRONG, HIRSCH]]
+    ])
+    expect(c.families[1]).toMatchObject({ title: 'Strongly polynomial-time linear programming' })
+    expect(c.families[1]!.description).toMatch(/^A deterministic algorithm solves linear programs/)
+    expect(c.families[1]!.description).not.toContain('<a')
+    expect(validateCatalog(c, parseOverview(file('anchored-overview.tex')))).toEqual({ ok: true, problems: [] })
+  })
+
+  it('tolerates several empty anchors and id= ones, and still reports a cell it cannot read', () => {
+    const cell = (body: string) => `<table><tbody><tr>\n<td>\n\n${body}\n\n</td>\n</tr></tbody></table>`
+    expect(parseContents(cell('<a id=\'f\'></a> <A NAME="family-381"></A>\n**381. A title.** A description.')).families).toMatchObject([{ number: 381, title: 'A title', description: 'A description.' }])
+    // An anchor with content, or one in the middle of a cell, is not skipped.
+    expect(parseContents(cell('<a name="x">text</a>**381. A title.** D.')).errors).toHaveLength(1)
+    expect(parseContents(cell('<a name="x"></a>Something else entirely')).errors).toEqual(['CONTENTS.md: unrecognized cell "Something else entirely"'])
+  })
+
+  it('validation still catches a real mismatch between the two files', () => {
+    const tex = file('anchored-overview.tex').replace(`preprints/${HIRSCH}/`, 'preprints/Some-Other-Paper-November-24-2026/')
+    expect(validateCatalog(contents(), parseOverview(tex)).problems).toEqual(['family 380: members differ between CONTENTS.md and overview.tex'])
+  })
+})
+
 describe('sync', () => {
   let fake: ReturnType<typeof createFakeSupabase>
   beforeAll(() => {

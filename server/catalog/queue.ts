@@ -7,7 +7,8 @@ export const NIGHTLY_QUEUE_KEY = 'nightly-queue'
 /** Only the most recent drops are kept; the list is a record for the operator, not a blocklist. */
 export const DROPPED_MAX = 200
 
-export interface QueuePending { dir: string, firstSeenAt: string }
+/** `score`, `reason` and `scoredAt` are set once, by the nightly call that scored the entry; entries written before scores were kept have none. */
+export interface QueuePending { dir: string, firstSeenAt: string, score?: number, reason?: string, scoredAt?: string }
 export interface QueueDropped { dir: string, score: number, reason: string, at: string }
 export interface NightlyQueue { pending: QueuePending[], dropped: QueueDropped[] }
 
@@ -35,18 +36,35 @@ export function enqueueNew(queue: NightlyQueue | null, input: { newDirs: string[
   return { pending, dropped }
 }
 
-/** The queue after a night's decisions: started and dropped dirs leave pending; drops are appended (last DROPPED_MAX kept). */
-export function settleQueue(queue: NightlyQueue, input: { started: string[], dropped: { dir: string, score: number, reason: string }[], now: string }): NightlyQueue {
+/**
+ * The queue after a night's decisions: started and dropped dirs leave pending; entries scored tonight keep their score
+ * (a score already stored is not replaced); drops are appended (last DROPPED_MAX kept).
+ */
+export function settleQueue(queue: NightlyQueue, input: { started: string[], dropped: { dir: string, score: number, reason: string }[], scored?: { dir: string, score: number, reason: string }[], now: string }): NightlyQueue {
   const gone = new Set([...input.started, ...input.dropped.map(d => d.dir)])
+  const scored = new Map((input.scored ?? []).map(s => [s.dir, s]))
   return {
-    pending: queue.pending.filter(p => !gone.has(p.dir)),
+    pending: queue.pending.filter(p => !gone.has(p.dir)).map((p) => {
+      const s = scored.get(p.dir)
+      return s && !isScored(p) ? { ...p, score: s.score, reason: s.reason, scoredAt: input.now } : p
+    }),
     dropped: [...queue.dropped, ...input.dropped.map(d => ({ dir: d.dir, score: d.score, reason: d.reason, at: input.now }))].slice(-DROPPED_MAX)
   }
 }
 
-function parseQueue(value: unknown): NightlyQueue {
+/** Whether a pending entry carries a usable score (old entries, and ones the model skipped, do not). */
+export function isScored(p: QueuePending): p is QueuePending & { score: number, reason: string } {
+  return typeof p.score === 'number' && Number.isFinite(p.score)
+}
+
+/** Tolerant of what is stored: a missing list is empty, and an entry without a dir is ignored. */
+export function parseQueue(value: unknown): NightlyQueue {
   const v = (value ?? {}) as Partial<NightlyQueue>
-  return { pending: Array.isArray(v.pending) ? v.pending : [], dropped: Array.isArray(v.dropped) ? v.dropped : [] }
+  const rows = <T extends { dir: string }>(list: unknown) => (Array.isArray(list) ? list : []).filter((e): e is T => !!e && typeof (e as T).dir === 'string')
+  return {
+    pending: rows<QueuePending>(v.pending).map(p => ({ ...p, firstSeenAt: typeof p.firstSeenAt === 'string' ? p.firstSeenAt : '', ...(isScored(p) ? { reason: typeof p.reason === 'string' ? p.reason : '' } : {}) })),
+    dropped: rows<QueueDropped>(v.dropped)
+  }
 }
 
 /** The stored queue, or null when the key has never been written. */

@@ -1,11 +1,13 @@
-// The nightly flow behind POST /api/admin/nightly and GET /api/admin/nightly/runs: sync the catalog, score the
-// manuscripts that are new since the last sync, start a careful digest for the best few, and report. Runs it starts
-// carry `metrics.nightly`; when one completes, ./gates.ts decides whether the paper goes public.
+// The nightly flow behind POST /api/admin/nightly and GET /api/admin/nightly/{runs,queue}: sync the catalog, score the
+// queued manuscripts that have no score yet, start a careful digest for the best of the whole ranked queue (inside
+// the per-night cap and the weekly budget), and report. Runs it starts carry `metrics.nightly`; when one completes,
+// ./gates.ts decides whether the paper goes public.
 import { FLAGSHIP } from '#shared/flagship'
+import { NIGHTLY_WEEKLY_BUDGET_USD } from '#shared/schemas'
 import type { NightlyOptions } from '#shared/schemas'
 import type { NightlyGate, NightlyMeta } from '#shared/types'
-import { enqueueNew, loadQueue, paperDirs, saveQueue, settleQueue } from '../catalog/queue'
-import type { NightlyQueue } from '../catalog/queue'
+import { DROPPED_MAX, enqueueNew, isScored, loadQueue, paperDirs, saveQueue, settleQueue } from '../catalog/queue'
+import type { NightlyQueue, QueueDropped } from '../catalog/queue'
 import { syncCatalog } from '../catalog/sync'
 import { runnerMode } from '../utils/dispatch'
 import { familyRow, manuscriptRow } from '../utils/rows'
@@ -14,25 +16,37 @@ import { SlugTakenError, failedPaperId, startDigest } from '../utils/startDigest
 import { must, selectAll, useSupabase } from '../utils/supabase'
 import { SCORE_MAX, scoreCandidates } from './score'
 import type { ScoreInput } from './score'
-import { selectCandidates, slugFromTitle, uniqueSlug } from './select'
+import { byRank, selectCandidates, slugFromTitle, uniqueSlug } from './select'
 import type { Decision } from './select'
 
 /** The nightly cap counts every nightly run started inside this window, so a retried call starts nothing twice. */
 export const NIGHTLY_WINDOW_MS = 12 * 60 * 60 * 1000
+/** The weekly budget is rolling: nightly runs started in the last 7 days count against it. */
+export const NIGHTLY_WEEK_MS = 7 * 24 * 60 * 60 * 1000
+/** What a digest is expected to cost when there are no finished careful runs to average. */
+export const EXPECTED_DIGEST_USD_FALLBACK = 4
+/** The expected cost is the mean of this many most recent complete careful runs. */
+export const EXPECTED_DIGEST_SAMPLE = 5
+/** How many ranked entries the nightly response lists. */
+export const CANDIDATES_MAX = 20
 export const GONE_REASON = 'no longer in the catalog'
 const SOURCE_URL = (dir: string) => `https://github.com/openai/math/tree/main/preprints/${dir}/build`
+const ACTIVE = ['queued', 'running', 'waiting_review']
+const cents = (n: number) => Math.round(n * 100) / 100
 
 export interface NightlyStarted { runId: string, slug: string, title: string, dir: string, url: string }
 export interface NightlyCandidate { dir: string, familyNumber: number, title: string, score: number, reason: string, decision: Decision }
+export interface NightlyBudget { weeklyBudgetUsd: number, spentUsd: number, expectedPerDigestUsd: number, remainingUsd: number, blocked: boolean }
 export interface NightlyResponse {
   catalog: { sha: string, previousSha: string | null, changed: boolean, newManuscripts: number }
   queue: { pending: number, dropped: number }
   candidates: NightlyCandidate[]
   started: NightlyStarted[]
   dryRun: boolean
+  budget: NightlyBudget
 }
 
-/** Digests cannot start (production without INNGEST_EVENT_KEY): the route answers 503 before any spend. */
+/** Digests cannot start (production without INNGEST_EVENT_KEY): the route answers 503 before any start. */
 export class NightlyUnavailableError extends Error {}
 
 export interface NightlyDeps {
@@ -59,17 +73,56 @@ async function recentNightly(now: Date, siteUrl: string): Promise<NightlyStarted
   })
 }
 
+/**
+ * The rolling 7 day budget. Expected cost of one digest: the mean cost of the last EXPECTED_DIGEST_SAMPLE complete
+ * careful first runs (re-runs reuse stages and cost next to nothing, so they are left out), or the fallback. Spent:
+ * the cost of every nightly run started in the window, where a run still in flight counts at the expected cost
+ * until it has cost more. `blocked`: one more digest would not fit.
+ */
+export async function nightlyBudget(weeklyBudgetUsd: number, now: Date): Promise<NightlyBudget> {
+  const supa = useSupabase()
+  const sample = must(await supa.from('runs').select('cost_usd, finished_at').eq('status', 'complete').eq('profile', 'careful').is('parent_run_id', null)
+    .order('finished_at', { ascending: false }).limit(EXPECTED_DIGEST_SAMPLE)).map(r => Number(r.cost_usd))
+  const expected = sample.length ? sample.reduce((s, c) => s + c, 0) / sample.length : EXPECTED_DIGEST_USD_FALLBACK
+  const cutoff = new Date(now.getTime() - NIGHTLY_WEEK_MS).toISOString()
+  const spent = must(await supa.from('runs').select('id, status, cost_usd, metrics, started_at').gte('started_at', cutoff))
+    .filter(r => !!(r.metrics as { nightly?: NightlyMeta } | null)?.nightly)
+    .reduce((s, r) => s + (ACTIVE.includes(r.status) ? Math.max(Number(r.cost_usd), expected) : Number(r.cost_usd)), 0)
+  return {
+    weeklyBudgetUsd,
+    spentUsd: cents(spent),
+    expectedPerDigestUsd: cents(expected),
+    remainingUsd: cents(Math.max(0, weeklyBudgetUsd - spent)),
+    blocked: spent + expected > weeklyBudgetUsd + 1e-9
+  }
+}
+
+/** How many more digests fit in the budget right now. */
+const affordable = (b: NightlyBudget) => (b.expectedPerDigestUsd > 0 ? Math.max(0, Math.floor((b.weeklyBudgetUsd - b.spentUsd) / b.expectedPerDigestUsd + 1e-9)) : Number.POSITIVE_INFINITY)
+
+/** PostgREST puts an `in` list in the URL; manuscript dirs are long, so they go in chunks. */
+const IN_CHUNK = 40
+
 /** Title, abstract and family for each dir, from the tables plus (dry run) the rows a sync would have written. */
 async function loadInputs(dirs: string[], preview?: { manuscripts: ManuscriptRow[], families: FamilyRow[] }): Promise<Map<string, ScoreInput>> {
   const supa = useSupabase()
-  const manuscripts = [...must(await supa.from('manuscripts').select('*').in('dir', dirs)).map(manuscriptRow), ...(preview?.manuscripts ?? [])]
+  const manuscripts: ManuscriptRow[] = [...(preview?.manuscripts ?? [])]
+  for (let i = 0; i < dirs.length; i += IN_CHUNK) {
+    manuscripts.push(...must(await supa.from('manuscripts').select('*').in('dir', dirs.slice(i, i + IN_CHUNK))).map(manuscriptRow))
+  }
   const numbers = [...new Set(manuscripts.map(m => m.familyNumber))]
-  const families = new Map([...(preview?.families ?? []), ...must(await supa.from('families').select('*').in('number', numbers)).map(familyRow)].map(f => [f.number, f]))
+  const families = new Map((preview?.families ?? []).map(f => [f.number, f]))
+  for (let i = 0; i < numbers.length; i += 200) {
+    for (const f of must(await supa.from('families').select('*').in('number', numbers.slice(i, i + 200))).map(familyRow)) {
+      families.set(f.number, f)
+    }
+  }
   const flagship = new Set(FLAGSHIP.map(f => f.number))
+  const wanted = new Set(dirs)
   const out = new Map<string, ScoreInput>()
   for (const m of manuscripts) {
     const f = families.get(m.familyNumber)
-    if (f && dirs.includes(m.dir)) {
+    if (f && wanted.has(m.dir)) {
       out.set(m.dir, {
         dir: m.dir,
         title: m.title,
@@ -83,79 +136,121 @@ async function loadInputs(dirs: string[], preview?: { manuscripts: ManuscriptRow
   return out
 }
 
+const rankable = (input: ScoreInput, s: { score: number, reason: string }) => ({
+  dir: input.dir, familyNumber: input.family.number, score: s.score, reason: s.reason, flagship: input.family.flagship, hasLean: input.hasLean, publishedOn: input.publishedOn
+})
+
 export async function runNightly(opts: NightlyOptions, deps: NightlyDeps): Promise<NightlyResponse> {
   const now = deps.now ?? (() => new Date())
   const report = await syncCatalog({ dryRun: opts.dryRun, fetchImpl: deps.fetchImpl })
   // A dir that got a paper since it was queued (by hand, or on an earlier night) leaves pending.
   let queue: NightlyQueue = enqueueNew(opts.dryRun ? report.preview!.queue : await loadQueue(), { newDirs: [], paperDirs: await paperDirs(), now: now().toISOString() })
   // What this call decides; applied to a fresh read of the queue at the end, not to the snapshot above.
-  const settled: { started: string[], dropped: { dir: string, score: number, reason: string }[] } = { started: [], dropped: [] }
+  const settled: { started: string[], dropped: { dir: string, score: number, reason: string }[], scored: { dir: string, score: number, reason: string }[] } = { started: [], dropped: [], scored: [] }
+  const persist = async () => {
+    if (opts.dryRun) {
+      queue = settleQueue(queue, { ...settled, now: now().toISOString() })
+    } else {
+      // Re-read before writing: the scoring call takes a while, and a sync that enqueued meanwhile must not be overwritten.
+      const fresh = enqueueNew(await loadQueue(), { newDirs: [], paperDirs: await paperDirs(), now: now().toISOString() })
+      queue = settleQueue(fresh, { ...settled, now: now().toISOString() })
+      await saveQueue(queue)
+    }
+  }
 
   // The cap is per night, not per call: a retry after a timeout finds the first call's runs here and starts no more.
   const already = await recentNightly(now(), deps.siteUrl)
   const allowance = Math.max(0, opts.maxPapers - already.length)
-  const candidates: NightlyCandidate[] = []
   const started: NightlyStarted[] = opts.dryRun ? [] : [...already]
+  let candidates: NightlyCandidate[] = []
 
-  if (queue.pending.length && allowance > 0) {
-    if (!opts.dryRun && runnerMode() === 'inngest' && !process.env.INNGEST_EVENT_KEY) {
-      throw new NightlyUnavailableError('INNGEST_EVENT_KEY is not set, so a digest cannot start; nothing was scored or started')
+  if (queue.pending.length) {
+    const inputs = await loadInputs(queue.pending.map(p => p.dir), report.preview)
+    // A queued dir the catalog no longer has a row for can never be scored or digested: drop it.
+    settled.dropped.push(...queue.pending.filter(p => !inputs.has(p.dir)).map(p => ({ dir: p.dir, score: 0, reason: GONE_REASON })))
+    const live = queue.pending.filter(p => inputs.has(p.dir))
+    const scores = new Map(live.filter(isScored).map(p => [p.dir, { score: p.score, reason: p.reason }]))
+
+    // Each entry is scored once and keeps its score. A call with no starts left tonight (the caller's retry, or
+    // maxPapers 0) makes no model call; the weekly budget does not stop scoring.
+    const unscored = live.filter(p => !isScored(p)).sort((a, b) => a.firstSeenAt.localeCompare(b.firstSeenAt)).slice(0, SCORE_MAX)
+    if (unscored.length && allowance > 0) {
+      for (const s of (await scoreCandidates(unscored.map(p => inputs.get(p.dir)!))).scores) {
+        scores.set(s.dir, s)
+        settled.scored.push(s)
+      }
     }
-    const batch = [...queue.pending].sort((a, b) => a.firstSeenAt.localeCompare(b.firstSeenAt)).slice(0, SCORE_MAX)
-    const inputs = await loadInputs(batch.map(p => p.dir), report.preview)
-    const seenAt = new Map(batch.map(p => [p.dir, p.firstSeenAt]))
-    // A queued dir the catalog no longer has a row for can never be scored: drop it, so it cannot hold a batch slot forever.
-    settled.dropped.push(...batch.filter(p => !inputs.has(p.dir)).map(p => ({ dir: p.dir, score: 0, reason: GONE_REASON })))
-    const { scores } = await scoreCandidates(batch.flatMap(p => inputs.get(p.dir) ?? []))
-    const chosen = selectCandidates(scores.map(s => ({ ...s, familyNumber: inputs.get(s.dir)!.family.number, firstSeenAt: seenAt.get(s.dir)! })), { minScore: opts.minScore, maxPapers: allowance })
 
-    const startedDirs: string[] = []
-    let stopped: string | null = null
-    for (const c of chosen) {
-      const input = inputs.get(c.dir)!
-      const candidate: NightlyCandidate = { dir: c.dir, familyNumber: c.familyNumber, title: input.title, score: c.score, reason: c.reason, decision: c.decision }
-      candidates.push(candidate)
-      if (c.decision !== 'started' || opts.dryRun) {
-        continue
-      }
-      if (stopped) {
-        candidate.decision = 'deferred'
-        continue
-      }
-      try {
-        // Checked again right before each start: a concurrent call (the caller's retry) may have started some since.
-        if ((await recentNightly(now(), deps.siteUrl)).length >= opts.maxPapers || (await paperDirs()).has(c.dir)) {
+    const fits = affordable(await nightlyBudget(opts.weeklyBudgetUsd, now()))
+    const chosen = selectCandidates([...scores].map(([dir, s]) => rankable(inputs.get(dir)!, s)), { minScore: opts.minScore, maxPapers: Math.min(allowance, fits) })
+    settled.dropped.push(...chosen.filter(c => c.decision === 'dropped').map(c => ({ dir: c.dir, score: c.score, reason: c.reason })))
+    candidates = chosen.map(c => ({ dir: c.dir, familyNumber: c.familyNumber, title: inputs.get(c.dir)!.title, score: c.score, reason: c.reason, decision: c.decision }))
+
+    if (opts.dryRun) {
+      settled.started = chosen.filter(c => c.decision === 'started').map(c => c.dir)
+    } else if (chosen.some(c => c.decision === 'started') && runnerMode() === 'inngest' && !process.env.INNGEST_EVENT_KEY) {
+      // Scores and drops are kept; nothing can start.
+      await persist()
+      throw new NightlyUnavailableError('INNGEST_EVENT_KEY is not set, so a digest cannot start; the queue was scored and nothing was started')
+    } else {
+      let stopped: string | null = null
+      for (const candidate of candidates.filter(c => c.decision === 'started')) {
+        if (stopped) {
           candidate.decision = 'deferred'
           continue
         }
-        const run = await startNightlyDigest(input, { score: c.score, reason: c.reason, budgetUsd: opts.budgetUsd })
-        started.push({ runId: run.runId, slug: run.slug, title: input.title, dir: c.dir, url: `${deps.siteUrl}/${run.slug}` })
-        startedDirs.push(c.dir)
-      } catch (err) {
-        // One failed start ends the night's starts; what was not started stays pending and is tried again tomorrow.
-        stopped = err instanceof Error ? err.message : String(err)
-        candidate.decision = 'deferred'
-        candidate.reason = `${c.reason} [start failed: ${stopped.slice(0, 200)}]`
-        console.error(`[proofmap] nightly: could not start ${c.dir}: ${stopped}`)
+        try {
+          // Checked again right before each start: a concurrent call (the caller's retry) may have started some since,
+          // and each start this call made now counts against the week.
+          if ((await recentNightly(now(), deps.siteUrl)).length >= opts.maxPapers || (await nightlyBudget(opts.weeklyBudgetUsd, now())).blocked || (await paperDirs()).has(candidate.dir)) {
+            candidate.decision = 'deferred'
+            continue
+          }
+          const run = await startNightlyDigest(inputs.get(candidate.dir)!, { score: candidate.score, reason: candidate.reason, budgetUsd: opts.budgetUsd })
+          started.push({ runId: run.runId, slug: run.slug, title: candidate.title, dir: candidate.dir, url: `${deps.siteUrl}/${run.slug}` })
+          settled.started.push(candidate.dir)
+        } catch (err) {
+          // One failed start ends the night's starts; what was not started stays pending and is tried again tomorrow.
+          stopped = err instanceof Error ? err.message : String(err)
+          candidate.decision = 'deferred'
+          candidate.reason = `${candidate.reason} [start failed: ${stopped.slice(0, 200)}]`
+          console.error(`[proofmap] nightly: could not start ${candidate.dir}: ${stopped}`)
+        }
       }
     }
-    settled.started = opts.dryRun ? chosen.filter(c => c.decision === 'started').map(c => c.dir) : startedDirs
-    settled.dropped.push(...chosen.filter(c => c.decision === 'dropped').map(c => ({ dir: c.dir, score: c.score, reason: c.reason })))
   }
-  if (opts.dryRun) {
-    queue = settleQueue(queue, { ...settled, now: now().toISOString() })
-  } else {
-    // Re-read before writing: the scoring call takes a while, and a sync that enqueued meanwhile must not be overwritten.
-    const fresh = enqueueNew(await loadQueue(), { newDirs: [], paperDirs: await paperDirs(), now: now().toISOString() })
-    queue = settleQueue(fresh, { ...settled, now: now().toISOString() })
-    await saveQueue(queue)
-  }
+  await persist()
   return {
     catalog: { sha: report.sha, previousSha: report.previousSha, changed: report.sha !== report.previousSha, newManuscripts: report.newManuscripts.length },
     queue: { pending: queue.pending.length, dropped: queue.dropped.length },
-    candidates,
+    candidates: candidates.slice(0, CANDIDATES_MAX),
     started,
-    dryRun: opts.dryRun
+    dryRun: opts.dryRun,
+    budget: await nightlyBudget(opts.weeklyBudgetUsd, now())
+  }
+}
+
+export interface NightlyQueueEntry { dir: string, familyNumber: number | null, title: string, score: number | null, reason: string | null, firstSeenAt: string }
+export interface NightlyQueueResponse { pending: NightlyQueueEntry[], dropped: QueueDropped[], budget: NightlyBudget }
+
+/** The stored queue for the operator: scored entries in rank order, then the unscored ones oldest first; the last 50 drops; the budget. Read-only. */
+export async function nightlyQueue(weeklyBudgetUsd = NIGHTLY_WEEKLY_BUDGET_USD, now = new Date()): Promise<NightlyQueueResponse> {
+  const queue = (await loadQueue()) ?? { pending: [], dropped: [] }
+  const inputs = queue.pending.length ? await loadInputs(queue.pending.map(p => p.dir)) : new Map<string, ScoreInput>()
+  const entry = (p: NightlyQueue['pending'][number]): NightlyQueueEntry => {
+    const input = inputs.get(p.dir)
+    return { dir: p.dir, familyNumber: input?.family.number ?? null, title: input?.title ?? p.dir, score: isScored(p) ? p.score : null, reason: isScored(p) ? p.reason : null, firstSeenAt: p.firstSeenAt }
+  }
+  const key = (p: NightlyQueue['pending'][number] & { score: number }) => {
+    const input = inputs.get(p.dir)
+    return { dir: p.dir, familyNumber: input?.family.number ?? 0, score: p.score, flagship: input?.family.flagship ?? false, hasLean: input?.hasLean ?? false, publishedOn: input?.publishedOn ?? null }
+  }
+  const scored = queue.pending.filter(isScored).sort((a, b) => byRank(key(a), key(b)))
+  const unscored = queue.pending.filter(p => !isScored(p)).sort((a, b) => a.firstSeenAt.localeCompare(b.firstSeenAt))
+  return {
+    pending: [...scored, ...unscored].map(entry),
+    dropped: queue.dropped.slice(-Math.min(50, DROPPED_MAX)),
+    budget: await nightlyBudget(weeklyBudgetUsd, now)
   }
 }
 
