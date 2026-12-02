@@ -1,12 +1,8 @@
 import { createPaperSchema } from '#shared/schemas'
-import { manuscriptDirFor } from '../catalog/sync'
 import { SourceError, sourceRef, summarize } from '../pipeline/sources'
 import type { SourceFile } from '../pipeline/sources'
 import { filesFromUpload } from '../pipeline/sources/upload'
-import { storeSources } from '../utils/sourceStore'
-import { startRun } from '../utils/dispatch'
-import { appendEvent, createRun } from '../utils/runs'
-import { must, useSupabase } from '../utils/supabase'
+import { SlugTakenError, startDigest } from '../utils/startDigest'
 
 /**
  * JSON `{ title, slug, source, profile, method, budgetUsd }`, or multipart for uploads:
@@ -50,33 +46,24 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: err instanceof Error ? err.message : 'Bad source' })
   }
 
-  const supa = useSupabase()
-  // papers.slug is unique: a taken slug is a 23505 on insert (one statement, no check-then-insert race).
-  let paperId: string
+  // The insert, the queued run and its start are shared with the nightly flow (server/utils/startDigest.ts).
   try {
-    paperId = must(await supa.from('papers').insert({
-      slug: body.slug,
+    const started = await startDigest({
       title: body.title,
-      source_kind: body.source.kind,
-      source_ref: ref,
-      manuscript_dir: body.source.kind === 'upload' ? null : await manuscriptDirFor(ref)
-    }).select('id').single()).id
+      slug: body.slug,
+      sourceKind: body.source.kind,
+      ref,
+      uploaded,
+      profile: body.profile,
+      method: body.method,
+      budgetUsd: body.budgetUsd
+    })
+    setResponseStatus(event, 201)
+    return started
   } catch (err) {
-    if ((err as { code?: string }).code === '23505') {
-      throw createError({ statusCode: 409, statusMessage: `The slug "${body.slug}" is taken` })
+    if (err instanceof SlugTakenError) {
+      throw createError({ statusCode: 409, statusMessage: err.message })
     }
     throw err
   }
-  if (uploaded) {
-    await storeSources(paperId, uploaded)
-  }
-
-  const runId = await createRun({ paperId, profile: body.profile, method: body.method, budgetUsd: body.budgetUsd })
-  must(await supa.from('papers').update({ latest_run_id: runId, updated_at: new Date().toISOString() }).eq('id', paperId))
-  await appendEvent(runId, 'run', 'info', `queued · ${body.source.kind} ${ref} · ${body.profile} · ${body.method} · budget $${body.budgetUsd}`)
-
-  // Inngest when INNGEST_EVENT_KEY is set or outside dev, else LocalRunner in-process (not awaited).
-  await startRun(runId, paperId)
-  setResponseStatus(event, 201)
-  return { paperId, runId, slug: body.slug }
 })

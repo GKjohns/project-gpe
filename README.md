@@ -114,7 +114,8 @@ only). `--payload.all=true` imports every file; a slug that exists under a diffe
 **Operator auth** (`server/utils/operator.ts`, `server/middleware/operator.ts`): `/admin` and anything that spends money or
 changes state is operator-only. That covers new papers and previews, retry/cancel/review, Render paper, graph labels, the public flag
 and corpus ingests. Set `OPERATOR_TOKEN` to a long random value and sign in at `/login`, which sets a sealed httpOnly
-cookie (`SESSION_SECRET` optionally sets its key). The guard denies every `/api` write by default, with four
+cookie (`SESSION_SECRET` optionally sets its key). Machine callers send `Authorization: Bearer <OPERATOR_TOKEN>`
+instead. The guard denies every `/api` write by default, with four
 exceptions: `/api/inngest` (Inngest signs it), `/api/mcp`, the sandbox callback `/api/runs/:id/events` (it has a
 per-run bearer token) and the chat. Reads are open except the operator ones: `/api/admin/*`, `/api/corpus` and
 `/api/runs/*` (401 signed out). A private paper (`papers.public` off) is the same 404 as a missing one for everyone
@@ -122,6 +123,38 @@ but the operator: its page, `GET /api/papers/:slug` and its chat. In dev with no
 production with no token those routes are denied. Reading public papers, the catalog and the agent API need no sign-in. The chat stays public but bounded for non-operators:
 20 turns per IP per hour and a daily spend ceiling (`CHAT_DAILY_USD`, default $5), both counted in memory per function
 instance (`server/utils/chatLimits.ts`). A Vercel Firewall rate-limit rule on the chat route is the real backstop.
+
+**Nightly** (`server/nightly/`, `server/catalog/queue.ts`): a scheduler calls one endpoint a night and the newest
+openai/math manuscripts worth reading get digested and, if the digest is sound, published. Both endpoints are
+operator-only; a machine caller sends `Authorization: Bearer <OPERATOR_TOKEN>` (the guard accepts it beside the cookie).
+
+- `POST /api/admin/nightly`, body all optional: `{ maxPapers: 0..5 (2), budgetUsd: ≤ 25 (10), minScore: 0..10 (7),
+  dryRun: false }`. It syncs the catalog, scores the queued manuscripts in one model call (the quick profile's strong
+  model, at most 40 per call, oldest first; prompt in `server/nightly/score.md`), moves those under `minScore` to
+  `dropped`, and starts a `careful` / `pipeline` digest for the top `maxPapers`, at most one per family a night. The rest
+  stay queued for later nights. Papers start private with a slug made from the title. It answers
+  `{ catalog, queue, candidates, started, dryRun }`; `dryRun` scores and reports but writes and starts nothing.
+- It is safe to call twice: the cap is per night, not per call. Nightly runs started in the last 12 hours count against
+  `maxPapers`, they are listed in `started` again, and when nothing is left to start the scoring call is skipped.
+- `GET /api/admin/nightly/runs?ids=<run id>,…` (at most 10): status, stage, spend, `public`, the public and admin URLs,
+  the score and reason, and each gate's outcome.
+- **Queue**: the `catalog_meta` row `nightly-queue`, `{ pending: [{ dir, firstSeenAt }], dropped: [{ dir, score, reason,
+  at }] }` (last 200 drops). Every catalog sync, manual ones included, appends the manuscript dirs it sees for the first
+  time. The row starts empty: manuscripts already in the table are never queued, and neither is anything from a first
+  sync into an empty catalog. A dir that has a paper leaves the queue. A queued dir the catalog no longer has a
+  row for is dropped ("no longer in the catalog"). The nightly call re-reads the queue before it writes, so a sync that
+  runs during the scoring call loses nothing.
+- **Auto-publish**: a nightly run carries `runs.metrics.nightly` (`autoPublish`, `score`, `reason`, `dir`). When it
+  finishes (`finishRun`, shared by both runners) the gates in `server/nightly/gates.ts` are evaluated and the paper is
+  made public only if all pass: the run is `complete`; cost within budget; the digest was written by this run; at
+  least 5 nodes; at least one root and every root resolves; every dependency and parent id resolves; a summary
+  headline; the render compiled with SyncTeX; no open review items. The outcome is recorded as
+  `metrics.nightly.gates` and `metrics.nightly.published`. A run that failed, was cancelled, is waiting for review or
+  ended `structure_partial` is never published, and nothing is ever unpublished. A retry of a nightly run is an
+  ordinary run: publish it by hand.
+- In production the digests execute under Inngest, so `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` must be set and
+  the app synced (Deploy, below). Without the event key the endpoint answers 503 before scoring or starting anything.
+  Set `SANDBOX_TEX_SNAPSHOT_ID` too: a render that falls back to "unavailable" fails the render gate.
 
 **Two structure methods** for the outline stage, chosen per run; everything after it is identical:
 
@@ -289,8 +322,9 @@ app/
   types/            database.types.ts (generated from Supabase)
 server/
   api/              papers, runs (retry/cancel/review/agent events), corpus, chat, inngest, v1/ (agent API + catalog),
-                    admin/ (operator reads, catalog sync)
-  catalog/          openai/math index: parse (pure), sync, query (pure filters over the cached catalog)
+                    admin/ (operator reads, catalog sync, nightly)
+  catalog/          openai/math index: parse (pure), sync, query (pure filters over the cached catalog), queue (nightly)
+  nightly/          the nightly flow: score (one model call), select (pure), gates (auto-publish), index (orchestrator)
   pipeline/         ingest.ts, runner.ts, stages/, latex/ (chunk, equations, figures, synctex), sources/, prompts/,
                     sandbox/ (agent scripts, TeX snapshot, figure rasterizer), llm.ts
   tasks/            operator commands (Nitro tasks, dev only): papers:import, catalog:sync, paper:public, agent:stats

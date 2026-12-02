@@ -125,4 +125,17 @@ export interface RunMetrics {
   wallclock_ms: number
   per_stage: Partial<Record<RunStage, { ms: number, cost_usd: number, calls: number }>>
   golden_diff?: { missing: string[], extra: string[], dep_mismatches: number, kind_mismatches?: number } // kind_mismatches: additive, Sprint 8
+  nightly?: NightlyMeta // runs.metrics only (never in a digest): set when the nightly flow starts the run, so it exists before finalize fills the rest
+}
+
+/** One auto-publish gate's outcome (server/nightly/gates.ts). */
+export interface NightlyGate { name: string, pass: boolean, detail: string }
+/** A run the nightly flow started: why it was picked and, once it finished, whether it was published. */
+export interface NightlyMeta {
+  autoPublish: boolean
+  score: number
+  reason: string
+  dir: string
+  gates?: NightlyGate[]
+  published?: boolean
 }

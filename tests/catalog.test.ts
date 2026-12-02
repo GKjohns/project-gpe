@@ -110,7 +110,7 @@ describe('sync', () => {
     expect(fake.tables.papers!.find(p => p.slug === 'noncoordinate')!.manuscript_dir).toBe(NONCOORD)
     expect(fake.tables.families).toHaveLength(3)
     expect(fake.tables.manuscripts).toHaveLength(5)
-    expect(fake.tables.catalog_meta![0]).toMatchObject({ key: 'openai-math', value: { sha: SHA, counts: { families: 3, manuscripts: 5 } } })
+    expect(fake.tables.catalog_meta!.find(r => r.key === 'openai-math')).toMatchObject({ key: 'openai-math', value: { sha: SHA, counts: { families: 3, manuscripts: 5 } } })
 
     const second = await syncCatalog({ fetchImpl: fakeFetch() })
     expect(second).toMatchObject({ written: { families: 0, manuscripts: 0 }, linked: [], stale: { families: [], manuscripts: [] } })
