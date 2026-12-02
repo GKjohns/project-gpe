@@ -1,15 +1,24 @@
 // Pure rules of the nightly flow: which scored manuscripts are digested tonight, and the slug a new paper gets.
 import { RESERVED_SLUGS } from '#shared/schemas'
 
-export interface Scored { dir: string, familyNumber: number, firstSeenAt: string, score: number }
+export interface Scored { dir: string, familyNumber: number, score: number, flagship: boolean, hasLean: boolean, publishedOn: string | null }
 export type Decision = 'started' | 'deferred' | 'dropped'
 
+/** The queue's order: score first; ties go to a flagship family, then a formalized result, then the newer manuscript, then the dir. */
+export function byRank(a: Scored, b: Scored): number {
+  return b.score - a.score
+    || Number(b.flagship) - Number(a.flagship)
+    || Number(b.hasLean) - Number(a.hasLean)
+    || (b.publishedOn ?? '').localeCompare(a.publishedOn ?? '')
+    || a.dir.localeCompare(b.dir)
+}
+
 /**
- * Below `minScore` → dropped. Of the rest, the top `maxPapers` by score start, at most one per family per night; the
- * others are deferred (they stay pending for a later night). Ties go to the manuscript that has waited longest.
+ * Every scored pending entry, in rank order, with tonight's decision. Below `minScore` → dropped. Of the rest, the top
+ * `maxPapers` start, at most one per family per night; the others are deferred (they stay pending, score kept).
  */
 export function selectCandidates<T extends Scored>(scored: T[], opts: { minScore: number, maxPapers: number }): (T & { decision: Decision })[] {
-  const ranked = [...scored].sort((a, b) => b.score - a.score || a.firstSeenAt.localeCompare(b.firstSeenAt) || a.dir.localeCompare(b.dir))
+  const ranked = [...scored].sort(byRank)
   const families = new Set<number>()
   let started = 0
   return ranked.map((c) => {

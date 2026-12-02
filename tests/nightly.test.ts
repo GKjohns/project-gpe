@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nightlyBodySchema } from '../shared/schemas'
 import type { PaperDigest } from '../shared/types'
-import { DROPPED_MAX, NIGHTLY_QUEUE_KEY, enqueueNew, settleQueue } from '../server/catalog/queue'
+import { DROPPED_MAX, NIGHTLY_QUEUE_KEY, enqueueNew, parseQueue, settleQueue } from '../server/catalog/queue'
 import type { NightlyQueue } from '../server/catalog/queue'
 import { syncCatalog } from '../server/catalog/sync'
 import { toyDigest } from '../server/fixtures/toy-digest'
-import { GONE_REASON, nightlyRuns, runNightly } from '../server/nightly'
+import { GONE_REASON, nightlyBudget, nightlyQueue, nightlyRuns, runNightly } from '../server/nightly'
 import { autoPublish, evaluateGates } from '../server/nightly/gates'
 import { scorePrompt } from '../server/nightly/score'
 import { selectCandidates, slugFromTitle, uniqueSlug } from '../server/nightly/select'
@@ -76,7 +76,9 @@ describe('bearer token parsing', () => {
 
 describe('nightly body', () => {
   it('defaults every field and bounds them', () => {
-    expect(nightlyBodySchema.parse({})).toEqual({ maxPapers: 2, budgetUsd: 10, minScore: 7, dryRun: false })
+    expect(nightlyBodySchema.parse({})).toEqual({ maxPapers: 2, budgetUsd: 10, minScore: 7, weeklyBudgetUsd: 25, dryRun: false })
+    expect(nightlyBodySchema.safeParse({ weeklyBudgetUsd: 101 }).success).toBe(false)
+    expect(nightlyBodySchema.parse({ weeklyBudgetUsd: 0 }).weeklyBudgetUsd).toBe(0)
     expect(nightlyBodySchema.safeParse({ maxPapers: 6 }).success).toBe(false)
     expect(nightlyBodySchema.safeParse({ maxPapers: 1.5 }).success).toBe(false)
     expect(nightlyBodySchema.safeParse({ budgetUsd: 26 }).success).toBe(false)
@@ -110,6 +112,28 @@ describe('queue rules', () => {
     expect(next.dropped).toHaveLength(DROPPED_MAX)
     expect(next.dropped[0]!.dir).toBe('old-1')
     expect(next.dropped.at(-1)).toEqual({ dir: 'b', score: 3, reason: 'incremental', at: now })
+  })
+})
+
+describe('queue entries keep their score', () => {
+  const now = '2026-12-01T05:00:00.000Z'
+
+  it('settling stores tonight\'s scores on pending entries once, and never on ones that left', () => {
+    const q: NightlyQueue = { pending: [{ dir: 'a', firstSeenAt: 't' }, { dir: 'b', firstSeenAt: 't', score: 8, reason: 'kept', scoredAt: 'before' }, { dir: 'c', firstSeenAt: 't' }, { dir: 'd', firstSeenAt: 't' }], dropped: [] }
+    const next = settleQueue(q, { started: ['c'], dropped: [], scored: [{ dir: 'a', score: 7.5, reason: 'new' }, { dir: 'b', score: 1, reason: 'ignored' }, { dir: 'c', score: 9, reason: 'started' }], now })
+    expect(next.pending).toEqual([
+      { dir: 'a', firstSeenAt: 't', score: 7.5, reason: 'new', scoredAt: now },
+      { dir: 'b', firstSeenAt: 't', score: 8, reason: 'kept', scoredAt: 'before' },
+      { dir: 'd', firstSeenAt: 't' }
+    ])
+  })
+
+  it('reads the old shape (no scores) and odd stored values without failing', () => {
+    expect(parseQueue({ pending: [{ dir: 'a', firstSeenAt: 't' }, { dir: 'b', firstSeenAt: 't', score: 8 }, { dir: 'c', score: 'high' }, { nodir: true }, null], dropped: 'x' })).toEqual({
+      pending: [{ dir: 'a', firstSeenAt: 't' }, { dir: 'b', firstSeenAt: 't', score: 8, reason: '' }, { dir: 'c', score: 'high', firstSeenAt: '' }],
+      dropped: []
+    })
+    expect(parseQueue(null)).toEqual({ pending: [], dropped: [] })
   })
 })
 
@@ -156,7 +180,7 @@ describe('queue through a sync', () => {
 })
 
 describe('candidate selection', () => {
-  const c = (dir: string, familyNumber: number, score: number, firstSeenAt = '2026-12-01') => ({ dir, familyNumber, score, firstSeenAt })
+  const c = (dir: string, familyNumber: number, score: number, over: { flagship?: boolean, hasLean?: boolean, publishedOn?: string | null } = {}) => ({ dir, familyNumber, score, flagship: false, hasLean: false, publishedOn: '2026-11-01', ...over })
 
   it('drops below the threshold, starts the top maxPapers, defers the rest', () => {
     const out = selectCandidates([c('a', 1, 6.9), c('b', 2, 9), c('c', 3, 7), c('d', 4, 8), c('e', 5, 0)], { minScore: 7, maxPapers: 2 })
@@ -168,9 +192,13 @@ describe('candidate selection', () => {
     expect(out.map(o => [o.dir, o.decision])).toEqual([['a', 'started'], ['b', 'deferred'], ['c', 'started']])
   })
 
-  it('breaks ties by who has waited longest, and starts nothing when maxPapers is 0', () => {
-    const tie = selectCandidates([c('new', 1, 8, '2026-12-02'), c('old', 2, 8, '2026-11-30')], { minScore: 7, maxPapers: 1 })
-    expect(tie.map(o => [o.dir, o.decision])).toEqual([['old', 'started'], ['new', 'deferred']])
+  it('breaks ties by flagship, then Lean, then the newer manuscript, then the dir; starts nothing when maxPapers is 0', () => {
+    const tie = selectCandidates([
+      c('z-plain', 1, 8), c('a-plain', 2, 8), c('newer', 3, 8, { publishedOn: '2026-11-24' }), c('undated', 4, 8, { publishedOn: null }),
+      c('lean', 5, 8, { hasLean: true }), c('flagship', 6, 8, { flagship: true }), c('higher', 7, 8.5)
+    ], { minScore: 7, maxPapers: 1 })
+    expect(tie.map(o => o.dir)).toEqual(['higher', 'flagship', 'lean', 'newer', 'a-plain', 'z-plain', 'undated'])
+    expect(tie.map(o => o.decision)).toEqual(['started', ...Array(6).fill('deferred')])
     const none = selectCandidates([c('a', 1, 9), c('b', 2, 3)], { minScore: 7, maxPapers: 0 })
     expect(none.map(o => o.decision)).toEqual(['deferred', 'dropped'])
   })
@@ -347,7 +375,7 @@ describe('runNightly', () => {
   it('returns early with nothing started when nothing is pending, without a model call', async () => {
     await syncCatalog({ fetchImpl: fakeFetch() })
     const res = await runNightly(opts(), deps(SHA))
-    expect(res).toEqual({ catalog: { sha: SHA, previousSha: SHA, changed: false, newManuscripts: 0 }, queue: { pending: 0, dropped: 0 }, candidates: [], started: [], dryRun: false })
+    expect(res).toEqual({ catalog: { sha: SHA, previousSha: SHA, changed: false, newManuscripts: 0 }, queue: { pending: 0, dropped: 0 }, candidates: [], started: [], dryRun: false, budget: { weeklyBudgetUsd: 25, spentUsd: 0, expectedPerDigestUsd: 4, remainingUsd: 25, blocked: false } })
     expect(mockCall).not.toHaveBeenCalled()
   })
 
@@ -406,8 +434,10 @@ describe('runNightly', () => {
     expect(mockCall).not.toHaveBeenCalled()
     expect(mockStart).not.toHaveBeenCalled()
     expect(second.started).toEqual(first.started)
-    expect(second.candidates).toEqual([])
+    // The ranked queue is still reported: the one entry left, with the score it got the first time.
+    expect(second.candidates).toEqual([{ dir: EXPLICIT, familyNumber: 49, title: expect.any(String), score: 9, reason: 'About explicit.', decision: 'deferred' }])
     expect(second.queue).toEqual({ pending: 1, dropped: 0 })
+    expect(second.budget).toEqual({ weeklyBudgetUsd: 25, spentUsd: 8, expectedPerDigestUsd: 4, remainingUsd: 17, blocked: false })
     expect(fake.tables.papers).toHaveLength(2)
     expect(fake.tables.runs).toHaveLength(2)
 
@@ -513,11 +543,170 @@ describe('runNightly', () => {
     expect(queueRow()!.pending.map(p => p.dir).sort()).toEqual([EXPLICIT, NONCOORD].sort())
   })
 
+  it('scores each entry once: a later night makes no model call for scored entries and starts the next by rank', async () => {
+    await seedQueue()
+    scoreBy({ 'irrationality': 8, 'stable coordinate': 9.5, 'explicit': 9 })
+    const first = await runNightly(opts({ maxPapers: 1 }), deps())
+    expect(first.started.map(s => s.dir)).toEqual([NONCOORD])
+    expect(queueRow()!.pending.map(p => [p.dir, p.score, p.reason, typeof p.scoredAt])).toEqual(expect.arrayContaining([[PI, 8, 'About irrationality.', 'string'], [EXPLICIT, 9, 'About explicit.', 'string']]))
+    expect(queueRow()!.pending).toHaveLength(2)
+
+    // The next night: the first run is older than 12 hours. An entry in the old shape (no score) sits in the queue too.
+    for (const r of fake.tables.runs!) {
+      r.started_at = new Date(Date.now() - 13 * 60 * 60 * 1000).toISOString()
+    }
+    mockCall.mockClear()
+    const second = await runNightly(opts({ maxPapers: 1 }), deps())
+    expect(mockCall).not.toHaveBeenCalled()
+    expect(second.candidates.map(c => [c.dir, c.score, c.decision])).toEqual([[EXPLICIT, 9, 'started'], [PI, 8, 'deferred']])
+    expect(second.started.map(s => s.dir)).toEqual([EXPLICIT])
+
+    // A stored entry without a score is the only thing the next call sends to the model.
+    const row = fake.tables.catalog_meta!.find(r => r.key === NIGHTLY_QUEUE_KEY)!
+    row.value = { ...(row.value as NightlyQueue), pending: [{ dir: PI, firstSeenAt: '2026-11-30T00:00:00.000Z' }] }
+    for (const r of fake.tables.runs!) {
+      r.started_at = new Date(Date.now() - 13 * 60 * 60 * 1000).toISOString()
+    }
+    scoreBy({ irrationality: 7.5 })
+    const third = await runNightly(opts({ maxPapers: 0 }), deps())
+    expect(mockCall).not.toHaveBeenCalled()
+    expect(third.candidates).toEqual([])
+    const fourth = await runNightly(opts({ maxPapers: 1 }), deps())
+    expect(mockCall).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(mockCall.mock.calls[0]![0].prompt.split('```json\n')[1]!.split('\n```')[0]!)).toHaveLength(1)
+    expect(fourth.candidates.map(c => [c.dir, c.score, c.decision])).toEqual([[PI, 7.5, 'started']])
+  })
+
+  it('the weekly budget blocks starts but not the sync, the queueing or the scoring', async () => {
+    await seedQueue()
+    scoreBy({ 'irrationality': 9, 'stable coordinate': 8, 'explicit': 2 })
+    const daysAgo = (d: number) => new Date(Date.now() - d * 24 * 60 * 60 * 1000).toISOString()
+    const run = (over: Record<string, unknown>) => ({ id: randomUUID(), paper_id: randomUUID(), parent_run_id: null, status: 'complete', stage: 'finalize', profile: 'careful', structure_method: 'pipeline', progress: {}, metrics: null, budget_usd: 10, cost_usd: 0, error: null, agent_token: null, started_at: daysAgo(2), finished_at: daysAgo(2), ...over })
+    const nightly = { nightly: { autoPublish: true, score: 9, reason: 'r', dir: 'x' } }
+    fake.tables.runs = [
+      run({ cost_usd: 6, metrics: nightly }),
+      run({ cost_usd: 5, metrics: nightly, started_at: daysAgo(3), finished_at: daysAgo(3) }),
+      run({ cost_usd: 7, metrics: nightly, status: 'failed', started_at: daysAgo(6), finished_at: daysAgo(6) }),
+      // Out of the window, and not nightly: neither counts as spend.
+      run({ cost_usd: 9, metrics: nightly, started_at: daysAgo(8), finished_at: daysAgo(8) }),
+      run({ cost_usd: 3, started_at: daysAgo(1), finished_at: daysAgo(1) })
+    ]
+    // Expected: the mean of the last 5 complete careful first runs = (3 + 6 + 5 + 9) / 4 = 5.75; spent 18.
+    const res = await runNightly(opts({ weeklyBudgetUsd: 23 }), deps())
+    expect(res.budget).toEqual({ weeklyBudgetUsd: 23, spentUsd: 18, expectedPerDigestUsd: 5.75, remainingUsd: 5, blocked: true })
+    expect(res.catalog.newManuscripts).toBe(3)
+    expect(mockCall).toHaveBeenCalledTimes(1)
+    expect(mockStart).not.toHaveBeenCalled()
+    expect(res.started).toEqual([])
+    expect(res.candidates.map(c => [c.dir, c.decision])).toEqual([[PI, 'deferred'], [NONCOORD, 'deferred'], [EXPLICIT, 'dropped']])
+    expect(queueRow()!.pending.map(p => [p.dir, p.score]).sort()).toEqual([[NONCOORD, 8], [PI, 9]].sort())
+    expect(queueRow()!.dropped.map(d => d.dir)).toEqual([EXPLICIT])
+
+    // Room for exactly one more: the first start then counts at its expected cost and blocks the second.
+    const roomy = await runNightly(opts({ weeklyBudgetUsd: 24 }), deps())
+    expect(roomy.started.map(s => s.dir)).toEqual([PI])
+    expect(roomy.candidates.map(c => [c.dir, c.decision])).toEqual([[PI, 'started'], [NONCOORD, 'deferred']])
+    expect(roomy.budget).toEqual({ weeklyBudgetUsd: 24, spentUsd: 23.75, expectedPerDigestUsd: 5.75, remainingUsd: 0.25, blocked: true })
+  })
+
+  it('lists at most the top 20 ranked entries', async () => {
+    await seedQueue()
+    scoreBy({ 'irrationality': 9, 'stable coordinate': 8, 'explicit': 7 })
+    const res = await runNightly(opts({ maxPapers: 0, dryRun: true }), deps())
+    expect(res.candidates).toEqual([])
+    const ranked = await runNightly(opts({ maxPapers: 1, dryRun: true }), deps())
+    expect(ranked.candidates.map(c => c.dir)).toEqual([PI, NONCOORD, EXPLICIT])
+    expect(ranked.candidates.length).toBeLessThanOrEqual(20)
+  })
+
   it('gives a second paper with the same title the next free slug', async () => {
     await seedQueue()
     scoreBy({ irrationality: 9 })
     fake.tables.papers = [{ id: randomUUID(), slug: 'irrationality-exponent-of-pi-is-2', title: 'taken', authors: [], source_kind: 'arxiv', source_ref: 'arxiv:1', public: true, manuscript_dir: null, digest: null }]
     const res = await runNightly(opts({ maxPapers: 1 }), deps())
     expect(res.started[0]!.slug).toBe('irrationality-exponent-of-pi-is-2-2')
+  })
+})
+
+describe('weekly budget', () => {
+  const NOW = new Date('2026-12-01T12:00:00.000Z')
+  const at = (hoursAgo: number) => new Date(NOW.getTime() - hoursAgo * 60 * 60 * 1000).toISOString()
+  const nightly = { nightly: { autoPublish: true, score: 9, reason: 'r', dir: 'x' } }
+  const run = (over: Record<string, unknown>) => ({ id: randomUUID(), paper_id: randomUUID(), parent_run_id: null, status: 'complete', profile: 'careful', metrics: null, cost_usd: 0, started_at: at(1), finished_at: at(1), ...over })
+  const seed = (runs: Record<string, unknown>[]) => {
+    fake = createFakeSupabase({ runs })
+    setSupabase(fake.client)
+  }
+
+  it('falls back to $4 a digest with no history and blocks only when one more would not fit', async () => {
+    seed([])
+    expect(await nightlyBudget(25, NOW)).toEqual({ weeklyBudgetUsd: 25, spentUsd: 0, expectedPerDigestUsd: 4, remainingUsd: 25, blocked: false })
+    expect((await nightlyBudget(4, NOW)).blocked).toBe(false)
+    expect((await nightlyBudget(3.99, NOW)).blocked).toBe(true)
+    expect(await nightlyBudget(0, NOW)).toMatchObject({ remainingUsd: 0, blocked: true })
+  })
+
+  it('expects the mean of the last 5 complete careful first runs', async () => {
+    seed([
+      ...[2, 3, 4, 5, 6].map((cost, i) => run({ cost_usd: cost, finished_at: at(i + 1) })),
+      run({ cost_usd: 100, finished_at: at(50) }), // the sixth most recent
+      run({ cost_usd: 100, profile: 'quick' }),
+      run({ cost_usd: 100, status: 'failed' }),
+      run({ cost_usd: 0.01, parent_run_id: randomUUID(), finished_at: at(0.5) }) // a re-run: stages reused
+    ])
+    expect((await nightlyBudget(25, NOW)).expectedPerDigestUsd).toBe(4)
+  })
+
+  it('sums nightly runs of the last 7 days, counting one in flight at the expected cost until it has cost more', async () => {
+    seed([
+      run({ cost_usd: 3.2, metrics: nightly, started_at: at(30) }),
+      run({ cost_usd: 6.5, metrics: nightly, status: 'failed', started_at: at(100) }),
+      run({ cost_usd: 0.4, metrics: nightly, status: 'running', started_at: at(1), finished_at: null }),
+      run({ cost_usd: 0, metrics: nightly, status: 'queued', started_at: at(1), finished_at: null }),
+      run({ cost_usd: 5.1, metrics: nightly, status: 'waiting_review', started_at: at(20), finished_at: null }),
+      run({ cost_usd: 50, metrics: nightly, started_at: at(7 * 24 + 1), finished_at: at(7 * 24) }),
+      run({ cost_usd: 50, profile: 'standard', started_at: at(2) })
+    ])
+    // Expected = mean(3.2, 50) = 26.6 would swamp this; pin it by making the only complete careful runs cheap.
+    fake.tables.runs![5]!.profile = 'standard'
+    const b = await nightlyBudget(30, NOW)
+    expect(b.expectedPerDigestUsd).toBe(3.2)
+    // 3.2 + 6.5 + max(0.4, 3.2) + max(0, 3.2) + max(5.1, 3.2) = 21.2
+    expect(b).toEqual({ weeklyBudgetUsd: 30, spentUsd: 21.2, expectedPerDigestUsd: 3.2, remainingUsd: 8.8, blocked: false })
+    expect((await nightlyBudget(24, NOW)).blocked).toBe(true)
+  })
+})
+
+describe('GET /api/admin/nightly/queue', () => {
+  it('lists scored entries in rank order, then unscored ones oldest first, the last 50 drops and the budget', async () => {
+    await syncCatalog({ fetchImpl: fakeFetch() })
+    const row = fake.tables.catalog_meta!.find(r => r.key === NIGHTLY_QUEUE_KEY)!
+    row.value = {
+      pending: [
+        { dir: 'Unknown-Dir-November-1-2026', firstSeenAt: '2026-11-02T00:00:00.000Z' },
+        { dir: EXPLICIT, firstSeenAt: '2026-11-03T00:00:00.000Z' },
+        { dir: PI, firstSeenAt: '2026-11-04T00:00:00.000Z', score: 8, reason: 'Named constant.', scoredAt: 'x' },
+        { dir: NONCOORD, firstSeenAt: '2026-11-05T00:00:00.000Z', score: 9, reason: 'Counterexample.', scoredAt: 'x' }
+      ],
+      dropped: Array.from({ length: 60 }, (_, i) => ({ dir: `d-${i}`, score: 1, reason: 'r', at: 'x' }))
+    }
+    const before = structuredClone(fake.tables.catalog_meta)
+    const q = await nightlyQueue()
+    expect(q.pending.map(p => [p.dir, p.familyNumber, p.score, p.reason])).toEqual([
+      [NONCOORD, 49, 9, 'Counterexample.'],
+      [PI, 17, 8, 'Named constant.'],
+      ['Unknown-Dir-November-1-2026', null, null, null],
+      [EXPLICIT, 49, null, null]
+    ])
+    expect(q.pending[0]).toEqual({ dir: NONCOORD, familyNumber: 49, title: expect.stringContaining('stable coordinate'), score: 9, reason: 'Counterexample.', firstSeenAt: '2026-11-05T00:00:00.000Z' })
+    expect(q.pending[2]!.title).toBe('Unknown-Dir-November-1-2026')
+    expect(q.dropped).toHaveLength(50)
+    expect(q.dropped.at(-1)!.dir).toBe('d-59')
+    expect(q.budget).toEqual({ weeklyBudgetUsd: 25, spentUsd: 0, expectedPerDigestUsd: 4, remainingUsd: 25, blocked: false })
+    expect(fake.tables.catalog_meta).toEqual(before)
+  })
+
+  it('is empty before the queue exists', async () => {
+    expect(await nightlyQueue(30)).toMatchObject({ pending: [], dropped: [], budget: { weeklyBudgetUsd: 30 } })
   })
 })
