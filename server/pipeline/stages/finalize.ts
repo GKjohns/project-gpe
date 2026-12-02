@@ -261,7 +261,9 @@ export const finalizeStage: StageFn = async (ctx) => {
   }
 
   must(await supa.from('papers').update({ digest: digest as unknown as Json, latest_run_id: ctx.runId, updated_at: now.toISOString() }).eq('id', ctx.paperId))
-  must(await supa.from('runs').update({ metrics: metrics as unknown as Json }).eq('id', ctx.runId))
+  // The nightly flag was on runs.metrics before this stage; it stays on the run and out of the digest.
+  const runMetrics: RunMetrics = run.metrics?.nightly ? { ...metrics, nightly: run.metrics.nightly } : metrics
+  must(await supa.from('runs').update({ metrics: runMetrics as unknown as Json }).eq('id', ctx.runId))
   await patchProgress(ctx.runId, { digest_nodes: nodes.length, friction_flags: flagged })
   await appendEvent(ctx.runId, 'finalize', 'info',
     `finalize · digest written: ${nodes.length} nodes, ${digest.sections.length} sections, roots ${digest.root_ids.join(', ') || 'none'} · ${flagged} friction rows from outline flags · $${metrics.cost_usd.toFixed(2)} · ${metrics.calls} calls`,

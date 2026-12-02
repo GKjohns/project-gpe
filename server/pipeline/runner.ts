@@ -215,6 +215,19 @@ export async function finishRun(runId: string) {
     await setStatus(runId, after.progress.structure_partial ? 'structure_partial' : 'complete')
   }
   await appendEvent(runId, 'run', 'info', 'run finished')
+  // Runs the nightly flow started publish themselves when every gate passes (a no-op for any other run). Here, not in
+  // a runner, so LocalRunner and Inngest agree; a failure to evaluate leaves the paper private and the run as it ended.
+  if (after?.metrics?.nightly?.autoPublish) {
+    try {
+      const { autoPublish } = await import('../nightly/gates')
+      if (await autoPublish(runId)) {
+        const { invalidateCatalog } = await import('../utils/agentApi')
+        invalidateCatalog()
+      }
+    } catch (err) {
+      await appendEvent(runId, 'run', 'warn', `nightly · auto-publish skipped: ${errorText(err)}`).catch(() => {})
+    }
+  }
 }
 
 /**

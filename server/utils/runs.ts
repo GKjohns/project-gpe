@@ -1,4 +1,4 @@
-import type { Profile, RunStage, RunStatus, StructureMethod } from '#shared/types'
+import type { Profile, RunMetrics, RunStage, RunStatus, StructureMethod } from '#shared/types'
 import type { RunProgress } from '#shared/pipeline'
 import type { Json } from '#supabase/database'
 import { must, useSupabase } from './supabase'
@@ -20,13 +20,16 @@ export async function createRun(input: {
   method: StructureMethod
   budgetUsd: number
   parentRunId?: string
+  /** Seeds runs.metrics (the nightly flag); finalize keeps `nightly` when it writes the run's metrics. */
+  metrics?: Pick<RunMetrics, 'nightly'>
 }): Promise<string> {
   const row = must(await useSupabase().from('runs').insert({
     paper_id: input.paperId,
     profile: input.profile,
     structure_method: input.method,
     budget_usd: input.budgetUsd,
-    parent_run_id: input.parentRunId ?? null
+    parent_run_id: input.parentRunId ?? null,
+    ...(input.metrics ? { metrics: input.metrics as unknown as Json } : {})
   }).select('id').single())
   return row.id
 }
