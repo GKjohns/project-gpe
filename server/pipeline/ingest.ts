@@ -37,7 +37,9 @@ export const ingestPaper: PipelineFn = async (ctx, step) => {
     }
     // critique returns how many fixes wait on a human; the wait lives here, outside any step.
     if (stage === 'critique' && n > 0) {
-      const decided = await step.waitForEvent('review/decided', { match: { 'data.runId': ctx.runId }, timeoutMs: REVIEW_TIMEOUT_MS })
+      // A nightly run has nobody to ask (ctx.autoReview, fixed when the run began, so replays agree): no wait, and
+      // critique:review decides the items itself.
+      const decided = ctx.autoReview ? null : await step.waitForEvent('review/decided', { match: { 'data.runId': ctx.runId }, timeoutMs: REVIEW_TIMEOUT_MS })
       await step.run('critique:review', () => critiqueReviewStage(ctx, decided !== null))
     }
   }

@@ -50,6 +50,19 @@ export function scorePrompt(items: ScoreInput[]): string {
 
 export interface ScoreResult { dir: string, score: number, reason: string }
 
+/**
+ * Model text made safe to store and show on one line: NUL and the other C0 controls (and DEL) are removed, tab and
+ * newline count as spaces, an unpaired surrogate becomes U+FFFD. Postgres jsonb rejects \u0000 outright (22P05).
+ */
+export function cleanModelText(text: string): string {
+  return text
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 /** Scores by dir. A candidate the model skipped (or an id it invented) is simply absent: it stays pending. */
 export async function scoreCandidates(items: ScoreInput[]): Promise<{ scores: ScoreResult[], costUsd: number }> {
   if (!items.length) {
@@ -68,7 +81,7 @@ export async function scoreCandidates(items: ScoreInput[]): Promise<{ scores: Sc
     const item = items[s.id - 1]
     if (item && !seen.has(item.dir)) {
       seen.add(item.dir)
-      scores.push({ dir: item.dir, score: s.score, reason: s.reason.replace(/\s+/g, ' ').trim().slice(0, 400) })
+      scores.push({ dir: item.dir, score: s.score, reason: cleanModelText(s.reason).slice(0, 400) })
     }
   }
   return { scores, costUsd: usage.cost_usd }

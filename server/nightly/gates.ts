@@ -13,10 +13,12 @@ export interface GateInput {
   digest: PaperDigest | null
   /** review_items of the run with no decision yet. */
   openReviewItems: number
+  /** How many items the run decided itself (metrics.nightly.autoReviewed.count); only changes the detail text. */
+  autoReviewed?: number
 }
 
 /** Every gate, in a fixed order, each with a one-line detail. Pure: the caller reads the rows. */
-export function evaluateGates({ run, digest, openReviewItems }: GateInput): NightlyGate[] {
+export function evaluateGates({ run, digest, openReviewItems, autoReviewed = 0 }: GateInput): NightlyGate[] {
   const nodes = digest?.nodes ?? []
   const ids = new Set(nodes.map(n => n.id))
   const roots = digest?.root_ids ?? []
@@ -42,7 +44,14 @@ export function evaluateGates({ run, digest, openReviewItems }: GateInput): Nigh
       pass: render?.status === 'compiled' && !!render.pdf_url && render.synctex,
       detail: !render ? 'not rendered' : `render ${render.status}${render.status === 'compiled' ? `, synctex ${render.synctex ? 'yes' : 'no'}` : ''}`
     },
-    { name: 'review', pass: openReviewItems === 0, detail: openReviewItems ? `${openReviewItems} open review item${openReviewItems === 1 ? '' : 's'}` : 'no open review items' }
+    // Every item needs a decision, a person's or the run's own (critique's autoDecide).
+    {
+      name: 'review',
+      pass: openReviewItems === 0,
+      detail: openReviewItems
+        ? `${openReviewItems} open review item${openReviewItems === 1 ? '' : 's'}`
+        : autoReviewed ? `${autoReviewed} item${autoReviewed === 1 ? '' : 's'} auto-decided` : 'no open review items'
+    }
   ]
 }
 
@@ -60,7 +69,7 @@ export async function autoPublish(runId: string): Promise<boolean> {
   const supa = useSupabase()
   const paper = await getPaper(run.paperId)
   const open = must(await supa.from('review_items').select('id').eq('run_id', runId).is('decision', null))
-  const gates = evaluateGates({ run, digest: paper?.digest ?? null, openReviewItems: open.length })
+  const gates = evaluateGates({ run, digest: paper?.digest ?? null, openReviewItems: open.length, autoReviewed: nightly.autoReviewed?.count })
   const published = !!paper && gates.every(g => g.pass)
   if (published) {
     must(await supa.from('papers').update({ public: true }).eq('id', run.paperId))

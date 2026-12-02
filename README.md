@@ -133,8 +133,10 @@ operator-only; a machine caller sends `Authorization: Bearer <OPERATOR_TOKEN>` (
   weeklyBudgetUsd: ≤ 100 (25), dryRun: false }`. It syncs the catalog, scores the queued manuscripts that have no score
   yet in one model call (the quick profile's strong model, at most 40 per call, oldest first; prompt in
   `server/nightly/score.md`), moves those under `minScore` to `dropped`, and starts a `careful` / `pipeline` digest for
-  the top `maxPapers` of the whole ranked queue, at most one per family a night. The rest stay queued with their
-  scores. Papers start private with a slug made from the title. It answers
+  the top `maxPapers` of the whole ranked queue, at most one per family a night. Scores and drops are saved
+  before the first digest starts. The rest stay queued with their
+  scores. Papers start private with a slug made from the title (up to 60 characters,
+  cut between words). It answers
   `{ catalog, queue, candidates, started, dryRun, budget }`; `candidates` is the top 20 of the ranked queue with
   tonight's decision for each (`started`, `deferred`, `dropped`). `dryRun` scores and reports but writes and starts
   nothing (so it scores again each time).
@@ -166,8 +168,14 @@ operator-only; a machine caller sends `Authorization: Bearer <OPERATOR_TOKEN>` (
   least 5 nodes; at least one root and every root resolves; every dependency and parent id resolves; a summary
   headline; the render compiled with SyncTeX; no open review items. The outcome is recorded as
   `metrics.nightly.gates` and `metrics.nightly.published`. A run that failed, was cancelled, is waiting for review or
-  ended `structure_partial` is never published, and nothing is ever unpublished. A retry of a nightly run is an
-  ordinary run: publish it by hand.
+  ended `structure_partial` is never published, and nothing is ever unpublished. A re-run of a nightly run
+  (`POST /api/runs/:id/retry`) inherits the flag, so it is still unattended and still publishes itself, and it does
+  not count again toward the night's cap.
+- **No review wait**: a nightly run never pauses at `waiting_review`. The review items critique raises (its own fixes
+  rated under 0.85) are rejected at once, which is what the 24 hour review timeout does: the fix is discarded and the
+  graph stays as it was. The tally is recorded as `metrics.nightly.autoReviewed` (`count`, `decisions`, `kinds`), and
+  the `review` gate passes when every item has a decision ("3 items auto-decided"). Manual runs wait for a person as
+  before.
 - In production the digests execute under Inngest, so `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` must be set and
   the app synced (Deploy, below). Without the event key the endpoint answers 503 when it would start a digest (the
   queue is still synced and scored).
