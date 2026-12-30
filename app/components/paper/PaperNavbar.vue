@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // The paper's top bar on the overview, the explorer and the friction page: Papers › family › paper › extra crumbs,
-// and the Overview · Tree · Graph · Paper switcher. Tree/Graph/Paper are the explorer's ?view values (tree = none),
+// and the Overview · Tree · Proof · Graph · Paper switcher. Tree/Proof/Graph/Paper are the explorer's ?view values (tree = none),
 // so old deep links keep working.
 import type { BreadcrumbItem, TabsItem } from '@nuxt/ui'
 
-export type PaperTab = 'overview' | 'tree' | 'graph' | 'paper'
+export type PaperTab = 'overview' | 'tree' | 'proof' | 'graph' | 'paper'
 
 const props = withDefaults(defineProps<{
   slug: string
@@ -50,6 +50,7 @@ const items = computed<BreadcrumbItem[]>(() => {
 const tabs: TabsItem[] = [
   { label: 'Overview', value: 'overview', icon: 'i-lucide-layout-panel-top' },
   { label: 'Tree', value: 'tree', icon: 'i-lucide-list-tree' },
+  { label: 'Proof', value: 'proof', icon: 'i-lucide-list-ordered' },
   { label: 'Graph', value: 'graph', icon: 'i-lucide-git-fork' },
   { label: 'Paper', value: 'paper', icon: 'i-lucide-book-open-text' }
 ]
