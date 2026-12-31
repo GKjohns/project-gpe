@@ -8,6 +8,7 @@ import type { PublicPaperItem } from '#shared/api'
 import { familyCode } from '#shared/catalog'
 import type { FamilyDigest } from '#shared/catalog'
 import { FLAGSHIP } from '#shared/flagship'
+import { hasStrategy } from '#shared/strategies'
 import type { PaperDigest } from '#shared/types'
 import { buildCatalog, manuscriptEntry } from '../catalog/query'
 import type { Catalog } from '../catalog/query'
@@ -97,7 +98,8 @@ export async function listPublicPapers(): Promise<McpPaperRow[]> {
     ...(r.family ? { family: { number: r.family.number, code: familyCode(r.family.number), title: r.family.title, discipline: r.family.discipline } } : {}),
     ...(r.dir && r.pdfFile ? { pdf_url: `https://github.com/openai/math/blob/main/preprints/${r.dir}/${r.pdfFile}` } : {}),
     ...(r.family ? { has_lean: !!r.hasLean } : {}),
-    ...(r.headline ? { headline: r.headline } : {})
+    ...(r.headline ? { headline: r.headline } : {}),
+    ...(hasStrategy(r.dir) ? { has_strategy: true } : {})
   }))
   // Dev: the toy fixture stands in as a digested paper, as on the library page.
   if (import.meta.dev && !rows.some(r => r.slug === 'toy')) {
