@@ -1,6 +1,7 @@
 import type { Json } from '#supabase/database'
 import type { PaperDigest } from '#shared/types'
 import { loadSummaryCatalog, runSummary } from '../../../pipeline/summary'
+import { withMainResult } from '../../../utils/digests'
 import { invalidateCatalog } from '../../../utils/agentApi'
 import { PROFILES } from '../../../utils/aiModels'
 import { appendEvent, getRun } from '../../../utils/runs'
@@ -21,7 +22,7 @@ export default defineEventHandler(async (event) => {
   const digest = row.digest as unknown as PaperDigest
   const run = /^[0-9a-f-]{36}$/i.test(digest.run_id) ? await getRun(digest.run_id) : undefined
   const model = PROFILES[run?.profile ?? 'careful'].summary
-  const { summary, cost_usd } = await runSummary(digest, { model, catalog: await loadSummaryCatalog(row.manuscript_dir), runId: run?.id })
+  const { summary, cost_usd } = await runSummary(await withMainResult(digest, row.manuscript_dir) ?? digest, { model, catalog: await loadSummaryCatalog(row.manuscript_dir), runId: run?.id })
   digest.summary = summary
   must(await supa.from('papers').update({ digest: digest as unknown as Json, updated_at: new Date().toISOString() }).eq('id', row.id))
   // The catalog cache carries each digest's headline (cards, rails).

@@ -167,13 +167,13 @@ function rowClass(r: LogRow) {
 
 <template>
   <div
-    class="h-full min-h-0 overflow-y-auto bg-elevated/40 outline-none"
+    class="h-full min-h-0 overflow-y-auto outline-none"
     tabindex="0"
     role="region"
     aria-label="Proof, in reading order"
     @keydown="onKey"
   >
-    <div class="mx-auto flex w-full max-w-4xl flex-col gap-3 px-4 py-5 sm:px-6">
+    <div class="flex w-full flex-col gap-3 py-4 lg:pe-7">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         <span
           v-if="model.rootId"
@@ -195,7 +195,7 @@ function rowClass(r: LogRow) {
 
       <div
         ref="list"
-        class="relative rounded-md border border-default bg-default py-2"
+        class="relative border-y border-default py-2"
         :style="{ paddingInlineStart: `${GUTTER}px` }"
       >
         <svg
@@ -225,7 +225,7 @@ function rowClass(r: LogRow) {
           </template>
         </svg>
 
-        <div class="hidden grid-cols-[2.25rem_minmax(0,1fr)_3rem_2.25rem_5rem] gap-2 px-2 pe-3 font-mono text-[10px] tracking-wide text-dimmed uppercase sm:grid">
+        <div class="hidden grid-cols-[2.25rem_minmax(0,1fr)_3rem_2.25rem_5rem] gap-2 px-2 pe-3 text-xs text-ref-pencil sm:grid">
           <span />
           <span>Statement</span>
           <span>§</span>
@@ -237,7 +237,7 @@ function rowClass(r: LogRow) {
           v-for="b in bands"
           :key="b.band"
         >
-          <div class="flex items-center gap-2 px-2 pt-3 pb-1 pe-3 font-mono text-[10.5px] tracking-wide text-muted uppercase">
+          <div class="flex items-center gap-2 px-2 pt-3 pb-1 pe-3 eyebrow">
             <span>{{ BAND_LABEL[b.band] }} · {{ b.rows.length }}</span>
             <span class="h-px flex-1 bg-(--ui-border)" />
             <UButton
@@ -281,7 +281,7 @@ function rowClass(r: LogRow) {
                   />
                   <button
                     type="button"
-                    class="min-w-0 truncate text-left text-[13.5px] text-highlighted"
+                    class="min-w-0 truncate text-left text-[15px] text-highlighted"
                     :class="r.node.id === anchor || r.band === 'theorem' ? 'font-medium' : ''"
                     :title="r.node.name"
                   >

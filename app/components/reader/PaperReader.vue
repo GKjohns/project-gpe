@@ -19,7 +19,6 @@ const render = computed(() => digest.value?.render)
 const pdfUrl = computed(() => render.value?.pdf_url)
 const anchors = computed<Record<string, PaperAnchor[]>>(() => render.value?.anchors ?? {})
 const figures = computed(() => digest.value?.figures ?? [])
-const exact = computed(() => render.value?.status === 'compiled' && render.value.synctex)
 
 interface PageItem extends PaperAnchor { id: string }
 const byPage = computed(() => {
@@ -48,8 +47,6 @@ const pages = ref(0)
 const scale = ref(1)
 const query = ref('')
 const matches = ref<{ current: number, total: number } | null>(null)
-const showMarkers = ref(true)
-const invert = ref(false)
 const figureOpen = ref<PaperFigure | null>(null)
 let fromPdf = false
 
@@ -501,30 +498,6 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
               data-reader-figures
             />
           </UDropdownMenu>
-          <UTooltip
-            v-if="exact"
-            :text="showMarkers ? 'Hide statement markers' : 'Show statement markers'"
-          >
-            <UButton
-              :icon="showMarkers ? 'i-lucide-eye' : 'i-lucide-eye-off'"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              aria-label="Toggle statement markers"
-              @click="showMarkers = !showMarkers"
-            />
-          </UTooltip>
-          <UTooltip :text="invert ? 'Paper colors' : 'Dark pages'">
-            <UButton
-              :icon="invert ? 'i-lucide-sun' : 'i-lucide-moon'"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              aria-label="Invert page colors"
-              data-reader-invert
-              @click="invert = !invert"
-            />
-          </UTooltip>
           <UTooltip text="Open the PDF">
             <UButton
               :to="pdfUrl"
@@ -554,8 +527,6 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
           ref="container"
           class="absolute inset-0 overflow-auto"
           data-pm-reader
-          :data-invert="invert || undefined"
-          :data-no-markers="!showMarkers || undefined"
           @click="onPageClick"
           @mousemove="onPageMove"
         >
@@ -612,9 +583,6 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
   margin-bottom: 0.75rem;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 4px 16px rgb(0 0 0 / 0.06);
 }
-[data-invert] .page .canvasWrapper {
-  filter: invert(0.9) hue-rotate(180deg);
-}
 .pm-layer {
   position: absolute;
   inset: 0;
@@ -662,10 +630,6 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
 .pm-marker:hover,
 .pm-marker.is-selected {
   background: var(--ui-primary);
-}
-[data-no-markers] .pm-marker,
-[data-no-markers] .pm-box:not(.is-selected) {
-  display: none;
 }
 .pm-fig {
   position: absolute;

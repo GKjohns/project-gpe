@@ -211,7 +211,15 @@ const letter = (n: number) => {
 
 // --- preamble: macros and theorem environments ---
 
-export function parseMacros(preamble: string): Record<string, string> {
+/** \pdfstringdefDisableCommands{…} redefines commands as plain text for PDF bookmarks (`\def\ge{>=}`): not notation. */
+function withoutBookmarkText(preamble: string): string {
+  const m = /\\pdfstringdefDisableCommands\s*/.exec(preamble)
+  const group = m && readGroup(preamble, m.index + m[0].length, '{')
+  return m && group ? withoutBookmarkText(preamble.slice(0, m.index) + preamble.slice(group.end)) : preamble
+}
+
+export function parseMacros(source: string): Record<string, string> {
+  const preamble = withoutBookmarkText(source)
   const macros: Record<string, string> = {}
   const re = /\\(?:(?:re)?newcommand|providecommand)\*?\s*(?:\{\s*(\\[A-Za-z@]+)\s*\}|(\\[A-Za-z@]+))\s*(?:\[\s*\d\s*\])?\s*(?:\[[^\]]*\])?|\\DeclareMathOperator(\*?)\s*\{\s*(\\[A-Za-z@]+)\s*\}|\\def\s*(\\[A-Za-z@]+)\s*(?:#\d)*/g
   let m = re.exec(preamble)

@@ -2,13 +2,12 @@
 // instance for a minute: Fluid reuses instances and an agent's calls come in bursts on one paper; a re-run shows up
 // within that minute, and so does flipping a paper's `public` flag.
 //
-// Only public papers exist here: a private slug is listed nowhere and is the same 404 as a missing one. In dev the toy
-// fixture (slug `toy`) counts as public, as it stands in for a digested paper on the library page.
+// Only finished papers exist here (finished.ts): any other slug is listed nowhere and is the same 404 as a missing one.
+// Operators get the same lists. In dev the toy fixture opens at /toy and is listed nowhere.
 import type { PublicPaperItem } from '#shared/api'
 import { familyCode } from '#shared/catalog'
 import type { FamilyDigest } from '#shared/catalog'
 import { FLAGSHIP } from '#shared/flagship'
-import { hasStrategy } from '#shared/strategies'
 import type { PaperDigest } from '#shared/types'
 import { buildCatalog, manuscriptEntry } from '../catalog/query'
 import type { Catalog } from '../catalog/query'
@@ -17,8 +16,10 @@ import { toyDigest } from '../fixtures/toy-digest'
 import { appUrl } from './appUrl'
 import { loadChatSources } from './chatSources'
 import type { ChatSources } from './chatTools'
-import { loadFigureImage } from './digests'
+import { loadFigureImage, withMainResult } from './digests'
 import type { McpDeps, McpPaperRow } from './mcpTools'
+import { isFinished } from './finished'
+import type { PaperState } from './finished'
 import { isOperator } from './operator'
 import { catalogMetaRow, familyRow, manuscriptRow } from './rows'
 import type { FamilyRow, ManuscriptRow } from './rows'
@@ -52,21 +53,23 @@ const catalogCache = ttlCache<Catalog>()
 const devToy = (slug: string) => !!import.meta.dev && slug === 'toy'
 
 /** One paper_digest_stats row (db_migrations/0004): the digest's counts, computed in SQL so no digest is loaded. */
-const STATS_COLS = 'slug, title, authors, source_ref, public, manuscript_dir, created_at, updated_at, nodes, sections, novel, friction, pages, headline'
+const STATS_COLS = 'slug, title, authors, source_ref, public, has_digest, manuscript_dir, created_at, updated_at, nodes, sections, novel, friction, pages, headline'
 
-/** Public, digested papers with their catalog family, newest first. The family join is in memory over the cached catalog. */
-async function publicDigestRows() {
-  let query = useSupabase().from('paper_digest_stats').select(STATS_COLS).eq('has_digest', true)
-  if (!import.meta.dev) {
-    query = query.eq('public', true)
-  }
-  const stats = must(await query.order('created_at', { ascending: false }).order('id'))
-  // Dev: the toy fixture counts as public (see the header).
-  const visible = import.meta.dev ? stats.filter(r => r.public || r.slug === 'toy') : stats
+/** The finished papers' stats rows, newest first. */
+async function finishedStats() {
+  const rows = must(await useSupabase().from('paper_digest_stats').select(STATS_COLS)
+    .eq('public', true).eq('has_digest', true)
+    .order('created_at', { ascending: false }).order('id'))
+  return rows.filter(r => isFinished({ public: r.public, hasDigest: r.has_digest, manuscriptDir: r.manuscript_dir }))
+}
+
+/** Finished papers with their catalog family, newest first. The family join is in memory over the cached catalog. */
+async function finishedPaperRows() {
+  const stats = await finishedStats()
   const catalog = await loadCatalog()
   const manuscriptsByDir = new Map<string, ManuscriptRow>([...catalog.members.values()].flat().map(m => [m.dir, m]))
   const familiesByNumber = new Map<number, FamilyRow>(catalog.families.map(f => [f.number, f]))
-  return visible.map((r) => {
+  return stats.map((r) => {
     const m = r.manuscript_dir ? manuscriptsByDir.get(r.manuscript_dir) : undefined
     return {
       slug: r.slug!,
@@ -89,7 +92,7 @@ async function publicDigestRows() {
 }
 
 export async function listPublicPapers(): Promise<McpPaperRow[]> {
-  const rows: McpPaperRow[] = (await publicDigestRows()).map(r => ({
+  return (await finishedPaperRows()).map(r => ({
     slug: r.slug,
     title: r.title,
     authors: r.authors,
@@ -99,22 +102,17 @@ export async function listPublicPapers(): Promise<McpPaperRow[]> {
     ...(r.dir && r.pdfFile ? { pdf_url: `https://github.com/openai/math/blob/main/preprints/${r.dir}/${r.pdfFile}` } : {}),
     ...(r.family ? { has_lean: !!r.hasLean } : {}),
     ...(r.headline ? { headline: r.headline } : {}),
-    ...(hasStrategy(r.dir) ? { has_strategy: true } : {})
+    has_strategy: true
   }))
-  // Dev: the toy fixture stands in as a digested paper, as on the library page.
-  if (import.meta.dev && !rows.some(r => r.slug === 'toy')) {
-    rows.push({ slug: toyDigest.slug, title: toyDigest.title, authors: toyDigest.authors ?? [], source: toyDigest.source.ref, nodes: toyDigest.nodes.length })
-  }
-  return rows
 }
 
 const FLAGSHIP_RANK = new Map(FLAGSHIP.map((f, i) => [f.number, i]))
 
-/** `GET /api/papers`: public digests, flagship families first, then newest. */
+/** `GET /api/papers`: finished papers, flagship families first, then newest. */
 export async function listPublicPaperItems(): Promise<PublicPaperItem[]> {
-  const rows = await publicDigestRows()
+  const rows = await finishedPaperRows()
   const rank = (r: (typeof rows)[number]) => r.family ? FLAGSHIP_RANK.get(r.family.number) ?? Infinity : Infinity
-  const items: PublicPaperItem[] = [...rows].sort((a, b) => rank(a) - rank(b)).map(r => ({
+  return [...rows].sort((a, b) => rank(a) - rank(b)).map(r => ({
     slug: r.slug,
     title: r.title,
     authors: r.authors,
@@ -125,34 +123,21 @@ export async function listPublicPaperItems(): Promise<PublicPaperItem[]> {
     ...(r.headline ? { headline: r.headline } : {}),
     updatedAt: r.updatedAt.toISOString()
   }))
-  if (import.meta.dev && !rows.some(r => r.slug === 'toy')) {
-    const t = toyDigest
-    items.push({
-      slug: t.slug,
-      title: t.title,
-      authors: t.authors ?? [],
-      counts: { nodes: t.nodes.length, sections: t.sections.length, novel: t.nodes.filter(n => n.classification === 'novel').length, friction: t.nodes.reduce((sum, n) => sum + n.friction.length, 0) },
-      updatedAt: t.generated_at
-    })
-  }
-  return items
 }
 
-/** The openai/math catalog plus which manuscripts have a public digest, cached like the digests. */
+/** The part of the openai/math catalog the public sees: finished manuscripts and their families, cached like the digests. */
 export function loadCatalog(): Promise<Catalog> {
   return catalogCache('catalog', async () => {
     const supa = useSupabase()
-    const [familyRows, manuscriptRows, meta, digested] = await Promise.all([
+    const [familyRows, manuscriptRows, meta, finished] = await Promise.all([
       selectAll((from, to) => supa.from('families').select('*').order('number').range(from, to)),
       selectAll((from, to) => supa.from('manuscripts').select('*').order('dir').range(from, to)),
       supa.from('catalog_meta').select('*').eq('key', CATALOG_KEY).maybeSingle().then(must),
-      supa.from('paper_digest_stats').select('slug, manuscript_dir, nodes, sections, novel, friction, pages, headline')
-        .eq('public', true).eq('has_digest', true).not('manuscript_dir', 'is', null)
-        .order('updated_at').order('id')
-        .then(must)
+      finishedStats()
     ])
     // Ascending, so the most recently updated paper per manuscript is the one left in the map.
-    const digests = new Map<string, FamilyDigest>(digested.map(d => [d.manuscript_dir!, {
+    const byUpdate = [...finished].sort((a, b) => a.updated_at!.localeCompare(b.updated_at!))
+    const digests = new Map<string, FamilyDigest>(byUpdate.map(d => [d.manuscript_dir!, {
       slug: d.slug!,
       dir: d.manuscript_dir!,
       counts: { nodes: d.nodes ?? 0, sections: d.sections ?? 0, novel: d.novel ?? 0, friction: d.friction ?? 0 },
@@ -169,28 +154,30 @@ export function invalidateCatalog() {
   catalogCache.clear()
 }
 
-/** A public paper's family and manuscript, or null when it digests no catalogued manuscript. */
+/** A finished paper's family and manuscript, or null when it digests no catalogued manuscript. */
 export async function catalogForSlug(slug: string) {
   const c = await loadCatalog()
   const dir = [...c.digests.values()].find(d => d.slug === slug)?.dir
   return dir ? manuscriptEntry(c, dir) : null
 }
 
-/** A public paper's digest, or null for one that is missing, undigested or private. */
+/** A finished paper's digest, or null for any other slug. */
 export async function loadPublicDigest(slug: string): Promise<PaperDigest | null> {
-  const row = must(await useSupabase().from('papers').select('digest, public').eq('slug', slug).maybeSingle())
+  const row = must(await useSupabase().from('papers').select('digest, public, manuscript_dir').eq('slug', slug).maybeSingle())
   if (row) {
-    return row.public || devToy(slug) ? (row.digest as unknown as PaperDigest | null) ?? null : null
+    return devToy(slug) || isFinished({ public: row.public, hasDigest: !!row.digest, manuscriptDir: row.manuscript_dir })
+      ? withMainResult(row.digest as unknown as PaperDigest | null, row.manuscript_dir)
+      : null
   }
   return devToy(slug) ? toyDigest : null
 }
 
 /**
- * Whether this request may see a paper on the site (page, digest, chat): public, the dev toy, or the operator.
- * Callers answer a hidden paper with the same 404 as a missing one.
+ * Whether this request may open a paper on the site (page, digest, chat): a finished one, the dev toy, or any paper for
+ * an operator who asks with `?preview=1`, as the admin pages' links do. Without it an operator gets the visitor's 404.
  */
-export async function canSeePaper(event: Parameters<typeof isOperator>[0], row: { slug: string, public: boolean }) {
-  return row.public || devToy(row.slug) || await isOperator(event)
+export async function canSeePaper(event: Parameters<typeof isOperator>[0], paper: PaperState & { slug: string }) {
+  return isFinished(paper) || devToy(paper.slug) || (getQuery(event).preview === '1' && await isOperator(event))
 }
 
 export function agentApiDeps(): McpDeps {

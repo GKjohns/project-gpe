@@ -1,27 +1,30 @@
 # Proofmap
 
-Proofmap is a public reading site for [openai/math](https://github.com/openai/math): all
-373 result families (721 machine-written manuscripts) with abstracts and PDF links, and, for the papers that have been
-digested, a browsable map of the proof: semantically named nodes, plain-English explanations, dependency edges, links
-back to the paper, and a chat that answers questions with links into the map. Behind `/admin` sits the operator tool
-that makes the digests: point it at a paper's LaTeX (and, later, the Lean that formalizes it) and watch it run.
+Proofmap is a public reading site for a selection of papers from [openai/math](https://github.com/openai/math). Each one
+has its strategy in one figure, a page for every statement with a plain-English version and what it rests on, the typeset
+paper, and a chat that answers with links into the map. Only finished papers are public (below). Behind `/admin` sits the
+operator tool that makes the digests: point it at a paper's LaTeX (and, later, the Lean that formalizes it) and watch it run.
 
 The full project brief is in [docs/BRIEF.md](docs/BRIEF.md). Read it before building anything.
 
 ## Status
 
-Phase 1 (paper only, no Lean) is built: ingest from the browser, run page, tree + node pages, dependency graph, chat
-with node citations, friction table, and a corpus page comparing the two structure methods
-([docs/20261029_digest_v1/implementation_plan.md](docs/20261029_digest_v1/implementation_plan.md)). The pivot to a public
-openai/math explorer is in progress: catalog, admin move and API guarding are done; the public landing, catalog and
-family pages and the paper overview are next
-([docs/20261101_openai_explorer/implementation_plan.md](docs/20261101_openai_explorer/implementation_plan.md)).
+Phase 1 (paper only, no Lean) is built: ingest from the browser, run page, proof list + node pages, chat
+with node citations, and a corpus page comparing the two structure methods
+([docs/20261029_digest_v1/implementation_plan.md](docs/20261029_digest_v1/implementation_plan.md)). The
+public site was planned in [docs/20261101_openai_explorer/implementation_plan.md](docs/20261101_openai_explorer/implementation_plan.md).
 
 ## How it works
 
-Public pages: `/` (landing), `/papers` (the catalog), `/papers/<code>` (a result family), `/<slug>` (a digested
-paper; today it lands on the reader, `/<slug>/<node>?view=paper`), the map (`/<slug>/<node>` with tree, node page,
-`?view=graph`, chat) and `/<slug>/friction`. Everything an operator does is under `/admin` (sign in at `/login`): the
+**Finished papers.** The public sees a paper when it is public (`papers.public`), has a digest, and its manuscript has an
+entry in `shared/strategies/index.ts`. `isFinished` in `server/utils/finished.ts` is the only definition; the lists, family
+pages, search, counts, sitemap, `/llms.txt`, `/api/v1`, MCP and the chat all go through it. Anything else is the same 404 as
+a page that never existed, for operators too. The admin pages' links add `?preview=1`, which opens any paper for a signed-in
+operator (in dev, for everyone). Nothing is deleted: adding the strategy entry makes a paper appear.
+
+Public pages: `/` (landing), `/papers` (the finished papers by subject), `/papers/<code>` (a result family), `/<slug>` (a
+paper's overview; `?view=strategy` its strategy), `/<slug>/<node>` (one statement; `?view=proof` the proof list,
+`?view=paper` the typeset paper; chat on all three). Everything an operator does is under `/admin` (sign in at `/login`): the
 papers table (`/admin`: family, run state, cost, Public switch, Sync catalog), `/admin/papers/new` (paste a GitHub
 directory or arXiv id, or upload `.tex`), the run page (`/admin/papers/<slug>/run`: stepper, live log, spend, review
 queue, Render paper / Re-render) and `/admin/corpus`.
@@ -48,7 +51,7 @@ implicit (claims inside long proofs, prose dependencies) and the prose.
 **Paper reader** (`app/components/reader/PaperReader.vue`): the typeset PDF in PDF.js (text selection, the paper's
 own links, find, zoom, page nav, an invert option for dark mode). Each statement's SyncTeX boxes are drawn as a faint
 overlay with a margin marker; clicking inside a statement or proof selects its node (node card on the right), and
-selecting a node in the tree, graph or chat scrolls the PDF to it. Figures get a badge in the PDF; `\ref{fig:…}` in
+selecting a node in search, the proof list or chat scrolls the PDF to it. Figures get a badge in the PDF; `\ref{fig:…}` in
 any rendered text is a "Figure 3" chip whose popover shows the image, caption and the vision description; node pages
 list their figures. PDFs, SyncTeX files, figure PNGs and figure source files are content-addressed blobs: the bytes in
 the private Supabase Storage bucket `blobs` (object key = sha), metadata in the `blobs` table (`source_assets` points at
@@ -75,15 +78,14 @@ A family cell in `CONTENTS.md` may start with an empty anchor (`<a name="family-
 `-- --payload.json=true`) or
 `POST /api/admin/catalog/sync` (operator) upserts `families`, `manuscripts` and `catalog_meta`, never deletes, and links
 papers to their manuscript (`papers.manuscript_dir`, from `source_ref`). It is served at `GET /api/v1/families`
-(`q`, `discipline`, `digested`, `lean`, `sort`, `limit`, `offset`), `/api/v1/families/<code>` (`49` = `049`) and
-`/api/v1/disciplines` (totals + per-discipline counts), which the site's pages and agents both read. A family's
-`digested` list counts public digests only. Agent rows (`list_papers`, `/api/v1/papers`) carry `family`, `pdf_url`,
+(`q`, `discipline`, `lean`, `sort`, `limit`, `offset`), `/api/v1/families/<code>` (`49` = `049`) and
+`/api/v1/disciplines` (totals + per-discipline counts). All three hold only the manuscripts with a finished paper and
+their families, and count only those; the full tables serve the nightly queue and `/admin`. A family's `digested` list is
+its finished papers. Agent rows (`list_papers`, `/api/v1/papers`) carry `family`, `pdf_url`,
 `has_lean` and `headline` for openai/math papers; `get_overview` adds `summary` and `catalog`. `GET /api/papers` is the
-public list (public digests, no runs); the operator library reads `GET /api/admin/papers`.
+public list (finished papers, no runs); the operator library reads `GET /api/admin/papers`.
 
-Only papers with `papers.public` set are listed or queryable there; a private slug is the same 404 as a missing one.
-New papers start private. Supabase holds the five public OpenAI digests (eth, logspace, intmult, unit-distance,
-noncoordinate), imported from the pre-Supabase archive; in dev the toy fixture also counts as public. Every request is logged to `agent_requests` (`server/utils/agentLog.ts`): surface
+Only finished papers are listed or queryable there. New papers start private. In dev the toy fixture opens at `/toy`. Every request is logged to `agent_requests` (`server/utils/agentLog.ts`): surface
 (`llms`, `v1`, `mcp`), tool, paper, status, ms, a client family read off the user-agent (Claude-User, ChatGPT-User,
 OAI-SearchBot, PerplexityBot, curl, python-requests, node, browser, …), the truncated user-agent, a salted sha256 of the
 IP (never the IP itself) and the `?ref=` param, so links like `/llms.txt?ref=blog` can be attributed (view_figure's own
@@ -119,8 +121,8 @@ cookie (`SESSION_SECRET` optionally sets its key). Machine callers send `Authori
 instead. The guard denies every `/api` write by default, with four
 exceptions: `/api/inngest` (Inngest signs it), `/api/mcp`, the sandbox callback `/api/runs/:id/events` (it has a
 per-run bearer token) and the chat. Reads are open except the operator ones: `/api/admin/*`, `/api/corpus` and
-`/api/runs/*` (401 signed out). A private paper (`papers.public` off) is the same 404 as a missing one for everyone
-but the operator: its page, `GET /api/papers/:slug` and its chat. In dev with no token everything is open; in
+`/api/runs/*` (401 signed out). An unfinished paper is the same 404 as a missing one (an operator's
+`?preview=1` aside): its page, `GET /api/papers/:slug` and its chat. In dev with no token everything is open; in
 production with no token those routes are denied. Reading public papers, the catalog and the agent API need no sign-in. The chat stays public but bounded for non-operators:
 20 turns per IP per hour and a daily spend ceiling (`CHAT_DAILY_USD`, default $5), both counted in memory per function
 instance (`server/utils/chatLimits.ts`). A Vercel Firewall rate-limit rule on the chat route is the real backstop.
@@ -164,7 +166,7 @@ operator-only; a machine caller sends `Authorization: Bearer <OPERATOR_TOKEN>` (
   before it writes, so a sync that runs during the scoring call loses nothing.
 - **Auto-publish**: a nightly run carries `runs.metrics.nightly` (`autoPublish`, `score`, `reason`, `dir`). When it
   finishes (`finishRun`, shared by both runners) the gates in `server/nightly/gates.ts` are evaluated and the paper is
-  made public only if all pass: the run is `complete`; cost within budget; the digest was written by this run; at
+  made public (and listed once it has a strategy) only if all pass: the run is `complete`; cost within budget; the digest was written by this run; at
   least 5 nodes; at least one root and every root resolves; every dependency and parent id resolves; a summary
   headline; the render compiled with SyncTeX; no open review items. The outcome is recorded as
   `metrics.nightly.gates` and `metrics.nightly.published`. A run that failed, was cancelled, is waiting for review or
@@ -339,11 +341,13 @@ variable (never its value). A local `npm run build` with `.env` present bakes `S
 
 ```
 app/
-  pages/            index (landing), [paper]/[node] (map), [paper]/friction, login;
+  error.vue         404 and other errors, in the public shell
+  pages/            index (landing), papers/ (index by subject, [code] family), [paper]/ (index: overview and strategy;
+                    [node]: statement, proof list, reader), login;
                     admin/ (operator: papers table, papers/new, papers/[slug]/run, corpus; admin.vue guards them)
-  layouts/          default (public), dashboard (explorer), admin (operator sidebar)
-  components/       tree/, node/, graph/ (custom dagre DAG), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
-  composables/      useDigest, useSelection, usePaperChat
+  layouts/          default (public: site bar, page, footer), admin (operator sidebar). A paper's pages use PaperShell instead
+  components/       site/ (SiteBar, SiteFooter, PaperRow), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, landing/, node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
+  composables/      useDigest (and usePreview), useSelection, useStrategyView, usePaperChat
   types/            database.types.ts (generated from Supabase)
 server/
   api/              papers, runs (retry/cancel/review/agent events), corpus, chat, inngest, v1/ (agent API + catalog),
@@ -353,11 +357,12 @@ server/
   pipeline/         ingest.ts, runner.ts, stages/, latex/ (chunk, equations, figures, synctex), sources/, prompts/,
                     sandbox/ (agent scripts, TeX snapshot, figure rasterizer), llm.ts
   tasks/            operator commands (Nitro tasks, dev only): papers:import, catalog:sync, paper:public, agent:stats
-  utils/            supabase (service client), rows (row types + mappers), aiModels (profiles, prices, defaults),
+  utils/            supabase (service client), rows (row types + mappers), aiModels (profiles, prices, defaults), finished (which papers are public),
                     dispatch (LocalRunner vs Inngest), runs, blobs (Storage), corpus,
                     mcpTools/agentApi/agentLog/agentStats (the public agent API)
 db_migrations/      numbered SQL migrations, applied with Supabase MCP apply_migration
-shared/             types and zod schemas shared by app and server (types, pipeline, api, runs, corpus, catalog, flagship)
+shared/             types and zod schemas shared by app and server (types, pipeline, api, runs, corpus, catalog, flagship),
+                    strategy + strategies/ (one authored strategy per paper; its entry in index.ts makes the paper public)
 corpus/             manifest.json (tiered test set) and golden/ (hand-written statement lists)
 tests/              vitest; tests/fixtures/latex/ holds the toy and downloaded sources
 docs/               BRIEF.md, the v1 plan, storyboard and verification screenshots

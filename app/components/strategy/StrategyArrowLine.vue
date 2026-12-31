@@ -12,8 +12,8 @@ const dim = computed(() => !!view.lit.value && !view.lit.value.has(id.value))
 <template>
   <button
     type="button"
-    class="flex min-h-11 cursor-pointer self-start px-1.5 text-left text-sm/5 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-pencil"
-    :class="[selected || transition.matches ? 'font-semibold text-accent-pencil' : 'text-ref-pencil', selected && 'underline decoration-2', dim && 'opacity-60']"
+    class="flex min-h-11 cursor-pointer self-start px-1.5 text-left text-sm/5 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+    :class="[selected || transition.matches ? 'font-semibold text-primary' : 'text-ref-pencil', selected && 'underline decoration-2', dim && 'opacity-60']"
     :aria-pressed="selected"
     :data-step="id"
     @click="view.select(id, $event)"

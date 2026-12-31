@@ -1,17 +1,18 @@
-// The families that sort first (`sort=flagship`) and carry the "featured" badge; rank = index + 1. The first five are
-// digested; the rest are the next careful-profile runs. See docs/20261101_openai_explorer/implementation_plan.md § Flagship list.
+// The families that sort first on the public lists (`sort=flagship`), and the nightly queue's tie-breaker, so families
+// with no finished paper stay in it: they rank for the queue and show nowhere (server/utils/finished.ts).
 export const FLAGSHIP: { number: number, reason: string }[] = [
-  { number: 378, reason: 'Digested. Headline TCS result; Lean.' },
-  { number: 103, reason: 'Digested. Decades-old complexity question; Lean.' },
-  { number: 109, reason: 'Digested. Beats Harvey–van der Hoeven.' },
-  { number: 167, reason: 'Digested. Erdős unit-distance problem; Lean.' },
-  { number: 49, reason: 'Digested. Short counterexample; Lean.' },
+  { number: 167, reason: 'Erdős unit-distance problem; Lean.' },
+  { number: 378, reason: 'Headline TCS result; Lean.' },
+  { number: 103, reason: 'Decades-old complexity question; Lean.' },
+  { number: 109, reason: 'Beats Harvey–van der Hoeven.' },
+  { number: 102, reason: 'UGC + direct Max-Cut / Vertex Cover hardness; reasoning trace; Lean.' },
   { number: 17, reason: 'Famous constant; reasoning trace.' },
+  { number: 4, reason: 'Undecidability over the rationals.' },
+  { number: 49, reason: 'Short counterexample; Lean.' },
   { number: 159, reason: 'Erdős\'s prize conjecture on progressions; reasoning trace.' },
   { number: 197, reason: 'Kaplansky direct-finiteness in char 2; reasoning trace; Lean.' },
   { number: 287, reason: 'Free group factor problem; reasoning trace.' },
   { number: 362, reason: 'Major PDE regularity; reasoning trace; Lean.' },
-  { number: 102, reason: 'UGC + direct Max-Cut / Vertex Cover hardness; reasoning trace; Lean.' },
   { number: 7, reason: 'Analytic number theory; reasoning trace.' },
   { number: 87, reason: 'Convex geometry classic; reasoning trace; Lean.' },
   { number: 221, reason: 'Statistical physics; reasoning trace.' },
@@ -24,7 +25,6 @@ export const FLAGSHIP: { number: number, reason: string }[] = [
   { number: 162, reason: 'Combinatorics counterexample; Lean.' },
   { number: 113, reason: 'TCS counting; Lean.' },
   { number: 3, reason: 'Zero-free half-plane Re s > 7/8; Lean.' },
-  { number: 4, reason: 'Undecidability over the rationals.' },
   { number: 157, reason: 'Graph coloring; Lean.' },
   { number: 158, reason: 'Hadwiger–Nelson progress; Lean.' },
   { number: 32, reason: 'Named in the README; Lean.' },

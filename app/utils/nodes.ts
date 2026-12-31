@@ -1,6 +1,6 @@
-// Display helpers shared by the tree, node page, chips (and later the graph and chat).
+// Display helpers shared by the node page, cards, chips and chat.
 import type { PaperResponse } from '#shared/api'
-import type { Classification, Friction, NodeKind, PaperRef, ProofNode } from '#shared/types'
+import type { Classification, NodeKind, PaperRef } from '#shared/types'
 
 export const KIND_ICON: Record<NodeKind, string> = {
   theorem: 'i-lucide-star',
@@ -31,24 +31,6 @@ export const CLASS_COLOR: Record<Classification, BadgeColor> = {
   unknown: 'warning'
 }
 
-export const SEVERITY_COLOR: Record<Friction['severity'], BadgeColor> = {
-  high: 'error',
-  warn: 'warning',
-  info: 'info'
-}
-
-const SEVERITY_RANK: Record<Friction['severity'], number> = { info: 1, warn: 2, high: 3 }
-
-export function maxSeverity(node: ProofNode): Friction['severity'] | null {
-  let best: Friction['severity'] | null = null
-  for (const f of node.friction) {
-    if (!best || SEVERITY_RANK[f.severity] > SEVERITY_RANK[best]) {
-      best = f.severity
-    }
-  }
-  return best
-}
-
 export function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
@@ -67,8 +49,6 @@ export function sectionLabel(id: string, rawTitle?: string) {
   }
   return numbered ? `§${id} ${title}` : title
 }
-
-export const SEVERITY_ORDER: Friction['severity'][] = ['high', 'warn', 'info']
 
 /** Where a node lives in the original source: GitHub file at the line, arXiv abstract, or nowhere (uploads). */
 export function sourceUrl(paper: PaperResponse['paper'] | null | undefined, ref: PaperRef) {

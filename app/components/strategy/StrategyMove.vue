@@ -34,7 +34,7 @@ const label = computed(() => [
   >
     <button
       type="button"
-      class="group/move flex min-w-0 cursor-pointer rounded-sm px-1.5 py-0.5 outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-pencil"
+      class="group/move flex min-w-0 cursor-pointer rounded-sm px-1.5 py-0.5 outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
       :class="[
         stacked ? 'flex-col items-center' : 'items-baseline gap-x-3.5',
         list && ['min-h-11 flex-wrap text-left', list === 'end' ? 'content-end' : 'content-start']
@@ -51,7 +51,7 @@ const label = computed(() => [
           strong ? 'font-semibold' : 'font-medium',
           stacked && 'order-2',
           !list && 'whitespace-nowrap',
-          selected && 'text-accent-pencil! underline decoration-2',
+          selected && 'text-primary! underline decoration-2',
           novel && 'bg-warning/25'
         ]"
       ><UIcon

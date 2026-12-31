@@ -1,0 +1,551 @@
+{
+ "slug": "intmult",
+ "manuscriptId": "Integer-multiplication-below-n-log-n-September-23-2026",
+ "generated_at": "2026-11-07T17:58:06.333Z",
+ "nodes": [
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1"
+  },
+  {
+   "id": "cor-exact-arithmetic",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "2"
+  },
+  {
+   "id": "lem-elementary-streams",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3"
+  },
+  {
+   "id": "lem-ordered-affine-streams",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4"
+  },
+  {
+   "id": "lem-scalar-motifs",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5"
+  },
+  {
+   "id": "lem-motif-residuals",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6"
+  },
+  {
+   "id": "prop-bit-motif-interface",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "7"
+  },
+  {
+   "id": "prop-complex-motif-interface",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "8"
+  },
+  {
+   "id": "lem-lower-lower",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "9"
+  },
+  {
+   "id": "lem-matrix-shear",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10"
+  },
+  {
+   "id": "prop-power-interchange",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "11"
+  },
+  {
+   "id": "lem-chunk-swap",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "12"
+  },
+  {
+   "id": "lem-packed-selected-bit-rectangle",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "13"
+  },
+  {
+   "id": "prop-simultaneous-layer",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "14"
+  },
+  {
+   "id": "lem-synthetic-characters",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "15"
+  },
+  {
+   "id": "lem-synthetic-transform-cost",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16"
+  },
+  {
+   "id": "lem-signed-ring-product",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "17"
+  },
+  {
+   "id": "prop-synthetic-convolution",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "18"
+  },
+  {
+   "id": "lem-no-sort-resampling",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "19"
+  },
+  {
+   "id": "lem-tensor-resampling",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "20"
+  },
+  {
+   "id": "lem-chirp-permutation",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "21"
+  },
+  {
+   "id": "def-grouped-packed-stream",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "22"
+  },
+  {
+   "id": "lem-packed-selected-bit-addition",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "23"
+  },
+  {
+   "id": "claim-cor-exact-arithmetic-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-exact-arithmetic-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-exact-arithmetic-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-exact-arithmetic-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-exact-arithmetic-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-exact-arithmetic-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-motif-residuals-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-motif-residuals-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-motif-residuals-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-motif-residuals-4",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-prop-complex-motif-interface-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-complex-motif-interface-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-complex-motif-interface-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-complex-motif-interface-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-power-interchange-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-power-interchange-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-power-interchange-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-power-interchange-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-power-interchange-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-power-interchange-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-chunk-swap-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-chunk-swap-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-chunk-swap-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-rectangle-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-rectangle-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-rectangle-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-rectangle-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-rectangle-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-rectangle-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-rectangle-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-simultaneous-layer-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-simultaneous-layer-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-simultaneous-layer-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-simultaneous-layer-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-synthetic-transform-cost-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-synthetic-transform-cost-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-synthetic-transform-cost-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-synthetic-transform-cost-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-synthetic-transform-cost-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-synthetic-transform-cost-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-synthetic-transform-cost-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-signed-ring-product-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-signed-ring-product-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-signed-ring-product-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-signed-ring-product-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-signed-ring-product-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-synthetic-convolution-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-synthetic-convolution-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-synthetic-convolution-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-synthetic-convolution-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-no-sort-resampling-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-no-sort-resampling-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-no-sort-resampling-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-no-sort-resampling-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-tensor-resampling-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-tensor-resampling-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-tensor-resampling-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-tensor-resampling-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-addition-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-addition-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-addition-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-packed-selected-bit-addition-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-10",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "1",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "2",
+  "20",
+  "21",
+  "22",
+  "23",
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+  "29",
+  "3",
+  "30",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "4",
+  "40",
+  "41",
+  "42",
+  "43",
+  "44",
+  "45",
+  "46",
+  "5",
+  "6",
+  "7"
+ ]
+}

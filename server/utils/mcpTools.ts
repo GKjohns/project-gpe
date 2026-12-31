@@ -206,7 +206,7 @@ export const PAPER_TOOLS: Record<string, PaperTool> = {
     run: async ({ digest, appUrl, slug, strategy }, { step }) => {
       const s = await strategy()
       if (!s) {
-        throw new Error(`No strategy for "${slug}" yet. get_overview has its main results, and ancestors shows what one rests on.`)
+        throw new Error(`No strategy for "${slug}". get_overview has its main results, and ancestors shows what one rests on.`)
       }
       return paperStrategy(s, digest, appUrl, step)
     }
@@ -294,7 +294,7 @@ export const PAPER_TOOLS: Record<string, PaperTool> = {
   })
 }
 
-const LIST_PAPERS_DESCRIPTION = 'Every paper that has a proof map: slug, title, authors, source, node count and link; for openai/math manuscripts also `family` (number, code, title, discipline), `pdf_url`, `has_lean` and a one-line `headline` when the map has a summary. `has_strategy` marks papers get_strategy can explain.'
+const LIST_PAPERS_DESCRIPTION = 'Every paper on Proofmap: slug, title, authors, source, node count and link; for openai/math manuscripts also `family` (number, code, title, discipline), `pdf_url`, `has_lean` and a one-line `headline` when the map has a summary. `has_strategy` marks papers get_strategy can explain.'
 
 /** A mistake in the request (status 400) or something it names that doesn't exist (404); the message is for the agent. */
 export class ToolError extends Error {
@@ -396,7 +396,7 @@ function argLines(input: z.ZodObject) {
   })
 }
 
-export function agentGuide(papers: (McpPaperRow & { url: string })[], appUrl: string, catalog?: { families: number, manuscripts: number, digested: number }) {
+export function agentGuide(papers: (McpPaperRow & { url: string })[], appUrl: string, catalog?: { families: number }) {
   const api = `${appUrl}/api/v1`
   const example = papers[0]?.slug ?? 'eth'
   const tools = Object.entries(PAPER_TOOLS).map(([name, t]) => [
@@ -407,20 +407,18 @@ export function agentGuide(papers: (McpPaperRow & { url: string })[], appUrl: st
     t.description,
     ...(argLines(t.input).length ? ['', ...argLines(t.input)] : [])
   ].join('\n'))
-  // The papers listed below, not catalog.digested (families with a map): a mapped paper not yet linked to its family
-  // would otherwise make the header disagree with the list.
-  const mapped = `${papers.length} ${papers.length === 1 ? 'paper' : 'papers'} mapped`
-  const scale = catalog ? `${catalog.families} families catalogued, ${mapped}` : mapped
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+  const scale = [count(papers.length, 'paper', 'papers'), ...(catalog ? [count(catalog.families, 'result family', 'result families')] : [])].join(', ')
   const ex = `${api}/papers/${example}`
   const endpoints = [
-    ['Papers with a map', `${api}/papers`],
+    ['Papers', `${api}/papers`],
     [`Overview of \`${example}\``, `${ex}/get_overview`],
     [`Nodes of \`${example}\`, first page of 20`, `${ex}/list_nodes?limit=20`],
     [`Nodes of \`${example}\`, second page`, `${ex}/list_nodes?limit=20&offset=20`],
     [`Section 1 of \`${example}\` as numbered source`, `${ex}/read_source?section=1`],
     ...papers.filter(p => p.has_strategy).slice(0, 1).map(p => [`Proof strategy of \`${p.slug}\``, `${api}/papers/${p.slug}/get_strategy`]),
     [`Friction in \`${example}\``, `${ex}/get_friction`],
-    ['Catalog search', `${api}/families?q=exponential`],
+    ['Family search', `${api}/families?q=distance`],
     ['One family', `${api}/families/${papers.find(p => p.family)?.family?.code ?? '049'}`],
     ['Disciplines and totals', `${api}/disciplines`],
     ['MCP endpoint (POST JSON-RPC; GET explains)', `${appUrl}/api/mcp`]
@@ -428,11 +426,10 @@ export function agentGuide(papers: (McpPaperRow & { url: string })[], appUrl: st
   const perPaper = papers.map(p => `- \`${p.slug}\`: [${api}/papers/${p.slug}/get_overview](${api}/papers/${p.slug}/get_overview)`).join('\n')
   return `# Proofmap: proof maps of OpenAI's openai/math papers (${scale})
 
-[openai/math](https://github.com/openai/math) is a collection of ${catalog?.manuscripts ?? 'several hundred'} machine-written math manuscripts in ${catalog?.families ?? 'a few hundred'} result
-families. Proofmap catalogues all of them (title, abstract, discipline, PDF, Lean status) and turns some into
-browsable proof maps: every definition, lemma and theorem, plus the major claims inside long proofs, each with a
+[openai/math](https://github.com/openai/math) is a large collection of machine-written math manuscripts, grouped into result
+families. Proofmap turns a selection of them into browsable proof maps, and only those are listed here: every definition, lemma and theorem, plus the major claims inside long proofs, each with a
 plain-English statement, an explanation of why it is in the paper, a standard/routine/novel classification, and the
-dependency edges between them. This page tells an agent how to read the catalog and the maps. Everything is read-only,
+dependency edges between them. This page tells an agent how to read them. Everything is read-only,
 needs no key, and returns JSON.
 
 Two ways in, same tools and same answers:
@@ -459,8 +456,7 @@ argument (the slug). A plain GET of the endpoint returns a short explainer.
 
 ## How to use it
 
-1. \`GET ${api}/papers\` lists the papers with a map. Pick a slug. (To find a result that has no map yet, search the
-   catalog: \`GET ${api}/families?q=…\`.)
+1. \`GET ${api}/papers\` lists the papers. Pick a slug.
 2. \`GET ${api}/papers/<slug>/get_overview\` gives the summary, main results and the section layout.
    If the paper has \`has_strategy\` in the list, \`get_strategy\` explains how the whole proof works; pass a \`step\` id
    from it for one step or connection in full.
@@ -489,11 +485,11 @@ Things that cost agents a call before they knew them:
 
 Example: \`GET ${api}/papers/${example}/trace?from=<node>&to=<node>\`
 
-## Catalog
+## Families
 
-Every openai/math result family, built from the repository's own index (no model involved). A family has a 3-digit
-code (\`049\`), a title and description, a discipline, its manuscripts, Lean status, and \`digested\`: the maps
-made from its manuscripts (slug and counts), \`[]\` when none is mapped yet.
+The openai/math result families the papers belong to, built from the repository's own index (no model involved). A
+family has a 3-digit code (\`049\`), a title and description, a discipline, its manuscripts, Lean status, and
+\`digested\`: the papers here made from its manuscripts (slug and counts). Manuscripts without a paper here are left out.
 
 ### list_families
 
@@ -504,9 +500,8 @@ PDF (when there is one), and \`digested\`.
 
   - \`q\` (string, optional): case-insensitive text match against family titles and descriptions and manuscript titles and abstracts
   - \`discipline\` (string, optional): a discipline slug from list_disciplines, e.g. \`combinatorics\`
-  - \`digested\` (\`1\` \\| \`0\`, optional): only families with (or without) a map
   - \`lean\` (\`1\` \\| \`0\`, optional): only families with (or without) a Lean formalization
-  - \`sort\` (\`flagship\` \\| \`number\` \\| \`title\` \\| \`members\`, optional): default \`flagship\` (featured families first, then mapped, then by number)
+  - \`sort\` (\`flagship\` \\| \`number\` \\| \`title\` \\| \`members\`, optional): default \`flagship\` (featured families first, then by number)
   - \`limit\` (integer, optional): default 50, max 400
   - \`offset\` (integer, optional)
 
@@ -515,14 +510,13 @@ PDF (when there is one), and \`digested\`.
 \`GET ${api}/families/<code>\`
 
 One family (\`049\` or \`49\`) with every manuscript: title, abstract, publication date, PDF, source and README links,
-Lean status, and the map's slug when one exists.
+Lean status, and the paper's slug.
 
 ### list_disciplines
 
 \`GET ${api}/disciplines\`
 
-Catalog totals (families, manuscripts, disciplines, digested, Lean, the indexed commit) and each discipline's slug, name,
-family count and digested count.
+Totals (families, manuscripts, disciplines, Lean, the indexed commit) and each discipline's slug, name and family count.
 
 ## Papers
 

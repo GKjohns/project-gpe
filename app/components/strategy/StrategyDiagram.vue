@@ -114,7 +114,7 @@ watch(view.selected, reveal)
           v-for="c in layout.connectors"
           :key="c.id"
           class="cursor-pointer fill-none transition-opacity motion-reduce:transition-none"
-          :class="[strong(c) ? 'stroke-accent-pencil' : 'stroke-line-pencil', dim(c.id) && 'opacity-45']"
+          :class="[strong(c) ? 'stroke-primary' : 'stroke-line-pencil', dim(c.id) && 'opacity-45']"
           :stroke-width="strong(c) ? 2 : 1.2"
           :data-connector="c.id"
           @click="view.select(c.id)"
@@ -153,7 +153,7 @@ watch(view.selected, reveal)
           >
             <button
               type="button"
-              class="flex min-w-0 cursor-pointer items-baseline gap-3 rounded-sm px-1.5 py-0.5 text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-pencil"
+              class="flex min-w-0 cursor-pointer items-baseline gap-3 rounded-sm px-1.5 py-0.5 text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
               :aria-pressed="view.selected.value === item.key"
               :data-step="item.key"
               @click="view.select(item.key, $event)"
@@ -161,7 +161,7 @@ watch(view.selected, reveal)
               <StrategyInline
                 :text="moveOf(item.key)?.title ?? ''"
                 class="text-base/6 font-semibold text-highlighted"
-                :class="view.selected.value === item.key && 'text-accent-pencil! underline decoration-2'"
+                :class="view.selected.value === item.key && 'text-primary! underline decoration-2'"
               />
               <span class="text-[13px] whitespace-nowrap text-ref-pencil">{{ moveOf(item.key)?.ref }}</span>
             </button>
@@ -194,13 +194,13 @@ watch(view.selected, reveal)
         <button
           v-else-if="transitionOf(item.key)"
           type="button"
-          class="absolute flex h-6 -translate-y-1/2 cursor-pointer items-center px-1.5 whitespace-nowrap underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-1 hover:underline focus-visible:outline-2 focus-visible:outline-accent-pencil"
+          class="absolute flex h-6 -translate-y-1/2 cursor-pointer items-center px-1.5 whitespace-nowrap underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-1 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
           :class="[
             item.c.label.side ? '' : '-translate-x-1/2',
             transitionOf(item.key)!.kind === 'splits'
               ? 'text-base text-highlighted'
-              : transitionOf(item.key)!.matches ? 'border-b border-accent-pencil text-sm font-semibold text-accent-pencil' : 'text-[13px] text-ref-pencil',
-            strong(item.c) && 'text-accent-pencil!',
+              : transitionOf(item.key)!.matches ? 'border-b border-primary text-sm font-semibold text-primary' : 'text-[13px] text-ref-pencil',
+            strong(item.c) && 'text-primary!',
             active(item.c) && (transitionOf(item.key)!.matches ? 'border-b-2' : 'font-semibold underline decoration-2'),
             dim(item.key) && 'opacity-70'
           ]"

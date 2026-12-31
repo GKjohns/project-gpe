@@ -23,7 +23,7 @@ useHead({
   ],
   meta: [
     { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
-    { name: 'theme-color', content: '#14100b', media: '(prefers-color-scheme: dark)' },
+    { name: 'theme-color', content: '#18181b', media: '(prefers-color-scheme: dark)' },
     { name: 'apple-mobile-web-app-title', content: title }
   ],
   script: [{

@@ -45,7 +45,7 @@ const segments = computed(() => {
   const digest = ctx?.digest.value
   const macros = props.macros ?? digest?.macros
   const out: Segment[] = []
-  const text = normalizeTexProse(repairTexEscapes(props.text))
+  const text = linkBareLabels(normalizeTexProse(repairTexEscapes(props.text)), digest)
   let last = 0
   for (const m of text.matchAll(MATH)) {
     proseSegments(text.slice(last, m.index), out)

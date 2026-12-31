@@ -10,6 +10,22 @@ export const CITE_RE = /\\cite[a-zA-Z]*\*?((?:\[[^\]]*\])*)\{([^{}]*)\}/g
 // "Lemma~", "Lemmas~\ref{a} and~", "Section ", "Eq.~": the paper already names the kind, so the chip shows only the number.
 const PREFIX_RE = /\b(?:lemma|theorem|thm|proposition|prop|corollary|cor|definition|defn?|claim|remark|conjecture|fact|observation|section|sec|subsection|appendix|appendices|chapter|eqs?|equation|item|step|case|part|figure|fig|table)s?\.?[\s~]*(?:(?:\\[a-zA-Z]*ref\*?\{[^{}]*\}|and|or|to|,|--?)[\s~]*)*$/i
 
+const BARE_LABEL_RE = /(?<![\w{,\\/:.-])(\(?)([A-Za-z]+:[A-Za-z][\w:-]*)(\)?)(?![\w}:-])/g
+
+/** "Theorem thm:main" in model-written prose → "Theorem \ref{thm:main}", for labels the digest knows. */
+export function linkBareLabels(text: string, digest: PaperDigest | null | undefined) {
+  const labels = digest?.labels
+  if (!labels) {
+    return text
+  }
+  return text.replace(BARE_LABEL_RE, (all, open: string, label: string, close: string) => {
+    if (!Object.hasOwn(labels, label)) {
+      return all
+    }
+    return open && close ? `\\eqref{${label}}` : `${open}\\ref{${label}}${close}`
+  })
+}
+
 export function isPrefixed(before: string) {
   return PREFIX_RE.test(before.slice(-120))
 }

@@ -12,7 +12,7 @@ const mv = (id: string, extra: Partial<Move> = {}): Move => ({ id, kind: 'claim'
 const tr = (id: string, from: string[], to: string, extra: Partial<Transition> = {}): Transition => ({ id, from, to, kind: 'applies', label: id, question: 'q', explanation: 'e', evidence: ev, ...extra })
 /** `base` supports both branches; `join` needs both; `alt` is a second, separate derivation of `join`'s target. */
 const tiny = (): Strategy => ({
-  manuscriptId: 'tiny', version: '1', question: 'q', target: 't', targetRef: 'T', form: 'f', summary: 's', traces: [],
+  manuscriptId: 'tiny', version: '1', question: 'q', target: 't', targetRef: 'T', form: 'f', summary: 's', reading: 'r', traces: [],
   moves: [mv('base'), mv('left', { detail: { moves: [mv('l1'), mv('l2')], transitions: [tr('lt', ['l1'], 'l2')] } }), mv('right'), mv('end')],
   transitions: [tr('t1', ['base'], 'left'), tr('t2', ['base'], 'right'), tr('join', ['left', 'right'], 'end')]
 })

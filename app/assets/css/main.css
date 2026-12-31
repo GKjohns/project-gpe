@@ -2,7 +2,7 @@
 @import "@nuxt/ui";
 @import "katex/dist/katex.min.css";
 
-/* Display headings on the public pages (landing, catalog, family, Strategy): STIX Two Text, the face of a typeset
+/* Display headings on the public pages (landing, catalog, family, paper): STIX Two Text, the face of a typeset
    paper. Everything else is sans. @nuxt/fonts fetches it. */
 /* The header wordmark is Geist Serif (Vercel, one weight), self-hosted from public/fonts/GeistSerif.woff2: @nuxt/fonts'
    local provider keys files by filename slug, so the file is named without a `-Regular` suffix. */
@@ -25,20 +25,46 @@
   padding-block: 0.25rem;
 }
 
-/* Strategy view: a red-pencil accent for the selection and slate for lines and locators, on the app's own background.
-   On :root because its sheet is portaled out of the view. */
+/* One accent for the whole site: deep viridian on white, its light tint on dark. To change it, change the scale below
+   (app.config.ts names it as Nuxt UI's `primary`) and, if the contrast needs it, the step each mode uses. */
+@theme static {
+  --color-viridian-50: #eff8f5;
+  --color-viridian-100: #d8ede6;
+  --color-viridian-200: #b3dccf;
+  --color-viridian-300: #84c8b4;
+  --color-viridian-400: #57ae97;
+  --color-viridian-500: #35907a;
+  --color-viridian-600: #1f7563;
+  --color-viridian-700: #155e50;
+  --color-viridian-800: #124b41;
+  --color-viridian-900: #103e36;
+  --color-viridian-950: #07241f;
+}
+
+/* Square-ish corners, one page width, and slate for figure lines and locators. On :root because sheets and menus are
+   portaled out of the page. */
 :root {
-  --strategy-accent: #8f2d1f;
-  --strategy-line: #7a8d98;
-  --strategy-ref: #45616f;
+  --ui-primary: var(--color-viridian-700);
+  --ui-radius: 0.125rem;
+  --ui-container: 1340px;
+  --ui-header-height: 3rem;
+  --line-pencil: #7a8d98;
+  --ref-pencil: #45616f;
 }
 .dark {
-  --strategy-accent: #f29a87;
-  --strategy-line: #71848f;
-  --strategy-ref: #a3bac6;
+  --ui-primary: var(--color-viridian-300);
+  --line-pencil: #71848f;
+  --ref-pencil: #a3bac6;
 }
 @theme inline {
-  --color-accent-pencil: var(--strategy-accent);
-  --color-line-pencil: var(--strategy-line);
-  --color-ref-pencil: var(--strategy-ref);
+  --color-line-pencil: var(--line-pencil);
+  --color-ref-pencil: var(--ref-pencil);
+}
+
+/* The small label over a panel or a section, and a link that is part of the text. */
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-widest text-ref-pencil uppercase;
+}
+@utility text-link {
+  @apply cursor-pointer text-highlighted underline decoration-line-pencil underline-offset-4 hover:text-primary;
 }

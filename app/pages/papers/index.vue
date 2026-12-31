@@ -1,332 +1,114 @@
 <script setup lang="ts">
-import type { TableColumn } from '@nuxt/ui'
-import { useDebounceFn } from '@vueuse/core'
-import type { DisciplinesResponse, FamiliesQuery, FamiliesResponse, FamilySummary } from '#shared/catalog'
+// Every paper on the site, grouped by subject. `/papers#<discipline>` opens at a subject; `?focus=1` starts in the
+// search box (the site bar's link).
+import type { PublicPaperItem } from '#shared/api'
 
-// Catalog (storyboard frame 02). Every filter lives in the query string, so a reload or a shared link reproduces the view.
-const PAGE = 50
-const site = { 'x-proofmap-site': '1' }
 const route = useRoute()
-const router = useRouter()
-
-const str = (v: unknown) => typeof v === 'string' && v ? v : undefined
-const SORTS = [
-  { label: 'Featured first', value: 'flagship' },
-  { label: 'Family number', value: 'number' },
-  { label: 'Title', value: 'title' },
-  { label: 'Most papers', value: 'members' }
-] as const
-type Sort = FamiliesQuery['sort']
-
-const filters = computed(() => ({
-  q: str(route.query.q),
-  discipline: str(route.query.discipline),
-  digested: route.query.digested === '1' ? '1' as const : undefined,
-  lean: route.query.lean === '1' ? '1' as const : undefined,
-  sort: SORTS.some(s => s.value === route.query.sort) ? route.query.sort as Sort : undefined
-}))
-
-function setQuery(patch: Record<string, string | undefined>) {
-  const merged = { ...route.query, ...patch, focus: undefined }
-  router.replace({ query: Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== undefined && v !== '')) })
+// Links from before the list was grouped.
+if (typeof route.query.discipline === 'string') {
+  await navigateTo({ path: '/papers', hash: `#${route.query.discipline}` }, { replace: true, redirectCode: 301 })
 }
 
 // Lazy: a client navigation shows the page at once and skeletons fill in; SSR still renders the data.
-const { data: catalog } = useFetch<DisciplinesResponse>('/api/v1/disciplines', { key: 'catalog-disciplines', headers: site, lazy: true })
-const { data, status } = useFetch<FamiliesResponse>('/api/v1/families', { key: 'catalog-families', query: computed(() => ({ ...filters.value, limit: PAGE })), headers: site, lazy: true })
+const { data: papers, status, error } = useFetch<PublicPaperItem[]>('/api/papers', { key: 'papers', lazy: true })
+const loading = computed(() => status.value === 'idle' || status.value === 'pending')
 
-// Load more appends pages after the first; any filter change starts over.
-const more = ref<FamilySummary[]>([])
-const loadingMore = ref(false)
-watch(filters, () => {
-  more.value = []
-})
-const rows = computed(() => [...data.value?.families ?? [], ...more.value])
-const total = computed(() => data.value?.total ?? 0)
-const loadingRows = computed(() => !rows.value.length && (status.value === 'idle' || status.value === 'pending'))
+const search = ref(typeof route.query.q === 'string' ? route.query.q : '')
+const box = useTemplateRef<{ inputRef: HTMLInputElement | null }>('box')
+// The bar's link works from this page too, where nothing remounts.
+watch(() => route.query.focus, f => f && box.value?.inputRef?.focus())
 
-async function loadMore() {
-  loadingMore.value = true
-  try {
-    const res = await $fetch<FamiliesResponse>('/api/v1/families', { query: { ...filters.value, limit: PAGE, offset: rows.value.length }, headers: site })
-    more.value.push(...res.families)
-  } finally {
-    loadingMore.value = false
-  }
-}
-
-// Search box: local text, debounced into ?q=.
-const search = ref(filters.value.q ?? '')
-const pushSearch = useDebounceFn((v: string) => setQuery({ q: v.trim() || undefined }), 250)
-watch(search, v => pushSearch(v))
-watch(() => filters.value.q, (q) => {
-  if ((q ?? '') !== search.value.trim()) {
-    search.value = q ?? ''
-  }
+const subjects = computed(() => {
+  const words = search.value.toLowerCase().split(/\s+/).filter(Boolean)
+  return papersBySubject((papers.value ?? []).filter((p) => {
+    const text = [p.title, p.headline, p.family?.title, p.family?.discipline].join(' ')
+    const hay = `${text} ${plainMath(text)}`.toLowerCase()
+    return words.every(w => hay.includes(w))
+  }))
 })
 
-const disciplineItems = computed(() => [
-  { label: 'All disciplines', value: 'all' },
-  ...(catalog.value?.disciplines ?? []).map(d => ({ label: d.name, value: d.slug }))
-])
-const discipline = computed({
-  get: () => filters.value.discipline ?? 'all',
-  set: v => setQuery({ discipline: v === 'all' ? undefined : v })
-})
-const digested = computed({
-  get: () => !!filters.value.digested,
-  set: v => setQuery({ digested: v ? '1' : undefined })
-})
-const lean = computed({
-  get: () => !!filters.value.lean,
-  set: v => setQuery({ lean: v ? '1' : undefined })
-})
-const sort = computed({
-  get: () => filters.value.sort ?? 'flagship',
-  set: v => setQuery({ sort: v === 'flagship' ? undefined : v })
-})
-const filtered = computed(() => !!(filters.value.q || filters.value.discipline || filters.value.digested || filters.value.lean))
-function clearFilters() {
-  search.value = ''
-  setQuery({ q: undefined, discipline: undefined, digested: undefined, lean: undefined })
-}
-
-const stats = computed(() => catalog.value?.stats)
-const status_ = (f: FamilySummary) => f.digested.length
-  ? { label: 'Digested', color: 'success' as const }
-  : f.hasLean ? { label: 'Lean', color: 'info' as const } : { label: 'Not yet', color: 'neutral' as const }
-
-const columns: TableColumn<FamilySummary>[] = [
-  { accessorKey: 'code', header: '#', meta: { class: { th: 'w-14', td: 'font-mono text-muted align-top' } } },
-  { id: 'result', header: 'Result', meta: { class: { td: 'whitespace-normal min-w-0 align-top' } } },
-  { accessorKey: 'discipline', header: 'Discipline', meta: { class: { th: 'w-48', td: 'whitespace-normal text-muted align-top' } } },
-  { accessorKey: 'members', header: 'Papers', meta: { class: { th: 'w-16 text-right', td: 'text-right tabular-nums text-muted align-top' } } },
-  { id: 'status', header: 'Status', meta: { class: { th: 'w-24', td: 'align-top' } } },
-  { id: 'action', meta: { class: { th: 'w-28', td: 'text-right align-top' } } }
-]
-
-function open(f: FamilySummary) {
-  return navigateTo(`/papers/${f.code}`)
-}
-
-const seoDescription = () => `All ${stats.value?.families ?? 373} result families from openai/math: ${stats.value?.manuscripts ?? 721} machine-written papers across ${stats.value?.disciplines ?? 17} disciplines, searchable, with abstracts and PDF links.`
+const description = 'OpenAI\'s machine-written math papers, by subject. Each one comes with its strategy, every statement in plain English, and the typeset paper.'
 useSeoMeta({
   title: 'Papers',
-  description: seoDescription,
+  description,
   ogTitle: 'Papers · Proofmap',
-  ogDescription: seoDescription,
+  ogDescription: description,
   twitterTitle: 'Papers · Proofmap',
-  twitterDescription: seoDescription
+  twitterDescription: description
 })
 </script>
 
 <template>
-  <UContainer>
-    <!-- eslint-disable vue/no-v-html -- inlineMathHtml escapes the prose; only KaTeX markup is raw. -->
-    <UPageHeader
-      title="Papers"
-      :ui="{ title: 'font-serif font-semibold', root: 'border-none pb-4' }"
-    >
-      <template #description>
-        <span v-if="stats">
-          {{ stats.families }} results · {{ stats.manuscripts }} papers · {{ stats.disciplines }} disciplines ·
-          <span class="text-primary">{{ stats.digested }} digested</span>
-        </span>
-        <USkeleton
-          v-else
-          class="h-6 w-96 max-w-full"
-        />
-      </template>
-    </UPageHeader>
-
-    <div class="flex flex-col gap-3 pb-4 lg:flex-row lg:flex-wrap lg:items-center">
+  <UContainer class="pb-14">
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6 pt-10 pb-8 lg:pt-14">
+      <div>
+        <h1 class="font-serif text-4xl/11 tracking-tight text-highlighted sm:text-5xl/14">
+          Papers
+        </h1>
+        <p class="mt-3 max-w-xl text-base/7 text-pretty text-toned">
+          <template v-if="papers?.length">
+            {{ papers.length }} {{ papers.length === 1 ? 'paper' : 'papers' }} from OpenAI's math collection, by subject.
+          </template>
+          Each opens on what it claims, then takes you through the proof.
+        </p>
+      </div>
       <UInput
+        ref="box"
         v-model="search"
         icon="i-lucide-search"
-        placeholder="Search titles and results…"
+        placeholder="Search papers"
+        aria-label="Search papers"
+        size="lg"
         :autofocus="route.query.focus === '1'"
-        class="w-full lg:w-80"
-        aria-label="Search titles and results"
+        class="w-full sm:w-80"
       />
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <USelectMenu
-          v-model="discipline"
-          :items="disciplineItems"
-          value-key="value"
-          :search-input="{ placeholder: 'Filter disciplines…' }"
-          class="w-56"
-          aria-label="Discipline"
-        />
-        <USwitch
-          v-model="digested"
-          label="Digested"
-        />
-        <USwitch
-          v-model="lean"
-          label="Has Lean"
-        />
-      </div>
-      <div class="flex items-center gap-2 lg:ms-auto">
-        <span class="text-sm text-muted">Sort</span>
-        <USelectMenu
-          v-model="sort"
-          :items="[...SORTS]"
-          value-key="value"
-          :search-input="false"
-          class="w-44"
-          aria-label="Sort"
-        />
-      </div>
     </div>
-
-    <p class="pb-2 text-sm text-dimmed">
-      <template v-if="loadingRows">
-        Loading…
-      </template>
-      <template v-else>
-        Showing {{ rows.length }} of {{ total }}<template v-if="filtered">
-          matching
-        </template>
-      </template>
-    </p>
 
     <div
-      v-if="loadingRows"
-      class="flex flex-col gap-2 pb-10"
+      v-if="loading && !papers"
+      class="space-y-5 border-t border-inverted pt-5"
     >
       <USkeleton
-        v-for="n in 10"
+        v-for="n in 6"
         :key="n"
-        class="h-16 rounded-md"
+        class="h-16"
       />
     </div>
-
-    <UEmpty
-      v-else-if="!rows.length"
-      icon="i-lucide-search-x"
-      title="No families match"
-      description="Try a broader search or clear the filters."
-      :actions="[{ label: 'Clear filters', icon: 'i-lucide-x', color: 'neutral', variant: 'outline', onClick: clearFilters }]"
-      class="my-12"
-    />
-
-    <template v-else>
-      <!-- md and up: a dense table. Below md: stacked rows instead of a horizontal scroll. -->
-      <UTable
-        :data="rows"
-        :columns="columns"
-        class="hidden md:block"
-        :ui="{ tr: 'cursor-pointer', td: 'py-3' }"
-        @select="(_e, row) => open(row.original)"
+    <p
+      v-else-if="error"
+      class="border-t border-inverted py-8 text-toned"
+    >
+      The list of papers did not load. Reload the page to try again.
+    </p>
+    <p
+      v-else-if="!subjects.length"
+      class="border-t border-inverted py-8 text-toned"
+    >
+      No paper matches “{{ search.trim() }}”. <button
+        type="button"
+        class="text-link"
+        @click="search = ''"
       >
-        <template #result-cell="{ row }">
-          <NuxtLink
-            :to="`/papers/${row.original.code}`"
-            class="font-medium text-highlighted hover:underline underline-offset-2"
-            @click.stop
-          >
-            <span v-html="inlineMathHtml(row.original.title)" />
-          </NuxtLink>
-          <UBadge
-            v-if="row.original.flagship && !row.original.digested.length"
-            label="featured"
-            color="primary"
-            variant="subtle"
-            size="sm"
-            class="ms-2 align-middle"
-          />
-          <p
-            class="mt-0.5 line-clamp-1 text-sm text-muted"
-            v-html="inlineMathHtml(indexProse(row.original.description))"
-          />
-        </template>
-        <template #status-cell="{ row }">
-          <UBadge
-            :label="status_(row.original).label"
-            :color="status_(row.original).color"
-            variant="subtle"
-          />
-        </template>
-        <template #action-cell="{ row }">
-          <UButton
-            v-if="row.original.digested[0]"
-            :to="`/${row.original.digested[0].slug}`"
-            label="Open map"
-            icon="i-lucide-map"
-            size="sm"
-            @click.stop
-          />
-        </template>
-      </UTable>
+        Show all papers
+      </button>
+    </p>
 
-      <ul class="divide-y divide-default border-y border-default md:hidden">
-        <li
-          v-for="f in rows"
-          :key="f.number"
-          class="py-3"
-        >
-          <NuxtLink
-            :to="`/papers/${f.code}`"
-            class="block"
-          >
-            <div class="flex items-center gap-2 text-xs text-muted">
-              <span class="font-mono">{{ f.code }}</span>
-              <span>·</span>
-              <span class="truncate">{{ f.discipline }}</span>
-              <span>·</span>
-              <span class="shrink-0">{{ f.members }} {{ f.members === 1 ? 'paper' : 'papers' }}</span>
-            </div>
-            <div
-              class="mt-1 font-medium text-highlighted"
-              v-html="inlineMathHtml(f.title)"
-            />
-            <p
-              class="mt-0.5 line-clamp-2 text-sm text-muted"
-              v-html="inlineMathHtml(indexProse(f.description))"
-            />
-          </NuxtLink>
-          <div class="mt-2 flex items-center gap-2">
-            <UBadge
-              :label="status_(f).label"
-              :color="status_(f).color"
-              variant="subtle"
-              size="sm"
-            />
-            <UBadge
-              v-if="f.flagship && !f.digested.length"
-              label="featured"
-              color="primary"
-              variant="subtle"
-              size="sm"
-            />
-            <UButton
-              v-if="f.digested[0]"
-              :to="`/${f.digested[0].slug}`"
-              label="Open map"
-              icon="i-lucide-map"
-              size="xs"
-              class="ms-auto"
-            />
-          </div>
-        </li>
-      </ul>
-
-      <div
-        v-if="rows.length < total"
-        class="flex justify-center py-6"
-      >
-        <UButton
-          label="Load more"
-          color="neutral"
-          variant="outline"
-          :loading="loadingMore"
-          @click="loadMore"
+    <section
+      v-for="s in subjects"
+      :id="s.slug"
+      :key="s.slug"
+      class="grid scroll-mt-(--ui-header-height) gap-x-12 border-t border-inverted lg:grid-cols-[14rem_minmax(0,1fr)]"
+    >
+      <h2 class="pt-5 font-serif text-xl/7 tracking-tight text-balance text-highlighted">
+        {{ s.name }}
+      </h2>
+      <ul class="[&>li:last-child]:border-b-0">
+        <SitePaperRow
+          v-for="p in s.papers"
+          :key="p.slug"
+          :paper="p"
         />
-      </div>
-      <div
-        v-else
-        class="h-10"
-      />
-    </template>
+      </ul>
+    </section>
   </UContainer>
 </template>

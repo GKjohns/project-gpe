@@ -7,7 +7,6 @@ import * as h3 from 'h3' // the root h3 is pinned to Nitro's v1 (package.json)
 import { familyCode, disciplineSlug } from '../shared/catalog'
 import { FLAGSHIP } from '../shared/flagship'
 import { normalizeIndexText, parseContents, parseLeanDirs, parseOverview, parseReasoningTraces, publishedOnFromDir, validateCatalog } from '../server/catalog/parse'
-import { catalogStats, disciplineList, familyDetail, queryFamilies } from '../server/catalog/query'
 import { CatalogInvalidError, syncCatalog } from '../server/catalog/sync'
 import { toyDigest } from '../server/fixtures/toy-digest'
 import { invalidateCatalog, listPublicPaperItems, loadCatalog } from '../server/utils/agentApi'
@@ -15,6 +14,11 @@ import type { AgentRequestEntry } from '../server/utils/agentLog'
 import { logAgentRequest, setAgentLogSink } from '../server/utils/agentLog'
 import { setSupabase } from '../server/utils/supabase'
 import { createFakeSupabase } from './helpers/fakeSupabase'
+import { familyRow, manuscriptRow } from '../server/utils/rows'
+import { buildCatalog, catalogStats, disciplineList, familyDetail, queryFamilies } from '../server/catalog/query'
+
+// Finished = has a strategy; here only the stable-coordinate manuscript does.
+vi.mock('#shared/strategies', () => ({ hasStrategy: (dir: string | null) => dir === 'A-stable-coordinate-that-is-not-a-coordinate-in-four-variables-October-5-2026', loadStrategy: async () => null }))
 
 const FIX = new URL('./fixtures/catalog/', import.meta.url)
 const file = (name: string) => readFileSync(new URL(name, FIX), 'utf8')
@@ -155,43 +159,42 @@ describe('sync', () => {
     const forced = await syncCatalog({ force: true, fetchImpl: fakeFetch({ 'CONTENTS.md': contents, 'overview.tex': tex }) })
     expect(forced.families).toBe(2)
     expect(forced.stale.families).toEqual([17])
-    expect(familyDetail(await (invalidateCatalog(), loadCatalog()), 17)).not.toBeNull()
+    expect(fake.tables.families!.some(f => f.number === 17)).toBe(true)
     await syncCatalog({ fetchImpl: fakeFetch() })
   })
 
-  it('queries: digested counts public papers only; filters, search, sort and paging', async () => {
+  it('holds only finished papers, their manuscripts and their families', async () => {
     invalidateCatalog()
     const c = await loadCatalog()
-    expect(catalogStats(c)).toMatchObject({ families: 3, manuscripts: 5, disciplines: 3, digested: 1, lean: 2, sha: SHA })
-    expect(queryFamilies(c, { digested: '1' }).families.map(f => f.code)).toEqual(['049'])
-    expect(queryFamilies(c, { digested: '0' }).total).toBe(2)
-    expect(queryFamilies(c, { lean: '1' }).families.map(f => f.number)).toEqual([49, 113])
-    expect(queryFamilies(c, { discipline: 'number-theory' }).families.map(f => f.number)).toEqual([17])
-    expect(queryFamilies(c, { q: 'PERFECT MATCHING' }).families.map(f => f.number)).toEqual([113])
-    // Flagship rank: 049 is #5, 017 is #6, 113 is #22.
-    expect(queryFamilies(c).families.map(f => f.number)).toEqual([49, 17, 113])
-    expect(queryFamilies(c, { sort: 'number' }).families.map(f => f.number)).toEqual([17, 49, 113])
-    expect(queryFamilies(c, { sort: 'members', limit: 1, offset: 1 })).toMatchObject({ total: 3, offset: 1, limit: 1, families: [{ number: 113 }] })
-
-    const f = familyDetail(c, 49)!
-    expect(f).toMatchObject({ code: '049', flagship: { rank: 5 }, digested: [{ slug: 'noncoordinate', dir: NONCOORD }] })
-    expect(f.manuscripts[0]).toMatchObject({
+    expect(catalogStats(c)).toEqual({ families: 1, manuscripts: 1, disciplines: 1, lean: 1, sha: SHA, syncedAt: expect.any(String) })
+    expect(queryFamilies(c)).toMatchObject({ total: 1, families: [{ code: '049', members: 1, digested: [{ slug: 'noncoordinate', dir: NONCOORD }] }] })
+    expect(disciplineList(c)).toEqual([{ slug: 'algebraic-and-complex-geometry', name: 'Algebraic and complex geometry', families: 1 }])
+    // The family's other manuscript has no paper, and 113 is only a public paper with no digest.
+    expect(familyDetail(c, 49)!.manuscripts).toHaveLength(1)
+    expect(familyDetail(c, 49)!.manuscripts[0]).toMatchObject({
       pdfUrl: `https://github.com/openai/math/blob/main/preprints/${NONCOORD}/stable-coordinate-four-variables.pdf`,
       sourceUrl: `https://github.com/openai/math/tree/main/preprints/${NONCOORD}/build`,
       publishedOn: '2026-10-05',
       hasLean: true,
       digest: { slug: 'noncoordinate' }
     })
-    expect(f.manuscripts[1]!.digest).toBeUndefined()
-    expect(familyDetail(c, 17)!.reasoningTrace).toBe('https://github.com/openai/math/blob/main/reasoning_traces/irrationality-exponent-of-pi.pdf')
-    expect(disciplineList(c).map(d => [d.slug, d.families, d.digested])).toEqual([
-      ['number-theory', 1, 0],
-      ['algebraic-and-complex-geometry', 1, 1],
-      ['theoretical-computer-science', 1, 0]
-    ])
+    expect(familyDetail(c, 17)).toBeNull()
+    expect(familyDetail(c, 113)).toBeNull()
   })
 
-  it('GET /api/papers lists public digests only, with their family', async () => {
+  it('queries: filters, search, sort and paging', () => {
+    const manuscripts = fake.tables.manuscripts!.map(m => manuscriptRow(m as never))
+    const c = buildCatalog(fake.tables.families!.map(f => familyRow(f as never)), manuscripts,
+      new Map(manuscripts.map(m => [m.dir, { slug: m.dir, dir: m.dir, counts: { nodes: 1, sections: 1, novel: 0, friction: 0 } }])), null)
+    expect(queryFamilies(c, { lean: '1' }).families.map(f => f.number)).toEqual([49, 113])
+    expect(queryFamilies(c, { discipline: 'number-theory' }).families.map(f => f.number)).toEqual([17])
+    expect(queryFamilies(c, { q: 'PERFECT MATCHING' }).families.map(f => f.number)).toEqual([113])
+    expect(queryFamilies(c).families.map(f => f.number)).toEqual([17, 49, 113]) // shared/flagship.ts order
+    expect(queryFamilies(c, { sort: 'members', limit: 1, offset: 1 })).toMatchObject({ total: 3, offset: 1, limit: 1, families: [{ number: 113 }] })
+    expect(familyDetail(c, 17)!.reasoningTrace).toBe('https://github.com/openai/math/blob/main/reasoning_traces/irrationality-exponent-of-pi.pdf')
+  })
+
+  it('GET /api/papers lists finished papers only, with their family', async () => {
     const items = await listPublicPaperItems()
     expect(items.map(p => p.slug)).toEqual(['noncoordinate'])
     expect(items[0]).toMatchObject({ family: { number: 49, code: '049', disciplineSlug: 'algebraic-and-complex-geometry' }, hasLean: true, counts: { nodes: toyDigest.nodes.length } })

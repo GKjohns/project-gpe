@@ -2,12 +2,13 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { createMcpHandler } from '@modelcontextprotocol/server'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { ReadSourceOutput } from '#shared/api'
 import type { PaperDigest, ProofNode } from '#shared/types'
 import { chunkLatex } from '../server/pipeline/latex/chunk'
 import { toyDigest } from '../server/fixtures/toy-digest'
-import { invalidateCatalog, listPublicPapers, loadPublicDigest } from '../server/utils/agentApi'
+import type { PaperState } from '../server/utils/finished'
+import { canSeePaper, invalidateCatalog, listPublicPapers, loadPublicDigest } from '../server/utils/agentApi'
 import { agentEntry, attributionRef, classifyUserAgent, hashIp, hasLoggedCalls, mcpCalls, parseRpc, recordAgentRequests, setAgentLogSink } from '../server/utils/agentLog'
 import { agentRequestStats, formatAgentStats } from '../server/utils/agentStats'
 import { buildChatSources, READ_NODE_CHARS, READ_SOURCE_LINES } from '../server/utils/chatTools'
@@ -17,26 +18,58 @@ import { setSupabase } from '../server/utils/supabase'
 import { createFakeSupabase } from './helpers/fakeSupabase'
 
 let fake: ReturnType<typeof createFakeSupabase>
-const paper = (slug: string, isPublic: boolean, digest: unknown = { ...toyDigest, slug }) =>
+const MAPPED = 'A-power-saving-for-planar-unit-distances-September-23-2026' // in shared/strategies
+const paper = (slug: string, isPublic: boolean, digest: unknown = { ...toyDigest, slug }, dir: string | null = MAPPED) =>
   // Seed rows skip the fake's column defaults, so they carry id and timestamps themselves.
-  ({ id: randomUUID(), slug, title: slug, authors: [], source_kind: 'arxiv', source_ref: slug, digest, public: isPublic, manuscript_dir: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+  ({ id: randomUUID(), slug, title: slug, authors: [], source_kind: 'arxiv', source_ref: slug, digest, public: isPublic, manuscript_dir: dir, created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
 beforeAll(() => {
-  fake = createFakeSupabase({ papers: [paper('eth', true), paper('eth-agent', false), paper('undigested', true, null)] })
+  fake = createFakeSupabase({ papers: [paper('eth', true), paper('eth-agent', false), paper('undigested', true, null), paper('no-strategy', true, undefined, 'Some-other-paper-October-1-2026'), paper('uncatalogued', true, undefined, null)] })
   setSupabase(fake.client)
   invalidateCatalog()
 })
 
-describe('public flag', () => {
-  it('lists only public, digested papers', async () => {
+describe('finished papers', () => {
+  it('lists only public, digested papers with a strategy', async () => {
     expect((await listPublicPapers()).map(p => p.slug)).toEqual(['eth'])
   })
 
-  it('a private slug loads like a missing one', async () => {
+  it('any other slug loads like a missing one', async () => {
     expect((await loadPublicDigest('eth'))?.slug).toBe('eth')
     expect(await loadPublicDigest('eth-agent')).toBeNull()
+    expect(await loadPublicDigest('no-strategy')).toBeNull()
+    expect(await loadPublicDigest('uncatalogued')).toBeNull()
     expect(await loadPublicDigest('nope')).toBeNull()
     // The toy fallback is dev-only.
     expect(await loadPublicDigest('toy')).toBeNull()
+  })
+
+  describe('opening a paper', () => {
+    const state = (over: Partial<PaperState> = {}) => ({ slug: 'x', public: true, hasDigest: true, manuscriptDir: MAPPED, ...over })
+    const unfinished = [state({ public: false }), state({ hasDigest: false }), state({ manuscriptDir: 'Some-other-paper-October-1-2026' }), state({ manuscriptDir: null })]
+    const event = (operator: boolean, query = '') => ({ context: { operator }, path: `/api/papers/x${query}` }) as unknown as Parameters<typeof canSeePaper>[0]
+    beforeAll(() => {
+      vi.stubEnv('OPERATOR_TOKEN', 'test-token')
+      vi.stubGlobal('getQuery', (e: { path: string }) => Object.fromEntries(new URL(e.path, 'http://x').searchParams))
+    })
+    afterAll(() => {
+      vi.unstubAllEnvs()
+      vi.unstubAllGlobals()
+    })
+
+    it('a visitor opens finished papers only, preview or not', async () => {
+      expect(await canSeePaper(event(false), state())).toBe(true)
+      for (const p of unfinished) {
+        expect(await canSeePaper(event(false), p)).toBe(false)
+        expect(await canSeePaper(event(false, '?preview=1'), p)).toBe(false)
+      }
+    })
+
+    it('an operator sees what a visitor sees, and the rest with ?preview=1', async () => {
+      for (const p of unfinished) {
+        expect(await canSeePaper(event(true), p)).toBe(false)
+        expect(await canSeePaper(event(true, '?preview=1'), p)).toBe(true)
+      }
+    })
   })
 
   it('new papers start private', async () => {

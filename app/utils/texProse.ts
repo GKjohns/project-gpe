@@ -64,6 +64,22 @@ export function flattenLists(text: string): string {
     .replace(/\\item\b(?:\[([^\]]*)\])?[ \t]*/g, (_, label?: string) => `\n\\item{${label ?? ''}}`)
 }
 
+const ROW_END = /\\\\(?:\[[^\]]*\])?/
+
+/** Text tables, one line per row: the heading row plain, the rest as bullets, cells split by a middle dot. */
+export function flattenTables(text: string): string {
+  return text
+    .replace(/\\begin\{tabular\}(?:\[[^\]]*\])?\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}([\s\S]*?)\\end\{tabular\}/g, (_, body: string) => {
+      const rows = body
+        .replace(/\\(?:toprule|midrule|bottomrule|hline)\b/g, '')
+        .split(ROW_END)
+        .map(row => row.split(/(?<!\\)&/).map(cell => cell.trim().replace(/\s+/g, ' ')).filter(Boolean).join(' · '))
+        .filter(Boolean)
+      return rows.map((row, i) => i ? `\n\\item{} ${row}` : row).join('') + '\n'
+    })
+    .replace(/\\(?:begin|end)\{center\}[ \t]*\n?(?:\\(?:small|footnotesize|normalfont)\b[ \t]*)*\n?/g, '\n')
+}
+
 export function normalizeTexProse(text: string): string {
-  return liftMathOutOfStyles(flattenLists(text))
+  return liftMathOutOfStyles(flattenTables(flattenLists(text)))
 }

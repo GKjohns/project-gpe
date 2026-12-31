@@ -9,13 +9,8 @@ import { indexSteps, neighborhood, parseState, stateQuery, traceSupport } from '
 const props = defineProps<{
   strategy: Strategy
   slug: string
-  title: string
-  /** Where the Tree, Proof, Graph and Paper tabs land: the main theorem. */
+  /** Where the Proof and Paper tabs land: the main theorem. */
   nodeId: string
-  discipline?: { name: string, slug: string }
-  family?: { code: string }
-  /** Author, date, length. */
-  facts: string[]
 }>()
 
 const route = useRoute()
@@ -181,115 +176,153 @@ useEventListener('keydown', (e: KeyboardEvent) => {
 </script>
 
 <template>
-  <div
-    ref="root"
-    class="mx-auto flex w-full max-w-[1340px] flex-1 flex-col px-4 sm:px-8 lg:h-full lg:min-h-0"
-    data-strategy
+  <PaperShell
+    :slug="slug"
+    active="strategy"
+    :node-id="nodeId"
+    fill="lg"
   >
-    <StrategyMasthead
-      :slug="slug"
-      :title="title"
-      :node-id="nodeId"
-      :discipline="discipline"
-      :family="family"
-      :facts="facts"
-    >
-      <template #tools>
-        <UDropdownMenu
-          :items="tools"
-          :content="{ align: 'end' }"
+    <template #tools>
+      <UDropdownMenu
+        :items="tools"
+        :content="{ align: 'end' }"
+      >
+        <button
+          type="button"
+          class="flex cursor-pointer items-center gap-1.5 underline-offset-4 hover:underline max-lg:py-3"
         >
-          <button
-            type="button"
-            class="flex cursor-pointer items-center gap-1.5 underline-offset-4 hover:underline max-lg:py-3"
-          >
-            Reading tools
-            <UIcon
-              name="i-lucide-chevron-down"
-              class="size-4"
-            />
-          </button>
-        </UDropdownMenu>
-      </template>
-    </StrategyMasthead>
-
-    <div class="flex min-h-0 flex-1 lg:gap-7 lg:pt-3">
-      <div class="flex min-w-0 flex-1 flex-col">
-        <div class="shrink-0 border-b border-default pb-2.5 max-lg:pt-4">
-          <NodeMathText
-            :text="`\\textbf{${strategy.targetRef}.} ${strategy.target}`"
-            class="text-base/[1.6] text-highlighted"
+          Reading tools
+          <UIcon
+            name="i-lucide-chevron-down"
+            class="size-4"
           />
-        </div>
+        </button>
+      </UDropdownMenu>
+    </template>
 
-        <div
-          v-if="state.novel || trace"
-          class="flex shrink-0 flex-col gap-1.5 border-b border-default py-2 text-sm"
-          data-strategy-modes
-        >
-          <p
-            v-if="state.novel"
-            class="flex items-baseline gap-3"
-          >
-            <span class="min-w-0 flex-1"><b class="font-semibold text-highlighted">New ideas.</b> The digest classifies {{ novelMoves.size }} of these results as novel. A model made that call, not the paper. No mark means not novel or not classified.</span>
-            <button
-              type="button"
-              class="cursor-pointer font-semibold text-accent-pencil underline-offset-4 hover:underline max-lg:min-h-11"
-              aria-label="Stop highlighting new ideas"
-              @click="go({ novel: false }, { replace: true })"
-            >
-              Clear
-            </button>
-          </p>
+    <div
+      ref="root"
+      class="flex min-h-0 flex-1 flex-col"
+      data-strategy
+    >
+      <div class="flex min-h-0 flex-1 lg:gap-7 lg:pt-3">
+        <div class="flex min-w-0 flex-1 flex-col">
+          <div class="shrink-0 border-b border-default pb-2.5 max-lg:pt-4">
+            <NodeMathText
+              :text="`\\textbf{${strategy.targetRef}.} ${strategy.target}`"
+              class="text-base/[1.6] text-highlighted"
+            />
+          </div>
+
           <div
-            v-if="trace"
-            class="flex items-baseline gap-3"
+            v-if="state.novel || trace"
+            class="flex shrink-0 flex-col gap-1.5 border-b border-default py-2 text-sm"
+            data-strategy-modes
           >
-            <p class="min-w-0 flex-1">
-              <b class="font-semibold text-highlighted">{{ trace.name }}.</b> {{ trace.about }}
-              <span class="ms-1 inline-flex gap-1">
-                <button
-                  v-for="(s, i) in trace.stops"
-                  :key="i"
-                  type="button"
-                  class="size-6 cursor-pointer rounded-full border border-line-pencil text-[13px] max-lg:size-11"
-                  :class="selected === s.moveId ? 'bg-inverted text-inverted' : 'text-highlighted hover:border-accent-pencil'"
-                  :aria-label="`Stop ${i + 1}: ${plainMath(s.note)}`"
-                  :aria-pressed="selected === s.moveId"
-                  @click="select(s.moveId, $event)"
-                >{{ i + 1 }}</button>
-              </span>
-            </p>
-            <button
-              type="button"
-              class="cursor-pointer font-semibold text-accent-pencil underline-offset-4 hover:underline max-lg:min-h-11"
-              aria-label="Clear the trace"
-              @click="go({ trace: undefined }, { replace: true })"
+            <p
+              v-if="state.novel"
+              class="flex items-baseline gap-3"
             >
-              Clear
-            </button>
+              <span class="min-w-0 flex-1"><b class="font-semibold text-highlighted">New ideas.</b> The digest classifies {{ novelMoves.size }} of these results as novel. A model made that call, not the paper. No mark means not novel or not classified.</span>
+              <button
+                type="button"
+                class="cursor-pointer font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
+                aria-label="Stop highlighting new ideas"
+                @click="go({ novel: false }, { replace: true })"
+              >
+                Clear
+              </button>
+            </p>
+            <div
+              v-if="trace"
+              class="flex items-baseline gap-3"
+            >
+              <p class="min-w-0 flex-1">
+                <b class="font-semibold text-highlighted">{{ trace.name }}.</b> {{ trace.about }}
+                <span class="ms-1 inline-flex gap-1">
+                  <button
+                    v-for="(s, i) in trace.stops"
+                    :key="i"
+                    type="button"
+                    class="size-6 cursor-pointer rounded-full border border-line-pencil text-[13px] max-lg:size-11"
+                    :class="selected === s.moveId ? 'bg-inverted text-inverted' : 'text-highlighted hover:border-primary'"
+                    :aria-label="`Stop ${i + 1}: ${plainMath(s.note)}`"
+                    :aria-pressed="selected === s.moveId"
+                    @click="select(s.moveId, $event)"
+                  >{{ i + 1 }}</button>
+                </span>
+              </p>
+              <button
+                type="button"
+                class="cursor-pointer font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
+                aria-label="Clear the trace"
+                @click="go({ trace: undefined }, { replace: true })"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <StrategyDiagram
+            :strategy="strategy"
+            class="hidden min-h-0 flex-1 lg:flex"
+          />
+          <div class="py-5 lg:hidden">
+            <StrategyOrientation
+              :strategy="strategy"
+              class="mb-2"
+              compact
+            />
+            <StrategyOutline :argument="strategy" />
           </div>
         </div>
 
-        <StrategyDiagram
-          :strategy="strategy"
-          class="hidden min-h-0 flex-1 lg:flex"
-        />
-        <div class="py-5 lg:hidden">
-          <StrategyOrientation
-            :strategy="strategy"
-            class="mb-2"
-            compact
-          />
-          <StrategyOutline :argument="strategy" />
-        </div>
+        <aside
+          class="hidden w-72 shrink-0 overflow-y-auto overscroll-contain border-s border-default ps-5 pe-1 xl:ps-7 pb-4 lg:block xl:w-[404px]"
+          :aria-label="selected ? 'Explanation' : 'About this strategy'"
+        >
+          <template v-if="!mounted || isLg">
+            <StrategyStop
+              v-if="trace && selected"
+              :trace="trace"
+              :move-id="selected"
+            />
+            <StrategyInspector
+              v-if="selected"
+              v-bind="inspector"
+            />
+            <StrategyOrientation
+              v-else
+              :strategy="strategy"
+            />
+          </template>
+        </aside>
       </div>
 
-      <aside
-        class="hidden w-72 shrink-0 overflow-y-auto overscroll-contain border-s border-default ps-5 pe-1 xl:ps-7 pb-4 lg:block xl:w-[404px]"
-        :aria-label="selected ? 'Explanation' : 'About this strategy'"
+      <footer class="flex min-h-8 shrink-0 items-center justify-between gap-4 border-t border-default py-1 text-[13px] text-muted">
+        <button
+          v-if="open"
+          type="button"
+          class="cursor-pointer font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
+          @click="toggleOpen(open)"
+        >
+          ← Back to strategy
+        </button>
+        <span
+          v-else
+          class="max-sm:hidden"
+        >{{ strategy.form }}</span>
+        <span class="text-right">Select a step or connection to inspect its justification.</span>
+      </footer>
+
+      <USlideover
+        v-model:open="sheet"
+        side="bottom"
+        title="Explanation"
+        description="What the selected step or arrow says"
+        :ui="{ content: 'max-h-[82dvh]', header: 'sr-only', body: 'p-4 sm:p-5' }"
       >
-        <template v-if="!mounted || isLg">
+        <template #body>
           <StrategyStop
             v-if="trace && selected"
             :trace="trace"
@@ -299,48 +332,8 @@ useEventListener('keydown', (e: KeyboardEvent) => {
             v-if="selected"
             v-bind="inspector"
           />
-          <StrategyOrientation
-            v-else
-            :strategy="strategy"
-          />
         </template>
-      </aside>
+      </USlideover>
     </div>
-
-    <footer class="flex min-h-8 shrink-0 items-center justify-between gap-4 border-t border-default py-1 text-[13px] text-muted">
-      <button
-        v-if="open"
-        type="button"
-        class="cursor-pointer font-semibold text-accent-pencil underline-offset-4 hover:underline max-lg:min-h-11"
-        @click="toggleOpen(open)"
-      >
-        ← Back to strategy
-      </button>
-      <span
-        v-else
-        class="max-sm:hidden"
-      >{{ strategy.form }}</span>
-      <span class="text-right">Select a step or connection to inspect its justification.</span>
-    </footer>
-
-    <USlideover
-      v-model:open="sheet"
-      side="bottom"
-      title="Explanation"
-      description="What the selected step or arrow says"
-      :ui="{ content: 'max-h-[82dvh]', header: 'sr-only', body: 'p-4 sm:p-5' }"
-    >
-      <template #body>
-        <StrategyStop
-          v-if="trace && selected"
-          :trace="trace"
-          :move-id="selected"
-        />
-        <StrategyInspector
-          v-if="selected"
-          v-bind="inspector"
-        />
-      </template>
-    </USlideover>
-  </div>
+  </PaperShell>
 </template>

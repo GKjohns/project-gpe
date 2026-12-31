@@ -48,7 +48,7 @@ function follow(e: PointerEvent) {
         stroke-width="0.13"
         stroke-linecap="round"
       />
-      <g class="stroke-accent-pencil">
+      <g class="stroke-primary">
         <circle
           :cx="at[0]"
           :cy="at[1]"
@@ -69,10 +69,10 @@ function follow(e: PointerEvent) {
     <figcaption class="mt-4 text-sm/6 text-toned">
       <b class="font-semibold text-highlighted">Figure 1.</b>
       {{ GRID * GRID }} points, with a line wherever two are exactly √65 apart: {{ pairs.toLocaleString('en-US') }} equal distances.
-      <span class="text-accent-pencil">The circle passes through {{ near.length }} of them.</span>
+      <span class="text-primary">The circle passes through {{ near.length }} of them.</span>
       How many can <i class="font-serif">n</i> points have? <NuxtLink
         to="/unit-distance"
-        class="text-highlighted underline decoration-line-pencil underline-offset-4 hover:text-accent-pencil"
+        class="text-highlighted underline decoration-line-pencil underline-offset-4 hover:text-primary"
       >One of these papers claims a new limit.</NuxtLink>
     </figcaption>
   </figure>

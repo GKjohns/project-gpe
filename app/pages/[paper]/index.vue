@@ -1,27 +1,18 @@
 <script setup lang="ts">
-// `/[paper]`: the paper overview (storyboard frame 04): what it proves, the main theorem, where the new idea lives,
-// the proof's shape, and three doors into the explorer. `?view=strategy` swaps in the
-// Strategy view for papers that have one (shared/strategies). Not yet digested → the run page (operator) or 404.
-import { loadStrategy } from '#shared/strategies'
+// `/[paper]`: the paper overview: what it proves, the main theorem and what is new in it, with the ways in beside them.
+// `?view=strategy` swaps in the Strategy view (shared/strategies).
+import { hasStrategy, loadStrategy } from '#shared/strategies'
 
-definePageMeta({ layout: 'dashboard' })
+definePageMeta({ layout: false })
 
 const route = useRoute()
 const slug = String(route.params.paper)
 const { paper, digest, catalog, index, error, ready } = useDigest(slug)
-const { operator, ready: operatorReady } = useOperator()
-provideDigest({ paper, digest, index })
+provideDigest({ paper, digest, catalog, index })
 await ready
 
-if (error.value) {
-  throw createError({ statusCode: error.value.statusCode ?? 404, statusMessage: error.value.statusMessage ?? 'Paper not found', fatal: true })
-}
-if (paper.value && !digest.value) {
-  await operatorReady
-  if (!operator.value) {
-    throw createError({ statusCode: 404, statusMessage: 'Paper not found', fatal: true })
-  }
-  await navigateTo(`/admin/papers/${slug}/run`, { replace: true, redirectCode: 302 })
+if (error.value || !digest.value) {
+  throw createError({ statusCode: error.value?.statusCode ?? 404, statusMessage: error.value?.statusMessage ?? 'Paper not found', fatal: true })
 }
 
 const strategyView = computed(() => route.query.view === 'strategy')
@@ -46,31 +37,14 @@ const proves = computed(() => {
 
 const novel = computed(() => (digest.value?.nodes ?? []).filter(n => n.classification === 'novel' && n.id !== rootId.value && n.kind !== 'remark'))
 
-const novelTotal = computed(() => (digest.value?.nodes ?? []).filter(n => n.classification === 'novel').length)
-
-const stats = computed(() => {
-  const nodes = digest.value?.nodes ?? []
+const ways = computed(() => {
+  const at = (view: string) => ({ path: `/${slug}/${rootId.value}`, query: { view } })
   return [
-    { label: 'statements mapped', value: nodes.length },
-    { label: 'sections', value: digest.value?.sections.length ?? 0 },
-    { label: 'novel steps', value: novelTotal.value },
-    { label: 'friction flags', value: nodes.reduce((sum, n) => sum + n.friction.length, 0) }
+    ...(hasStrategy(catalog.value?.manuscript.dir) ? [{ label: 'See the strategy', about: 'The whole argument in one figure. Pick a step or an arrow to see why it holds.', to: { path: `/${slug}`, query: { view: 'strategy' } } }] : []),
+    { label: 'Follow the proof', about: `All ${digest.value?.nodes.filter(n => n.kind !== 'claim' && n.kind !== 'remark').length ?? ''} statements in reading order, and what each one rests on.`, to: at('proof') },
+    ...(digest.value?.render?.pdf_url ? [{ label: 'Read the paper', about: 'The typeset paper, with every statement explained beside it.', to: at('paper') }] : [])
   ]
 })
-
-const published = computed(() => {
-  const d = catalog.value?.manuscript.publishedOn
-  return d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : undefined
-})
-const pages = computed(() => digest.value?.render?.pages)
-const meta = computed(() => [pages.value ? `${pages.value} pp` : '', published.value ?? ''].filter(Boolean).join(' · '))
-
-const explorer = (query: Record<string, string> = {}) => ({ path: `/${slug}/${rootId.value}`, query })
-const doors = computed(() => [
-  { title: 'Map', description: 'The proof as a tree and a dependency graph. Start at the top and click down.', icon: 'i-lucide-git-fork', to: explorer({ view: 'graph' }) },
-  ...(digest.value?.render?.pdf_url ? [{ title: 'Read the paper', description: 'The PDF with the map beside it; every statement is linked.', icon: 'i-lucide-book-open-text', to: explorer({ view: 'paper', page: '1' }) }] : []),
-  { title: 'Ask', description: 'Questions answered with citations to the map you can click.', icon: 'i-lucide-message-square', to: explorer({ ask: '' }) }
-])
 
 const headlineText = computed(() => plainMath(digest.value?.summary?.headline ?? ''))
 const seoDescription = computed(() => metaDescription(headlineText.value || proves.value.text || catalog.value?.family.description || '') || undefined)
@@ -86,246 +60,134 @@ useSeoMeta({
 </script>
 
 <template>
-  <UDashboardPanel
-    id="overview"
-    :ui="{ body: strategyView ? 'p-0 sm:p-0 gap-0 sm:gap-0 lg:overflow-hidden' : 'p-0 sm:p-0' }"
+  <StrategyView
+    v-if="strategyView && strategy"
+    :strategy="strategy"
+    :slug="slug"
+    :node-id="rootId"
+  />
+  <PaperShell
+    v-else
+    :slug="slug"
+    active="overview"
+    :node-id="rootId"
   >
-    <template #header>
-      <!-- The Strategy view carries its own masthead. -->
-      <PaperNavbar
-        v-if="!(strategyView && strategy)"
-        :slug="slug"
-        :title="digest?.title ?? slug"
-        :family="catalog?.family"
-        :manuscript-id="catalog?.manuscript.dir"
-        :active="strategyView ? 'strategy' : 'overview'"
-        :node-id="rootId"
-        logo
-      >
-        <template #right>
-          <UButton
-            :to="explorer({ ask: '' })"
-            icon="i-lucide-message-square"
-            label="Ask"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            :ui="{ label: 'hidden sm:inline' }"
-          />
-        </template>
-      </PaperNavbar>
-    </template>
-
-    <template #body>
-      <StrategyView
-        v-if="strategyView && strategy"
-        :strategy="strategy"
-        :slug="slug"
-        :title="digest?.title ?? slug"
-        :node-id="rootId"
-        :discipline="catalog ? { name: catalog.family.discipline, slug: catalog.family.disciplineSlug } : undefined"
-        :family="catalog?.family"
-        :facts="[...(digest?.authors ?? []), published ?? '', pages ? `${pages} pages` : ''].filter(Boolean)"
-      />
-      <UEmpty
-        v-else-if="strategyView"
-        icon="i-lucide-route"
-        title="No strategy for this paper"
-        description="Strategies are prepared one paper at a time, and this paper does not have one yet. The overview has its main theorem and what is new in it."
-        :actions="[{ label: 'Open the overview', to: `/${slug}` }]"
-        class="m-auto"
-        data-no-strategy
-      />
-      <div
-        v-else-if="digest && main"
-        class="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-6 sm:px-8 sm:py-8"
-      >
-        <UPageHeader
-          :title="digest.title"
-          :ui="{ root: 'border-none py-0', title: 'font-serif text-3xl sm:text-4xl font-semibold text-pretty', headline: 'flex flex-wrap items-center gap-2 mb-3' }"
+    <div
+      v-if="digest && main"
+      class="flex flex-1 max-lg:flex-col lg:gap-7"
+    >
+      <div class="min-w-0 flex-1 pb-12">
+        <section
+          class="border-b border-default py-6 lg:py-8"
+          data-proves
         >
-          <template #headline>
-            <template v-if="catalog">
-              <NuxtLink
-                :to="`/papers/${catalog.family.code}`"
-                class="font-mono text-sm text-muted hover:text-highlighted"
-              >Family {{ catalog.family.code }}</NuxtLink>
-              <UBadge
-                :label="catalog.family.discipline"
-                color="neutral"
-                variant="subtle"
-              />
-              <UBadge
-                v-if="catalog.manuscript.hasLean"
-                label="Lean"
-                icon="i-lucide-check"
-                color="info"
-                variant="subtle"
-              />
-            </template>
-            <span
-              v-if="meta"
-              class="text-sm text-muted"
-            >{{ meta }}</span>
-          </template>
-        </UPageHeader>
-
-        <section data-proves>
-          <h2 class="mb-2 text-xs font-semibold tracking-wider text-dimmed uppercase">
+          <h2 class="eyebrow mb-3">
             What this paper proves
             <span
               v-if="proves.fallback"
-              class="ms-1 font-normal tracking-normal normal-case"
-            >· {{ catalog?.manuscript.abstract ? 'from the abstract' : 'the main theorem in plain English' }}</span>
+              class="font-normal tracking-normal normal-case"
+            >, {{ catalog?.manuscript.abstract ? 'from the abstract' : 'the main theorem in plain English' }}</span>
           </h2>
           <NodeMathText
             :text="proves.text"
-            class="text-base/7 text-default sm:text-lg/8"
+            class="max-w-3xl font-serif text-xl/[1.5] text-highlighted sm:text-2xl/[1.45]"
           />
         </section>
 
-        <section>
-          <h2 class="mb-2 text-xs font-semibold tracking-wider text-dimmed uppercase">
-            Main theorem
-          </h2>
+        <section class="border-b border-default py-6 lg:py-8">
+          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 class="eyebrow">
+              Main theorem
+            </h2>
+            <span class="text-[13px] text-ref-pencil">
+              {{ nodeTitle(main, lookup) }}<template v-if="main.paper_ref.page">, page {{ main.paper_ref.page }}</template>
+            </span>
+          </div>
           <NuxtLink
             :to="`/${slug}/${main.id}`"
-            class="block rounded-lg border border-primary/60 bg-primary/5 p-4 transition-colors hover:border-primary sm:p-5"
+            class="text-lg font-semibold text-highlighted underline-offset-4 hover:text-primary hover:underline"
             data-main-theorem
-          >
-            <div class="mb-2 flex flex-wrap items-center gap-2">
-              <UBadge
-                :label="main.kind"
-                :icon="KIND_ICON[main.kind]"
-                color="neutral"
-                variant="outline"
-              />
-              <UBadge
-                :label="main.classification"
-                :color="CLASS_COLOR[main.classification]"
-                variant="subtle"
-              />
-              <span class="font-semibold text-highlighted">{{ main.name }}</span>
-              <span class="ms-auto font-mono text-xs text-muted">
-                {{ main.paper_ref.label ?? nodeTitle(main, lookup) }}<template v-if="main.paper_ref.page"> · p. {{ main.paper_ref.page }}</template>
-              </span>
-            </div>
-            <NodeMathText
-              :text="main.statement_plain"
-              class="mb-3 block text-sm/6 text-default sm:text-base/7"
-            />
-            <div class="rounded-md border border-default bg-default px-4 py-3 text-sm text-default">
-              <div class="mb-1 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
-                {{ nodeTitle(main, lookup) }} · as stated in the paper
-              </div>
-              <NodeMathText :text="main.statement_paper" />
-            </div>
-          </NuxtLink>
+          >{{ main.name }}</NuxtLink>
+          <NodeMathText
+            :text="main.statement_plain"
+            class="mt-2 block max-w-3xl text-base/7 text-toned"
+          />
+          <div class="mt-4 max-w-3xl overflow-x-auto overflow-y-hidden border-s border-line-pencil ps-4 text-[15px]/6 text-highlighted">
+            <NodeMathText :text="main.statement_paper" />
+          </div>
         </section>
 
-        <div class="grid gap-8 md:grid-cols-[1fr_17rem]">
-          <section>
-            <h2 class="mb-2 text-xs font-semibold tracking-wider text-dimmed uppercase">
-              Where the new idea lives · {{ novelTotal }} novel {{ novelTotal === 1 ? 'step' : 'steps' }}
-              <span
-                v-if="main.classification === 'novel'"
-                class="font-normal tracking-normal normal-case"
-              >(one is the main theorem)</span>
-            </h2>
-            <div
-              v-if="novel.length"
-              class="flex flex-col gap-2"
+        <section class="pt-6 lg:pt-8">
+          <h2 class="eyebrow">
+            What is new in it
+          </h2>
+          <ul
+            v-if="novel.length"
+            class="mt-2"
+          >
+            <li
+              v-for="n in novel"
+              :key="n.id"
+              class="border-b border-default last:border-b-0"
             >
-              <UPageCard
-                v-for="n in novel"
-                :key="n.id"
+              <NuxtLink
                 :to="`/${slug}/${n.id}`"
-                variant="outline"
-                :ui="{ container: 'p-3 sm:p-3 gap-y-1', wrapper: 'gap-1', title: 'text-sm', description: 'text-sm' }"
+                class="group grid gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_9rem]"
                 data-novel
               >
-                <template #title>
-                  <span class="flex items-center gap-2">
-                    <UBadge
-                      :label="nodeShortRef(n, lookup) === n.name ? KIND_SHORT[n.kind] : nodeShortRef(n, lookup)"
-                      color="primary"
-                      variant="subtle"
-                      size="sm"
-                      class="shrink-0"
-                    />
-                    <span class="truncate">{{ n.name }}</span>
-                  </span>
-                </template>
-                <template #description>
+                <span class="min-w-0">
+                  <span class="block font-medium text-pretty text-highlighted underline-offset-4 group-hover:text-primary group-hover:underline">{{ n.name }}</span>
                   <NodeMathText
                     :text="n.headline ?? n.statement_plain"
-                    class="line-clamp-2"
+                    class="mt-1 block max-w-3xl text-[15px]/6 text-toned"
                   />
-                </template>
-              </UPageCard>
-            </div>
-            <p
-              v-else
-              class="text-sm text-muted"
-            >
-              The map marks no step besides the main theorem as novel.
-            </p>
-          </section>
-
-          <section>
-            <h2 class="mb-2 text-xs font-semibold tracking-wider text-dimmed uppercase">
-              Shape of the proof
-            </h2>
-            <NuxtLink
-              :to="explorer({ view: 'graph' })"
-              class="block rounded-lg border border-default bg-elevated/40 p-3 transition-colors hover:border-primary"
-              aria-label="Open the proof graph"
-            >
-              <GraphProofShape
-                :nodes="digest.nodes"
-                :root-id="rootId"
-              />
-              <p class="mt-2 flex items-center gap-3 text-xs text-muted">
-                <span class="inline-flex items-center gap-1"><span class="size-2 rounded-full bg-primary" /> novel</span>
-                <span class="inline-flex items-center gap-1"><span class="size-2 rounded-full border border-(--ui-text-dimmed)" /> other</span>
-                <span class="ms-auto">Open the graph →</span>
-              </p>
-            </NuxtLink>
-          </section>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div
-            v-for="s in stats"
-            :key="s.label"
-            class="rounded-lg border border-default px-4 py-3"
+                </span>
+                <span class="text-sm/6 text-ref-pencil md:text-right">{{ nodeShortRef(n, lookup) === n.name ? capitalize(n.kind) : nodeShortRef(n, lookup) }}</span>
+              </NuxtLink>
+            </li>
+          </ul>
+          <p
+            v-else
+            class="mt-3 text-[15px]/6 text-toned"
           >
-            <div class="text-2xl font-semibold text-highlighted tabular-nums">
-              {{ s.value }}
-            </div>
-            <div class="text-xs text-muted">
-              {{ s.label }}
-            </div>
-          </div>
-        </div>
-
-        <UPageGrid
-          class="gap-3"
-          :class="doors.length === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-2'"
-        >
-          <UPageCard
-            v-for="d in doors"
-            :key="d.title"
-            :title="d.title"
-            :description="d.description"
-            :icon="d.icon"
-            :to="d.to"
-            variant="outline"
-            :ui="{ leadingIcon: 'text-primary' }"
-            data-door
-          />
-        </UPageGrid>
+            The map marks no step besides the main theorem as new.
+          </p>
+        </section>
       </div>
-    </template>
-  </UDashboardPanel>
+
+      <aside
+        class="shrink-0 border-default py-6 max-lg:border-t lg:w-72 lg:border-s lg:ps-5 lg:py-8 xl:w-[404px] xl:ps-7"
+        aria-label="Ways to read this paper"
+      >
+        <p class="eyebrow border-b border-default pb-2.5">
+          Ways in
+        </p>
+        <ul>
+          <li
+            v-for="w in ways"
+            :key="w.label"
+            class="border-b border-default"
+          >
+            <NuxtLink
+              :to="w.to"
+              class="group block py-4"
+              data-door
+            >
+              <span class="flex items-center justify-between gap-3 font-serif text-2xl/[1.2] text-highlighted group-hover:text-primary">
+                {{ w.label }}
+                <UIcon
+                  name="i-lucide-arrow-right"
+                  class="size-5 shrink-0 text-primary"
+                />
+              </span>
+              <span class="mt-1.5 block text-[15px]/6 text-toned">{{ w.about }}</span>
+            </NuxtLink>
+          </li>
+        </ul>
+        <p class="mt-4 text-[13px]/5 text-muted">
+          The plain-English text is model-written and not machine-checked. The paper is the source of truth.
+        </p>
+      </aside>
+    </div>
+  </PaperShell>
 </template>

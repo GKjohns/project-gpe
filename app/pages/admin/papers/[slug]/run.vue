@@ -14,6 +14,7 @@ const { operator } = useOperator()
 
 // ?run=<id> pins a run; otherwise the paper's latest.
 const { data: paperData } = await useFetch<{ paper: { latestRunId: string | null, title: string }, digest: { summary?: unknown } | null }>(() => `/api/papers/${slug.value}`, {
+  query: { preview: '1' },
   immediate: !route.query.run
 })
 const runId = computed(() => (route.query.run as string | undefined) ?? paperData.value?.paper.latestRunId ?? null)
@@ -257,7 +258,7 @@ const rerunItems = computed<DropdownMenuItem[]>(() => [
             v-if="(run.status === 'complete' || run.status === 'structure_partial') && data?.paper?.hasDigest"
             label="Open map"
             icon="i-lucide-map"
-            :to="`/${slug}`"
+            :to="`/${slug}?preview=1`"
           />
         </div>
       </div>

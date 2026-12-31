@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { flattenLists, liftMathOutOfStyles, normalizeTexProse } from '../app/utils/texProse'
+import { flattenLists, flattenTables, liftMathOutOfStyles, normalizeTexProse } from '../app/utils/texProse'
+import type { PaperDigest } from '#shared/types'
+import { linkBareLabels } from '../app/utils/refs'
 import { renderTex, repairTexEscapes } from '../app/utils/katex'
 
 describe('liftMathOutOfStyles', () => {
@@ -34,6 +36,7 @@ describe('repairTexEscapes', () => {
     expect(repairTexEscapes('W_l(\bar x_l)')).toBe('W_l(\\bar x_l)')
     expect(repairTexEscapes('\u0007lpha h+\\beta y=1')).toBe('\\alpha h+\\beta y=1')
     expect(repairTexEscapes('\u0007mathbb{A}^3')).toBe('\\mathbb{A}^3')
+    expect(repairTexEscapes('\u0007cong \u0007nabla F')).toBe('\\cong \\nabla F')
     expect(repairTexEscapes('\frac{a}{b} \times \nu \rho')).toBe('\\frac{a}{b} \\times \\nu \\rho')
   })
 
@@ -44,5 +47,29 @@ describe('repairTexEscapes', () => {
   it('renders through KaTeX without an error span', () => {
     expect(renderTex('W_l(\bar x_l)', false)).not.toContain('katex-error')
     expect(renderTex('W_l(\bar x_l)', false)).toContain('ˉ')
+  })
+})
+
+describe('linkBareLabels', () => {
+  const digest = { labels: { 'thm:main': { kind: 'statement' }, 'eq:two': { kind: 'equation' } } } as unknown as PaperDigest
+
+  it('links labels the digest knows and leaves the rest alone', () => {
+    expect(linkBareLabels('Theorem thm:main holds by (eq:two).', digest)).toBe('Theorem \\ref{thm:main} holds by \\eqref{eq:two}.')
+    expect(linkBareLabels('see \\cref{thm:main,eq:two}, note:this and f:A', digest)).toBe('see \\cref{thm:main,eq:two}, note:this and f:A')
+  })
+})
+
+describe('flattenTables', () => {
+  it('leaves no stray braces after the lists are flattened', () => {
+    expect(normalizeTexProse('\\begin{tabular}{ll}\nA & B \\\\\n1 & 2\n\\end{tabular}')).toBe('A · B\n\\item{} 1 · 2\n')
+  })
+
+  it('turns a text table into a heading line and one bullet per row', () => {
+    const tex = 'shown here.\n\\begin{center}\n\\small\\normalfont\n\\begin{tabular}{@{}ll@{\\hspace{1em}}l@{}}\n\\toprule\nGraph & Class \\\\\n\\midrule\nA path on \\(n\\) vertices &\n\\(\\VP\\)\\\\\n\\bottomrule\n\\end{tabular}\n\\end{center}\nAfter.'
+    const out = flattenTables(tex)
+    expect(out).toContain('\nGraph · Class\n\\item{} A path on \\(n\\) vertices · \\(\\VP\\)\n')
+    expect(out).not.toMatch(/tabular|center|rule|small|hspace/)
+    expect(out.startsWith('shown here.')).toBe(true)
+    expect(out.endsWith('After.')).toBe(true)
   })
 })

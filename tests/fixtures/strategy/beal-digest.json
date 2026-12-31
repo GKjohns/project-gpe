@@ -1,0 +1,494 @@
+{
+ "slug": "beal",
+ "manuscriptId": "Beals-conjecture-and-primes-of-order-three-December-14-2026",
+ "generated_at": "2026-12-31T20:45:40.605Z",
+ "nodes": [
+  {
+   "id": "thm-beal",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "thm-orders",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.2"
+  },
+  {
+   "id": "thm-eisenstein",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.3"
+  },
+  {
+   "id": "lem-bounded",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "lem-fourier",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.2"
+  },
+  {
+   "id": "lem-cubic",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "2.3"
+  },
+  {
+   "id": "lem-large",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.4"
+  },
+  {
+   "id": "lem-irr",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "lem-f3height",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.2"
+  },
+  {
+   "id": "lem-f3mono",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.3"
+  },
+  {
+   "id": "lem-fcoefficient",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "lem-fpair",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.2"
+  },
+  {
+   "id": "lem-f4inc",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.1"
+  },
+  {
+   "id": "lem-f4off",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.2"
+  },
+  {
+   "id": "lem-f4good",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.3"
+  },
+  {
+   "id": "lem-dtwo",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.1"
+  },
+  {
+   "id": "lem-xtwo",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.2"
+  },
+  {
+   "id": "lem-f4cube",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.3"
+  },
+  {
+   "id": "lem-dthree",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.4"
+  },
+  {
+   "id": "lem-xthree",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.5"
+  },
+  {
+   "id": "lem-combine",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.1"
+  },
+  {
+   "id": "lem-arch",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.2"
+  },
+  {
+   "id": "cor-witness",
+   "kind": "corollary",
+   "classification": "novel",
+   "number": "7.3"
+  },
+  {
+   "id": "prop-family",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "7.4"
+  },
+  {
+   "id": "thm-repunit",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "8.1"
+  },
+  {
+   "id": "cor-nagell",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "8.2"
+  },
+  {
+   "id": "thm-catalan",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "9.1"
+  },
+  {
+   "id": "lem-quartic-square",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "9.2"
+  },
+  {
+   "id": "lem-cube-square",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "9.3"
+  },
+  {
+   "id": "cor-repeat",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "9.4"
+  },
+  {
+   "id": "claim-lem-large-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-large-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-large-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-large-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-large-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-large-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-large-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fpair-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fpair-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fpair-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fpair-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fpair-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-f4good-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-f4good-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-f4good-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-f4good-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-f4good-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-dtwo-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-dtwo-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-dtwo-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-dtwo-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-dtwo-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xtwo-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xtwo-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xtwo-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xtwo-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xtwo-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xthree-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xthree-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xthree-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-xthree-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-witness-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-witness-2",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-cor-witness-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-witness-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-8",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-thm-repunit-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-repunit-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-cube-square-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-cube-square-2",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-lem-cube-square-3",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-lem-cube-square-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-cube-square-5",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-thm-orders-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-orders-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-orders-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-orders-4",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "2.1",
+  "2.2",
+  "3.1",
+  "3.2",
+  "3.3",
+  "3.4",
+  "3.5",
+  "3.6",
+  "3.7",
+  "4.1",
+  "4.10",
+  "4.11",
+  "4.12",
+  "4.13",
+  "4.14",
+  "4.15",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "4.6",
+  "4.7",
+  "4.8",
+  "4.9",
+  "5.1",
+  "5.2",
+  "5.3",
+  "5.4",
+  "6.1",
+  "6.2",
+  "7.1",
+  "7.2",
+  "7.3",
+  "7.4",
+  "8.1"
+ ]
+}

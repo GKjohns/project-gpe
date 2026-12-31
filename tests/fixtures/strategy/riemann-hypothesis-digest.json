@@ -1,0 +1,1322 @@
+{
+ "slug": "riemann-hypothesis",
+ "manuscriptId": "The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026",
+ "generated_at": "2026-12-31T20:35:47.615Z",
+ "nodes": [
+  {
+   "id": "r-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "r-divisors",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "1.2"
+  },
+  {
+   "id": "unlabeled-1-2-1-1",
+   "kind": "remark",
+   "classification": "routine"
+  },
+  {
+   "id": "a-oneinterval",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "a-regular",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "3.2"
+  },
+  {
+   "id": "a-target",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.3"
+  },
+  {
+   "id": "a-orders",
+   "kind": "proposition",
+   "classification": "standard",
+   "number": "3.4"
+  },
+  {
+   "id": "a-weighted",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.5"
+  },
+  {
+   "id": "unlabeled-4-1-1",
+   "kind": "definition",
+   "classification": "routine"
+  },
+  {
+   "id": "r-input",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "4.2"
+  },
+  {
+   "id": "r-residue",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.3"
+  },
+  {
+   "id": "r-jointplacement",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.4"
+  },
+  {
+   "id": "r-axioms",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "5.1"
+  },
+  {
+   "id": "unlabeled-5-3-1",
+   "kind": "remark",
+   "classification": "routine"
+  },
+  {
+   "id": "r-admissible",
+   "kind": "definition",
+   "classification": "novel",
+   "number": "5.3"
+  },
+  {
+   "id": "unlabeled-5-3-2",
+   "kind": "remark",
+   "classification": "routine"
+  },
+  {
+   "id": "r-bound",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "5.5"
+  },
+  {
+   "id": "r-construction",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "5.6"
+  },
+  {
+   "id": "t-reveal",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.1"
+  },
+  {
+   "id": "t-finiteread",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "6.2"
+  },
+  {
+   "id": "t-read",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "6.3"
+  },
+  {
+   "id": "t-diagonalread",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "6.4"
+  },
+  {
+   "id": "t-marginal",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.5"
+  },
+  {
+   "id": "t-knowledge",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "6.6"
+  },
+  {
+   "id": "unlabeled-7-1-1",
+   "kind": "definition",
+   "classification": "routine"
+  },
+  {
+   "id": "r-sectorcomparison",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.2"
+  },
+  {
+   "id": "r-tentexample",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "7.3"
+  },
+  {
+   "id": "r-taps",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.4"
+  },
+  {
+   "id": "r-pl",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "7.5"
+  },
+  {
+   "id": "r-increment",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.6"
+  },
+  {
+   "id": "r-rescale",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.7"
+  },
+  {
+   "id": "r-bose",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "7.8"
+  },
+  {
+   "id": "r-extrusion",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.9"
+  },
+  {
+   "id": "r-scalarpressure",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.10"
+  },
+  {
+   "id": "unlabeled-7-6-1",
+   "kind": "definition",
+   "classification": "routine"
+  },
+  {
+   "id": "r-masks",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "7.12"
+  },
+  {
+   "id": "r-envelope",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "7.13"
+  },
+  {
+   "id": "r-frobread",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.14"
+  },
+  {
+   "id": "t-probe-def",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "8.1"
+  },
+  {
+   "id": "t-prules",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "8.2"
+  },
+  {
+   "id": "t-shellcopies",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "8.3"
+  },
+  {
+   "id": "unlabeled-8-1-1",
+   "kind": "remark",
+   "classification": "routine"
+  },
+  {
+   "id": "r-tagrules",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "9.1"
+  },
+  {
+   "id": "r-tagpressure",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "9.2"
+  },
+  {
+   "id": "r-pairrows",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.3"
+  },
+  {
+   "id": "r-tagenvelope",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "9.4"
+  },
+  {
+   "id": "r-interface",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "10.1"
+  },
+  {
+   "id": "r-cutmask",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.2"
+  },
+  {
+   "id": "r-sectorbounds",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.1"
+  },
+  {
+   "id": "r-activation",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "11.2"
+  },
+  {
+   "id": "r-surplus",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "11.3"
+  },
+  {
+   "id": "r-lowarch",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "12.1"
+  },
+  {
+   "id": "r-eligible",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "12.2"
+  },
+  {
+   "id": "r-deeper",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "12.3"
+  },
+  {
+   "id": "a-full",
+   "kind": "definition",
+   "classification": "unknown",
+   "number": "13.1"
+  },
+  {
+   "id": "a-digit",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "13.2"
+  },
+  {
+   "id": "a-admitassembly",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "14.1"
+  },
+  {
+   "id": "a-triangular",
+   "kind": "lemma",
+   "classification": "unknown",
+   "number": "14.2"
+  },
+  {
+   "id": "a-estimate",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "14.3"
+  },
+  {
+   "id": "a-split",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "15.1"
+  },
+  {
+   "id": "a-fan",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "15.2"
+  },
+  {
+   "id": "a-seed",
+   "kind": "definition",
+   "classification": "unknown",
+   "number": "15.3"
+  },
+  {
+   "id": "t-mirrorbound",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "16.1"
+  },
+  {
+   "id": "t-flat",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.2"
+  },
+  {
+   "id": "t-fit",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.3"
+  },
+  {
+   "id": "t-capacity",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.4"
+  },
+  {
+   "id": "unlabeled-16-2-1",
+   "kind": "lemma",
+   "classification": "routine"
+  },
+  {
+   "id": "t-twist",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.6"
+  },
+  {
+   "id": "t-wire",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.7"
+  },
+  {
+   "id": "t-unfold",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.8"
+  },
+  {
+   "id": "t-reflected",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "16.9"
+  },
+  {
+   "id": "t-pulse",
+   "kind": "theorem",
+   "classification": "unknown",
+   "number": "17.1"
+  },
+  {
+   "id": "t-retention",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "17.2"
+  },
+  {
+   "id": "t-prop",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "18.1"
+  },
+  {
+   "id": "t-transfer",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "18.2"
+  },
+  {
+   "id": "t-jointcone",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "18.3"
+  },
+  {
+   "id": "t-loc",
+   "kind": "lemma",
+   "classification": "unknown",
+   "number": "18.4"
+  },
+  {
+   "id": "a-factor",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "19.1"
+  },
+  {
+   "id": "a-cancel",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "19.2"
+  },
+  {
+   "id": "a-bit",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "19.3"
+  },
+  {
+   "id": "a-wcircuit",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "19.4"
+  },
+  {
+   "id": "a-upgrade",
+   "kind": "theorem",
+   "classification": "unknown",
+   "number": "20.1"
+  },
+  {
+   "id": "a-programcompare",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "20.2"
+  },
+  {
+   "id": "a-keeptag",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "20.3"
+  },
+  {
+   "id": "a-padslow",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "20.4"
+  },
+  {
+   "id": "cor-short",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "A.1"
+  },
+  {
+   "id": "claim-a-weighted-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-weighted-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-weighted-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-weighted-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-weighted-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-target-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-target-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-target-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-target-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-target-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-input-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-input-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-input-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-jointplacement-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-jointplacement-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-jointplacement-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-jointplacement-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-read-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-read-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-read-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-read-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-marginal-1",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-t-marginal-2",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-t-marginal-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-knowledge-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-knowledge-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-knowledge-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-knowledge-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-scalarpressure-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-scalarpressure-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-scalarpressure-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-scalarpressure-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bose-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bose-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bose-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bose-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-masks-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-masks-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-masks-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-masks-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-tagpressure-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-interface-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-interface-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-interface-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-interface-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-interface-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-activation-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-activation-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-activation-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bound-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bound-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bound-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bound-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bound-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bound-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bound-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-bound-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-deeper-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-deeper-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-deeper-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-deeper-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-deeper-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-deeper-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-estimate-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-estimate-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-estimate-3",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-a-estimate-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-estimate-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-estimate-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-construction-1",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-r-construction-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-r-construction-3",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-r-construction-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-fan-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-fan-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-fan-3",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-t-capacity-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-capacity-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-capacity-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-wire-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-wire-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-wire-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-wire-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-prop-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-prop-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-prop-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-short-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-short-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-short-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-short-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-short-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-short-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-prules-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-prules-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-prules-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-prules-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-prules-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-2",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-t-pulse-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-5",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-t-pulse-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-8",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-t-pulse-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-11",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-pulse-12",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-transfer-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-transfer-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-transfer-3",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-t-transfer-4",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-t-transfer-5",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-t-transfer-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-t-transfer-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-upgrade-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-upgrade-2",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-a-upgrade-3",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-a-upgrade-4",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-a-upgrade-5",
+   "kind": "claim",
+   "classification": "unknown"
+  },
+  {
+   "id": "claim-a-upgrade-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-upgrade-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-upgrade-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-upgrade-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-upgrade-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-upgrade-11",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-a-upgrade-12",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "$\\ast$",
+  "1.1",
+  "1.10",
+  "1.11",
+  "1.12",
+  "1.13",
+  "1.14",
+  "1.2",
+  "1.3",
+  "1.4",
+  "1.5",
+  "1.6",
+  "1.7",
+  "1.8",
+  "1.9",
+  "10.1",
+  "10.2",
+  "11.1",
+  "11.2",
+  "11.3",
+  "11.4",
+  "11.5",
+  "11.6",
+  "11.7",
+  "11.8",
+  "11.9",
+  "12.1",
+  "12.2",
+  "12.3",
+  "12.4",
+  "12.5",
+  "12.6",
+  "13.1",
+  "13.2",
+  "14.1",
+  "14.2",
+  "14.3",
+  "14.4",
+  "14.5",
+  "14.6",
+  "14.7",
+  "14.8",
+  "15.1",
+  "16.1",
+  "16.2",
+  "16.3",
+  "17.1",
+  "17.2",
+  "17.3",
+  "17.4",
+  "18.1",
+  "18.10",
+  "18.11",
+  "18.12",
+  "18.13",
+  "18.14",
+  "18.15",
+  "18.16",
+  "18.2",
+  "18.3",
+  "18.4",
+  "18.5",
+  "18.6",
+  "18.7",
+  "18.8",
+  "18.9",
+  "19.1",
+  "19.2",
+  "2.1",
+  "2.10",
+  "2.11",
+  "2.12",
+  "2.13",
+  "2.14",
+  "2.2",
+  "2.3",
+  "2.4",
+  "2.5",
+  "2.6",
+  "2.7",
+  "2.8",
+  "2.9",
+  "20.1",
+  "20.2",
+  "20.3",
+  "20.4",
+  "20.5",
+  "20.6",
+  "3.1",
+  "3.10",
+  "3.2",
+  "3.3",
+  "3.4",
+  "3.5",
+  "3.6",
+  "3.7",
+  "3.8",
+  "3.9",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "4.6",
+  "4.7",
+  "5.1",
+  "5.2",
+  "5.3",
+  "5.4",
+  "5.5",
+  "5.6",
+  "6.1",
+  "6.2",
+  "6.3",
+  "7.1",
+  "7.2",
+  "7.3",
+  "8.1",
+  "8.2",
+  "9.1",
+  "9.2",
+  "9.3",
+  "9.4",
+  "9.5",
+  "9.6"
+ ]
+}

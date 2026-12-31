@@ -1,4 +1,4 @@
-// GET /api/v1/disciplines — catalog totals and the 17 disciplines with family and digested counts.
+// GET /api/v1/disciplines — totals and the disciplines with their family counts.
 import type { DisciplinesResponse } from '#shared/catalog'
 import { catalogStats, disciplineList } from '../../catalog/query'
 import { loadCatalog } from '../../utils/agentApi'

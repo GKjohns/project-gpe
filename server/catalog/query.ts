@@ -1,5 +1,5 @@
-// Read side of the catalog: pure functions over the rows loadCatalog() (server/utils/agentApi.ts) caches. 373 families
-// fit in memory, so filtering, search and sorting happen here rather than in SQL.
+// Read side of the catalog: pure functions over the rows loadCatalog() (server/utils/agentApi.ts) caches. The
+// catalog fits in memory, so filtering, search and sorting happen here rather than in SQL.
 import type { CatalogStats, DisciplinesResponse, FamiliesQuery, FamiliesResponse, FamilyDetail, FamilyDigest, FamilySummary, ManuscriptItem } from '../../shared/catalog'
 import { familyCode } from '../../shared/catalog'
 import { FLAGSHIP } from '../../shared/flagship'
@@ -13,26 +13,28 @@ const REPO = 'https://github.com/openai/math'
 export interface Catalog {
   families: FamilyRow[] // CONTENTS.md order
   members: Map<number, ManuscriptRow[]>
-  /** Public digests by manuscript dir (the most recently updated paper wins). */
+  /** Finished papers by manuscript dir (the most recently updated paper wins). */
   digests: Map<string, FamilyDigest>
   meta: { sha: string, syncedAt: string } | null
   haystack: Map<number, string>
 }
 
-const FLAGSHIP_RANK = new Map(FLAGSHIP.map((f, i) => [f.number, { rank: i + 1, reason: f.reason }]))
+const FLAGSHIP_RANK = new Map(FLAGSHIP.map((f, i) => [f.number, i]))
 
+/** Only what has a finished paper: a manuscript without one is left out, and so is a family left with none. */
 export function buildCatalog(families: FamilyRow[], manuscripts: ManuscriptRow[], digests: Map<string, FamilyDigest>, meta: Catalog['meta']): Catalog {
   const members = new Map<number, ManuscriptRow[]>()
-  for (const m of [...manuscripts].sort((a, b) => a.position - b.position)) {
+  for (const m of manuscripts.filter(x => digests.has(x.dir)).sort((a, b) => a.position - b.position)) {
     members.set(m.familyNumber, [...members.get(m.familyNumber) ?? [], m])
   }
-  const sorted = [...families].sort((a, b) => a.position - b.position)
+  const sorted = families.filter(f => members.has(f.number))
+    .map(f => ({ ...f, memberCount: members.get(f.number)!.length, hasLean: members.get(f.number)!.some(m => m.hasLean) }))
+    .sort((a, b) => a.position - b.position)
   const haystack = new Map(sorted.map(f => [f.number, [f.title, f.description, ...(members.get(f.number) ?? []).flatMap(m => [m.title, m.abstract])].join('\n').toLowerCase()]))
   return { families: sorted, members, digests, meta, haystack }
 }
 
 function summary(c: Catalog, f: FamilyRow): FamilySummary {
-  const flagship = FLAGSHIP_RANK.get(f.number)
   return {
     number: f.number,
     code: familyCode(f.number),
@@ -43,13 +45,11 @@ function summary(c: Catalog, f: FamilyRow): FamilySummary {
     members: f.memberCount,
     hasLean: f.hasLean,
     ...(f.reasoningTrace ? { reasoningTrace: `${REPO}/blob/main/${f.reasoningTrace}` } : {}),
-    digested: (c.members.get(f.number) ?? []).map(m => c.digests.get(m.dir)).filter(d => !!d),
-    ...(flagship ? { flagship } : {})
+    digested: (c.members.get(f.number) ?? []).map(m => c.digests.get(m.dir)!)
   }
 }
 
 function manuscriptItem(c: Catalog, m: ManuscriptRow): ManuscriptItem {
-  const digest = c.digests.get(m.dir)
   return {
     dir: m.dir,
     title: m.title,
@@ -60,22 +60,19 @@ function manuscriptItem(c: Catalog, m: ManuscriptRow): ManuscriptItem {
     sourceUrl: `${REPO}/tree/main/preprints/${m.dir}/build`,
     readmeUrl: `${REPO}/tree/main/preprints/${m.dir}`,
     hasLean: m.hasLean,
-    ...(digest ? { digest } : {})
+    digest: c.digests.get(m.dir)!
   }
 }
-
-const isDigested = (c: Catalog, n: number) => (c.members.get(n) ?? []).some(m => c.digests.has(m.dir))
 
 export function queryFamilies(c: Catalog, q: FamiliesQuery = {}): FamiliesResponse {
   const needle = q.q?.trim().toLowerCase()
   const rows = c.families.filter(f => (!needle || c.haystack.get(f.number)!.includes(needle))
     && (!q.discipline || f.disciplineSlug === q.discipline)
-    && (!q.digested || isDigested(c, f.number) === (q.digested === '1'))
     && (!q.lean || f.hasLean === (q.lean === '1')))
-  const rank = (f: FamilyRow) => FLAGSHIP_RANK.get(f.number)?.rank ?? Infinity
+  const rank = (f: FamilyRow) => FLAGSHIP_RANK.get(f.number) ?? Infinity
   const byNumber = (a: FamilyRow, b: FamilyRow) => a.number - b.number
   const sorts: Record<NonNullable<FamiliesQuery['sort']>, (a: FamilyRow, b: FamilyRow) => number> = {
-    flagship: (a, b) => (rank(a) - rank(b) || Number(isDigested(c, b.number)) - Number(isDigested(c, a.number)) || byNumber(a, b)),
+    flagship: (a, b) => (rank(a) - rank(b) || byNumber(a, b)),
     number: byNumber,
     title: (a, b) => a.title.localeCompare(b.title) || byNumber(a, b),
     members: (a, b) => b.memberCount - a.memberCount || byNumber(a, b)
@@ -107,9 +104,8 @@ export function manuscriptEntry(c: Catalog, dir: string): { family: FamilySummar
 export function disciplineList(c: Catalog): DisciplinesResponse['disciplines'] {
   const out = new Map<string, DisciplinesResponse['disciplines'][number]>()
   for (const f of c.families) {
-    const d = out.get(f.disciplineSlug) ?? { slug: f.disciplineSlug, name: f.discipline, families: 0, digested: 0 }
+    const d = out.get(f.disciplineSlug) ?? { slug: f.disciplineSlug, name: f.discipline, families: 0 }
     d.families++
-    d.digested += Number(isDigested(c, f.number))
     out.set(f.disciplineSlug, d)
   }
   return [...out.values()]
@@ -120,7 +116,6 @@ export function catalogStats(c: Catalog): CatalogStats {
     families: c.families.length,
     manuscripts: [...c.members.values()].reduce((sum, l) => sum + l.length, 0),
     disciplines: new Set(c.families.map(f => f.disciplineSlug)).size,
-    digested: c.families.filter(f => isDigested(c, f.number)).length,
     lean: c.families.filter(f => f.hasLean).length,
     sha: c.meta?.sha ?? '',
     syncedAt: c.meta?.syncedAt ?? ''
