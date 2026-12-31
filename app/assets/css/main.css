@@ -2,13 +2,12 @@
 @import "@nuxt/ui";
 @import "katex/dist/katex.min.css";
 
-/* Display headings on the public pages (landing, catalog, family). @nuxt/fonts fetches Cormorant Garamond. */
+/* Display headings on the public pages (landing, catalog, family, Strategy): STIX Two Text, the face of a typeset
+   paper. Everything else is sans. @nuxt/fonts fetches it. */
 /* The header wordmark is Geist Serif (Vercel, one weight), self-hosted from public/fonts/GeistSerif.woff2: @nuxt/fonts'
    local provider keys files by filename slug, so the file is named without a `-Regular` suffix. */
 @theme {
-  --font-serif: 'Cormorant Garamond', ui-serif, Georgia, serif;
-  /* The Strategy view: the paper title and the one heading beside the figure. Everything else is sans. */
-  --font-paper: 'STIX Two Text', ui-serif, Georgia, serif;
+  --font-serif: 'STIX Two Text', ui-serif, Georgia, serif;
   --font-wordmark: 'Geist Serif', ui-serif, Georgia, serif;
 
   /* The wordmark settles in a beat after the chrome so the eye lands on the name. `both` keeps the from-state through the delay. */

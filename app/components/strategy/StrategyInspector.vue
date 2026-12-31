@@ -98,7 +98,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
         </template>
       </p>
       <h2
-        class="font-paper text-2xl/[1.2] text-pretty text-highlighted outline-none"
+        class="font-serif text-2xl/[1.2] text-pretty text-highlighted outline-none"
         tabindex="-1"
         data-inspector-heading
       >

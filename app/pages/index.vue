@@ -1,240 +1,169 @@
 <script setup lang="ts">
-import type { DisciplinesResponse, FamiliesResponse } from '#shared/catalog'
+// Landing: the site shows its own work. A real figure from one of the papers, that paper's argument as the Strategy
+// view draws it, then the papers and the subject index as plain ruled lists.
+import type { DisciplinesResponse } from '#shared/catalog'
 import type { PublicPaperItem } from '#shared/api'
-import { FLAGSHIP } from '#shared/flagship'
+import { unitDistance } from '#shared/strategies/unit-distance'
 
-// Landing (storyboard frame 01). The header overlays the hero here; see app/layouts/default.vue.
-definePageMeta({ headerOverlay: true })
 useSeoMeta({ title: 'Proofmap' })
 
+const STRATEGY_SLUG = 'unit-distance'
+const SHOWN = 6
+
 // Lazy: a client navigation shows the page at once and skeletons fill in; SSR still renders the data.
-const site = { 'x-proofmap-site': '1' }
-const { data: papers, status: papersStatus } = useFetch<PublicPaperItem[]>('/api/papers', { key: 'landing-papers', lazy: true })
-const { data: catalog, status: catalogStatus } = useFetch<DisciplinesResponse>('/api/v1/disciplines', { key: 'landing-disciplines', headers: site, lazy: true })
-const { data: digestedFamilies } = useFetch<FamiliesResponse>('/api/v1/families', { key: 'landing-digested', query: { digested: '1', limit: 50 }, headers: site, lazy: true })
+const { data: papers, status } = useFetch<PublicPaperItem[]>('/api/papers', { key: 'landing-papers', lazy: true })
+const { data: catalog } = useFetch<DisciplinesResponse>('/api/v1/disciplines', { key: 'landing-disciplines', headers: { 'x-proofmap-site': '1' }, lazy: true })
 
-const isLoading = (status: string) => status === 'idle' || status === 'pending'
-const stats = computed(() => catalog.value?.stats)
-const rank = (n?: number) => {
-  const i = FLAGSHIP.findIndex(f => f.number === n)
-  return i < 0 ? Infinity : i
-}
-
-// Only papers that belong to a catalog family (the dev toy doesn't), best flagship rank first.
-const catalogued = computed(() => (papers.value ?? []).filter(p => p.family).sort((a, b) => rank(a.family?.number) - rank(b.family?.number)))
-const featured = computed(() => catalogued.value.slice(0, 3).map((p) => {
-  const fam = digestedFamilies.value?.families.find(f => f.number === p.family!.number)
-  const digest = fam?.digested.find(d => d.slug === p.slug)
-  return {
-    ...p,
-    line: p.headline ?? digest?.headline ?? (fam ? indexProse(fam.description) : undefined),
-    pages: p.pages ?? digest?.pages
-  }
-}))
-
-// Left-aligned section heads, as in the storyboard; the serif carries the display headings.
-const sectionUi = {
-  container: 'py-16 sm:py-20 lg:py-24 gap-8 sm:gap-10',
-  title: 'font-serif font-semibold text-left',
-  description: 'text-left text-pretty',
-  body: 'mt-10',
-  features: 'mt-2'
-}
-
-const steps = [
-  {
-    icon: 'i-lucide-network',
-    title: 'The map',
-    description: 'Every theorem, lemma and in-proof claim becomes a node; "uses" edges are drawn as a layered DAG with the main result on top. Click a node and its whole support lights up.'
-  },
-  {
-    icon: 'i-lucide-file-text',
-    title: 'The node',
-    description: 'Each step has a name, the paper\'s statement, a plain-English version, why it is here, and a classification: novel, routine, or a known result with its citation.'
-  },
-  {
-    icon: 'i-lucide-message-circle',
-    title: 'Ask the paper',
-    description: 'A chat that only knows the map. Every claim in an answer cites a node, and clicking the citation opens that step. It will not assert anything that is not in the map.'
-  }
-]
+const loading = computed(() => status.value === 'idle' || status.value === 'pending')
+// Papers of a catalog family (the dev toy has none); the endpoint already puts the flagship results first.
+const mapped = computed(() => (papers.value ?? []).filter(p => p.family))
+const disciplines = computed(() => [...catalog.value?.disciplines ?? []].sort((a, b) => a.name.localeCompare(b.name)))
+const H2 = 'font-serif text-3xl/9 tracking-tight text-balance text-highlighted sm:text-4xl/11'
+const LINK = 'text-highlighted underline decoration-line-pencil underline-offset-4 hover:text-accent-pencil'
 </script>
 
 <template>
-  <div>
+  <UContainer>
     <!-- eslint-disable vue/no-v-html -- inlineMathHtml escapes the prose; only KaTeX markup is raw. -->
-    <section class="relative isolate flex min-h-[92svh] items-center overflow-hidden bg-[#1d150e]">
-      <!-- Day and night are the same room; dark mode cross-fades to the candlelit version (docs/20261106_hero_night). -->
-      <img
-        src="/landing/hero.webp"
-        srcset="/landing/hero-960.webp 960w, /landing/hero.webp 1536w"
-        sizes="100vw"
-        fetchpriority="high"
-        alt="Oil painting of a scholar at a desk with a compass and globe"
-        class="absolute inset-0 -z-10 size-full object-cover object-[65%_50%]"
-      >
-      <img
-        src="/landing/hero-night.webp"
-        srcset="/landing/hero-night-960.webp 960w, /landing/hero-night.webp 1536w"
-        sizes="100vw"
-        alt=""
-        aria-hidden="true"
-        class="absolute inset-0 -z-10 size-full object-cover object-[65%_50%] opacity-0 transition-opacity duration-1000 ease-in-out dark:opacity-100"
-      >
-      <div class="absolute inset-0 -z-10 bg-linear-to-r from-black/80 via-black/40 to-transparent dark:from-[#0b0805]/85 dark:via-[#0b0805]/40" />
-      <div class="absolute inset-0 -z-10 bg-linear-to-b from-black/40 via-transparent to-black/30 lg:from-black/30" />
-
-      <UPageHero
-        orientation="horizontal"
-        class="w-full"
-        :ui="{
-          container: 'pt-[calc(var(--ui-header-height)+4rem)] pb-20 sm:pb-24 lg:py-32 lg:grid-cols-[minmax(0,40rem)_1fr]',
-          wrapper: 'text-left',
-          title: 'font-serif font-semibold text-white text-5xl sm:text-7xl leading-[1.02] tracking-tight text-left',
-          description: 'text-white/80 dark:text-amber-100/75 text-lg sm:text-xl/8',
-          links: 'gap-x-3'
-        }"
-      >
-        <template #title>
-          Follow the proof.
-        </template>
-        <template #description>
-          Step-by-step maps of OpenAI's math papers, in plain English.
-        </template>
-        <template #links>
+    <section class="grid items-center gap-x-16 gap-y-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:py-14">
+      <div>
+        <h1 class="font-serif text-6xl tracking-tight text-highlighted sm:text-7xl xl:text-8xl">
+          Follow<br>the proof.
+        </h1>
+        <p class="mt-7 max-w-lg text-lg/8 text-pretty text-toned">
+          OpenAI has published {{ catalog?.stats.manuscripts ?? 'hundreds of' }} machine-written math manuscripts. Proofmap takes them apart, one statement at a time, so you can see what each result says and what it rests on.
+        </p>
+        <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
           <UButton
-            to="/papers"
-            label="Browse the papers"
-            size="xl"
-            color="neutral"
-            variant="solid"
-            class="bg-white text-black hover:bg-white/90 dark:bg-amber-100 dark:text-[#1d150e] dark:hover:bg-amber-50"
-          />
-          <UButton
-            to="/eth"
-            label="Start with the ETH disproof"
+            :to="`/${STRATEGY_SLUG}?view=strategy`"
+            label="See how one proof works"
             trailing-icon="i-lucide-arrow-right"
             size="xl"
             color="neutral"
-            variant="outline"
-            class="bg-transparent text-white ring-white/50 hover:bg-white/10 dark:text-amber-50 dark:ring-amber-100/40 dark:hover:bg-amber-100/10"
+            class="rounded-none"
           />
-        </template>
-      </UPageHero>
+          <NuxtLink
+            to="/papers"
+            :class="LINK"
+          >Browse the papers</NuxtLink>
+        </div>
+      </div>
+      <LandingUnitDistances class="w-full max-lg:max-w-xl" />
     </section>
 
-    <UPageSection
-      :ui="sectionUi"
-    >
-      <template #title>
-        Featured digests
-      </template>
-      <template #description>
-        <span class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <span>Fully mapped papers. Each one took a careful model pass; the rest of the catalog is read-only until it gets its turn.</span>
-          <UButton
-            :to="{ path: '/papers', query: { digested: '1' } }"
-            :label="isLoading(papersStatus) ? 'All digested' : `All digested (${catalogued.length})`"
-            trailing-icon="i-lucide-arrow-right"
-            color="neutral"
-            variant="outline"
-            class="shrink-0 self-start sm:self-auto"
-          />
-        </span>
-      </template>
+    <section class="grid gap-x-12 gap-y-8 border-t border-inverted py-14 lg:grid-cols-[minmax(0,1fr)_40rem] lg:py-20">
+      <div>
+        <h2 :class="H2">
+          The argument first, then the details
+        </h2>
+        <p class="mt-5 max-w-md text-base/7 text-pretty text-toned">
+          This is the unit-distance proof: 53 pages in seven steps. Pick any step to see what it does. Pick an arrow to see why the next step is allowed.
+        </p>
+        <p class="mt-4 max-w-md text-base/7 text-pretty text-toned">
+          Underneath, every theorem, lemma and claim has a page of its own, with the paper's words, a plain-English version and a link to the source.
+        </p>
+      </div>
+      <LandingStrategyPreview
+        :strategy="unitDistance"
+        :slug="STRATEGY_SLUG"
+        class="min-w-0"
+      />
+    </section>
 
-      <UPageGrid>
-        <template v-if="isLoading(papersStatus)">
-          <USkeleton
-            v-for="n in 3"
+    <section class="border-t border-inverted py-14 lg:py-20">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+        <h2 :class="H2">
+          Papers you can read this way
+        </h2>
+        <NuxtLink
+          :to="{ path: '/papers', query: { digested: '1' } }"
+          :class="LINK"
+        >All {{ mapped.length || '' }} mapped papers</NuxtLink>
+      </div>
+      <ul class="mt-8 border-t border-default">
+        <template v-if="loading">
+          <li
+            v-for="n in SHOWN"
             :key="n"
-            class="h-64 rounded-lg"
-          />
+            class="border-b border-default py-5"
+          >
+            <USkeleton class="h-14" />
+          </li>
         </template>
-        <UPageCard
-          v-for="p in featured"
+        <li
+          v-for="p in mapped.slice(0, SHOWN)"
           :key="p.slug"
-          :to="`/${p.slug}`"
-          variant="outline"
-          :ui="{ container: 'gap-y-3' }"
+          class="border-b border-default"
         >
-          <template #header>
-            <div class="flex flex-wrap gap-1.5">
-              <UBadge
-                :label="p.family!.discipline"
-                color="neutral"
-                variant="subtle"
+          <NuxtLink
+            :to="`/${p.slug}`"
+            class="group grid gap-x-10 gap-y-1.5 py-5 md:grid-cols-[minmax(0,1fr)_13rem]"
+          >
+            <span class="min-w-0">
+              <span
+                class="block text-lg/7 font-medium text-pretty text-highlighted underline-offset-4 group-hover:text-accent-pencil group-hover:underline"
+                v-html="inlineMathHtml(p.title)"
               />
-              <UBadge
-                v-if="p.hasLean"
-                label="Lean"
-                icon="i-lucide-check"
-                color="info"
-                variant="subtle"
+              <span
+                v-if="p.headline"
+                class="mt-1 block max-w-3xl text-[15px]/6 text-pretty text-toned"
+                v-html="inlineMathHtml(p.headline)"
               />
-            </div>
-          </template>
-          <template #title>
-            <span
-              class="text-lg leading-snug"
-              v-html="inlineMathHtml(p.title)"
-            />
-          </template>
-          <template #description>
-            <span class="block text-sm text-dimmed">Family {{ p.family!.code }}<template v-if="p.pages"> · {{ p.pages }} pp</template></span>
-            <span
-              v-if="p.line"
-              class="mt-1.5 line-clamp-2 text-sm"
-              v-html="inlineMathHtml(p.line)"
-            />
-          </template>
-          <template #footer>
-            <div class="flex gap-4 text-sm text-muted">
-              <span><b class="font-semibold text-highlighted">{{ p.counts.nodes }}</b> nodes</span>
-              <span><b class="font-semibold text-highlighted">{{ p.counts.novel }}</b> novel</span>
-              <span><b class="font-semibold text-highlighted">{{ p.counts.sections }}</b> sections</span>
-            </div>
-          </template>
-        </UPageCard>
-      </UPageGrid>
-    </UPageSection>
-
-    <UPageSection
-      title="How a paper reads here"
-      description="The source PDFs are dense and unsigned. The explorer gives each one three handles."
-      :features="steps"
-      :ui="{ ...sectionUi, root: 'border-t border-default' }"
-    />
-
-    <UPageSection
-      id="disciplines"
-      :ui="{ ...sectionUi, root: 'bg-elevated/50 border-t border-default scroll-mt-(--ui-header-height)' }"
-      title="Browse by discipline"
-      :description="`${stats?.families ?? 373} result families. The count is families; the second number is how many are digested so far.`"
-    >
-      <UPageGrid class="lg:grid-cols-4 xl:grid-cols-4">
-        <template v-if="isLoading(catalogStatus)">
-          <USkeleton
-            v-for="n in stats?.disciplines ?? 17"
-            :key="n"
-            class="h-20 rounded-lg"
-          />
-        </template>
-        <UPageCard
-          v-for="d in catalog?.disciplines ?? []"
-          :key="d.slug"
-          :to="{ path: '/papers', query: { discipline: d.slug } }"
-          variant="outline"
-          :ui="{ container: 'p-4 sm:p-4 gap-y-1', title: 'text-sm' }"
-          :title="d.name"
-        >
-          <template #description>
-            <span class="text-sm text-muted">
-              {{ d.families }} families<template v-if="d.digested"> · <span class="text-primary">{{ d.digested }} digested</span></template>
             </span>
-          </template>
-        </UPageCard>
-      </UPageGrid>
-    </UPageSection>
-  </div>
+            <span class="text-sm/7 text-ref-pencil md:text-right">
+              <span class="md:block">{{ p.family!.discipline }}</span><span class="md:hidden">, </span>
+              <span class="md:block"><template v-if="p.pages">{{ p.pages }} pages, </template>{{ p.counts.nodes }} statements</span>
+            </span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
+    <section
+      v-if="disciplines.length"
+      id="disciplines"
+      class="scroll-mt-(--ui-header-height) border-t border-inverted py-14 lg:py-20"
+    >
+      <h2 :class="H2">
+        Index of subjects
+      </h2>
+      <p class="mt-4 max-w-xl text-base/7 text-pretty text-toned">
+        All {{ catalog!.stats.families }} results in the collection, by field. {{ catalog!.stats.digested }} of them have a map so far.
+      </p>
+      <ul class="mt-8 gap-x-14 sm:columns-2 lg:columns-3">
+        <li
+          v-for="s in disciplines"
+          :key="s.slug"
+          class="break-inside-avoid"
+        >
+          <NuxtLink
+            :to="{ path: '/papers', query: { discipline: s.slug } }"
+            class="flex items-baseline gap-2 py-1.5 text-highlighted hover:text-accent-pencil"
+          >
+            <span>{{ s.name }}</span>
+            <span
+              class="min-w-4 flex-1 border-b border-dotted border-line-pencil"
+              aria-hidden="true"
+            />
+            <span class="text-ref-pencil tabular-nums">{{ s.families }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
+    <section class="grid gap-x-12 gap-y-4 border-t border-inverted py-14 lg:grid-cols-2">
+      <h2 class="font-serif text-2xl/8 tracking-tight text-highlighted">
+        Reading with an AI?
+      </h2>
+      <p class="max-w-xl text-base/7 text-pretty text-toned">
+        Give it <a
+          href="/llms.txt"
+          :class="LINK"
+        >proofmap.ink/llms.txt</a>. It can read the same maps, proofs and sources you can, over plain HTTP or <a
+          href="/api/mcp"
+          :class="LINK"
+        >MCP</a>, with no key.
+      </p>
+    </section>
+  </UContainer>
 </template>

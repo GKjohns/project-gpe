@@ -59,7 +59,7 @@ defineProps<{
         {{ facts.join('  ·  ') }}
       </p>
     </div>
-    <h1 class="font-paper text-[26px]/8 tracking-tight text-pretty text-highlighted lg:text-3xl/9">
+    <h1 class="font-serif text-[26px]/8 tracking-tight text-pretty text-highlighted lg:text-3xl/9">
       {{ title }}
     </h1>
     <div class="flex items-end justify-between gap-4 border-b border-default max-sm:flex-col max-sm:items-stretch max-sm:gap-0">

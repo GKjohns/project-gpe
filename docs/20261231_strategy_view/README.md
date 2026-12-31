@@ -15,3 +15,14 @@ The prose is model-written from the manuscript and has not been reviewed by a ma
 | ![](verification/06b-mobile-cases.webp) | At 390px the argument is one column with labeled cases. |
 | ![](verification/06c-mobile-sheet.webp) | On mobile the explanation opens as a dismissible sheet. |
 | ![](verification/08-dark.webp) | The same transition in dark mode. |
+
+## Landing page
+
+The hero figure (`shared/unitDistances.ts`) is computed: a 21×21 grid with every pair at distance √65 joined. The section
+below it is the live Strategy figure; a click opens that step. `og_card.cjs` renders the share card from the page itself.
+
+| Screenshot | What it shows |
+|---|---|
+| ![](verification/20-home.webp) | The hero at 1366×768. |
+| ![](verification/21-home-full.webp) | The whole page: argument, papers, subject index, agents. |
+| ![](verification/22-home-dark.webp) | The hero in dark mode. |

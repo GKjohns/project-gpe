@@ -13,7 +13,7 @@ const matched = computed(() => props.strategy.transitions.find(t => t.matches?.l
     <p class="border-b border-default pb-2.5 text-xs font-semibold tracking-widest text-ref-pencil uppercase">
       The strategy
     </p>
-    <h2 class="font-paper text-2xl/[1.2] text-pretty text-highlighted">
+    <h2 class="font-serif text-2xl/[1.2] text-pretty text-highlighted">
       {{ strategy.question }}
     </h2>
     <p class="text-[15px]/6 text-highlighted">
