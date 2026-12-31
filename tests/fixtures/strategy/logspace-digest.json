@@ -1,0 +1,1056 @@
+{
+ "slug": "logspace",
+ "manuscriptId": "Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026",
+ "generated_at": "2026-11-07T17:59:03.509Z",
+ "nodes": [
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "thm-probability",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.2"
+  },
+  {
+   "id": "lem-model-reduction",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "lem-env-ranks",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "lem-hier-fixed-point",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "lem-hier-pilot-bounds",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.2"
+  },
+  {
+   "id": "lem-hier-column-test",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.3"
+  },
+  {
+   "id": "lem-hier-residual",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.4"
+  },
+  {
+   "id": "prop-hier-copy-step",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "4.5"
+  },
+  {
+   "id": "rem-hier-constant-order",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "4.6"
+  },
+  {
+   "id": "prop-hier-reward-target",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "4.7"
+  },
+  {
+   "id": "lem-atom-dense",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.1"
+  },
+  {
+   "id": "lem-hier-bin-products",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.2"
+  },
+  {
+   "id": "lem-atom-correction",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.3"
+  },
+  {
+   "id": "rem-atom-finite-ranks",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "5.4"
+  },
+  {
+   "id": "lem-atom-margins",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.5"
+  },
+  {
+   "id": "lem-atom-ports",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.6"
+  },
+  {
+   "id": "lem-atom-assembly",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.7"
+  },
+  {
+   "id": "lem-env-affine",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "6.1"
+  },
+  {
+   "id": "lem-env-gap",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.2"
+  },
+  {
+   "id": "lem-env-variants",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.3"
+  },
+  {
+   "id": "rem-env-effective",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "6.4"
+  },
+  {
+   "id": "rem-env-averaging",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "6.5"
+  },
+  {
+   "id": "lem-est-true-means",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.1"
+  },
+  {
+   "id": "lem-est-loss",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.2"
+  },
+  {
+   "id": "lem-est-mean-comparison",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.3"
+  },
+  {
+   "id": "lem-est-omission",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.4"
+  },
+  {
+   "id": "lem-est-paths",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.5"
+  },
+  {
+   "id": "lem-est-mean-prefix",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.6"
+  },
+  {
+   "id": "lem-est-raw-difference",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.7"
+  },
+  {
+   "id": "lem-est-prefix",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.8"
+  },
+  {
+   "id": "lem-buf-update",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "8.1"
+  },
+  {
+   "id": "lem-buf-reference",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "8.2"
+  },
+  {
+   "id": "lem-buf-relative-stability",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "8.3"
+  },
+  {
+   "id": "lem-buf-rarity",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "8.4"
+  },
+  {
+   "id": "prop-buf-error",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "8.5"
+  },
+  {
+   "id": "lem-buf-clamping",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "8.6"
+  },
+  {
+   "id": "prop-est-clean",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "8.7"
+  },
+  {
+   "id": "lem-fp-hash",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.1"
+  },
+  {
+   "id": "lem-fp-clean",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.2"
+  },
+  {
+   "id": "lem-fp-envelope",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.3"
+  },
+  {
+   "id": "lem-fp-escape",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.4"
+  },
+  {
+   "id": "lem-fp-buckets",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.5"
+  },
+  {
+   "id": "lem-fp-direct",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.6"
+  },
+  {
+   "id": "prop-fp-coupling",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "9.7"
+  },
+  {
+   "id": "thm-fp-estimators",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "9.8"
+  },
+  {
+   "id": "lem-fp-catalytic",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.9"
+  },
+  {
+   "id": "lem-arith-residue-stream",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.1"
+  },
+  {
+   "id": "lem-arith-gate-evaluation",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.2"
+  },
+  {
+   "id": "lem-arith-elementary",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.3"
+  },
+  {
+   "id": "lem-arith-multiplication",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.4"
+  },
+  {
+   "id": "lem-arith-reciprocal",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.5"
+  },
+  {
+   "id": "lem-arith-rank",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.6"
+  },
+  {
+   "id": "lem-arith-sums-scales",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.7"
+  },
+  {
+   "id": "lem-arith-buffered-test",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.8"
+  },
+  {
+   "id": "thm-arith-interface",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "10.9"
+  },
+  {
+   "id": "rem-arith-clocks",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "10.10"
+  },
+  {
+   "id": "thm-ctrl-realization",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "11.1"
+  },
+  {
+   "id": "def-ctrl-record",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "11.2"
+  },
+  {
+   "id": "def-ctrl-allowance",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "11.3"
+  },
+  {
+   "id": "lem-ctrl-local-graph",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.4"
+  },
+  {
+   "id": "lem-ctrl-tour",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.5"
+  },
+  {
+   "id": "lem-ctrl-cap",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.6"
+  },
+  {
+   "id": "lem-ctrl-score-rank",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.7"
+  },
+  {
+   "id": "lem-ctrl-paths",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.8"
+  },
+  {
+   "id": "lem-ctrl-equality",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.9"
+  },
+  {
+   "id": "lem-ctrl-recipes",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.10"
+  },
+  {
+   "id": "lem-ctrl-replay",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.11"
+  },
+  {
+   "id": "rem-ctrl-effective-environment",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "11.12"
+  },
+  {
+   "id": "thm-fixed-precision",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "12.1"
+  },
+  {
+   "id": "lem-final-majority",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "12.2"
+  },
+  {
+   "id": "cor-promise-bpl",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "12.3"
+  },
+  {
+   "id": "cor-certified-search",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "12.4"
+  },
+  {
+   "id": "thm-effective-simulation",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "13.1"
+  },
+  {
+   "id": "lem-compiler-interpreter",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "13.2"
+  },
+  {
+   "id": "unlabeled-13-3-1",
+   "kind": "remark",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-hier-fixed-point-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-hier-fixed-point-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-hier-fixed-point-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-hier-fixed-point-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-env-affine-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-env-affine-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-env-affine-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-est-mean-comparison-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-est-mean-comparison-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-est-mean-comparison-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-est-mean-comparison-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-buf-relative-stability-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-buf-relative-stability-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-buf-relative-stability-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-buf-relative-stability-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-buf-error-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-buf-error-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-buf-error-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-buf-error-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-buf-error-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-buf-error-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-escape-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-escape-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-escape-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-escape-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-escape-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-direct-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-direct-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-direct-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-fp-direct-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fp-coupling-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fp-coupling-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fp-coupling-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fp-coupling-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fp-coupling-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-multiplication-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-multiplication-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-multiplication-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-multiplication-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-multiplication-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-reciprocal-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-reciprocal-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-reciprocal-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-reciprocal-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-arith-reciprocal-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-arith-interface-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-arith-interface-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-arith-interface-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-arith-interface-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-arith-interface-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-ctrl-realization-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-ctrl-realization-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-ctrl-realization-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-ctrl-realization-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-ctrl-realization-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-ctrl-realization-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-local-graph-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-local-graph-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-local-graph-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-local-graph-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-local-graph-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-score-rank-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-score-rank-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-score-rank-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-score-rank-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-recipes-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-recipes-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-recipes-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-recipes-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-recipes-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-recipes-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-recipes-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-replay-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-replay-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-replay-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-ctrl-replay-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-fixed-precision-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-fixed-precision-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-fixed-precision-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-fixed-precision-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-fixed-precision-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-fixed-precision-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-fixed-precision-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-effective-simulation-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-effective-simulation-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-effective-simulation-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-effective-simulation-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-effective-simulation-5",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "10.1",
+  "10.10",
+  "10.11",
+  "10.12",
+  "10.13",
+  "10.14",
+  "10.15",
+  "10.16",
+  "10.17",
+  "10.18",
+  "10.2",
+  "10.3",
+  "10.4",
+  "10.5",
+  "10.6",
+  "10.7",
+  "10.8",
+  "10.9",
+  "11.1",
+  "11.2",
+  "11.3",
+  "11.4",
+  "11.5",
+  "11.6",
+  "11.7",
+  "11.8",
+  "11.9",
+  "12.1",
+  "12.2",
+  "12.3",
+  "12.4",
+  "12.5",
+  "12.6",
+  "12.7",
+  "13.1",
+  "13.10",
+  "13.11",
+  "13.12",
+  "13.13",
+  "13.14",
+  "13.2",
+  "13.3",
+  "13.4",
+  "13.5",
+  "13.6",
+  "13.7",
+  "13.8",
+  "13.9",
+  "4.1",
+  "4.10",
+  "4.11",
+  "4.12",
+  "4.13",
+  "4.14",
+  "4.15",
+  "4.16",
+  "4.17",
+  "4.18",
+  "4.19",
+  "4.2",
+  "4.20",
+  "4.21",
+  "4.22",
+  "4.23",
+  "4.24",
+  "4.25",
+  "4.26",
+  "4.27",
+  "4.28",
+  "4.29",
+  "4.3",
+  "4.30",
+  "4.31",
+  "4.32",
+  "4.4",
+  "4.5",
+  "4.6",
+  "4.7",
+  "4.8",
+  "4.9",
+  "5.1",
+  "5.10",
+  "5.11",
+  "5.12",
+  "5.13",
+  "5.14",
+  "5.15",
+  "5.16",
+  "5.17",
+  "5.18",
+  "5.19",
+  "5.2",
+  "5.20",
+  "5.21",
+  "5.22",
+  "5.23",
+  "5.3",
+  "5.4",
+  "5.5",
+  "5.6",
+  "5.7",
+  "5.8",
+  "5.9",
+  "6.1",
+  "7.1",
+  "7.10",
+  "7.11",
+  "7.12",
+  "7.13",
+  "7.14",
+  "7.15",
+  "7.2",
+  "7.3",
+  "7.4",
+  "7.5",
+  "7.6",
+  "7.7",
+  "7.8",
+  "7.9",
+  "8.1",
+  "8.10",
+  "8.11",
+  "8.12",
+  "8.13",
+  "8.14",
+  "8.15",
+  "8.16",
+  "8.17",
+  "8.18",
+  "8.19",
+  "8.2",
+  "8.3",
+  "8.4",
+  "8.5",
+  "8.6",
+  "8.7",
+  "8.8",
+  "8.9",
+  "9.1",
+  "9.10",
+  "9.11",
+  "9.12",
+  "9.13",
+  "9.14",
+  "9.2",
+  "9.3",
+  "9.4",
+  "9.5",
+  "9.6",
+  "9.7",
+  "9.8",
+  "9.9"
+ ]
+}

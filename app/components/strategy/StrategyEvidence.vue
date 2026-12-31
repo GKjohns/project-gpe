@@ -35,7 +35,7 @@ const notes = computed(() => props.evidence.filter(e => e.basis === 'interpretat
       <NuxtLink
         v-if="r.inPaper"
         :to="r.inPaper"
-        class="text-ref-pencil underline decoration-line-pencil/60 underline-offset-2 hover:text-accent-pencil"
+        class="text-ref-pencil underline decoration-line-pencil/60 underline-offset-2 hover:text-primary"
       >{{ r.e.locator }}</NuxtLink>
       <span
         v-else
@@ -56,7 +56,7 @@ const notes = computed(() => props.evidence.filter(e => e.basis === 'interpretat
         <NuxtLink
           v-if="r.inPaper"
           :to="r.inPaper"
-          class="min-w-0 flex-1 text-ref-pencil underline-offset-4 hover:text-accent-pencil hover:underline"
+          class="min-w-0 flex-1 text-ref-pencil underline-offset-4 hover:text-primary hover:underline"
         >{{ r.e.locator }}<span
           v-if="r.page"
           class="text-muted"
@@ -71,7 +71,7 @@ const notes = computed(() => props.evidence.filter(e => e.basis === 'interpretat
         <NuxtLink
           v-if="r.inDigest"
           :to="r.inDigest"
-          class="shrink-0 text-[13px] text-muted underline-offset-4 hover:text-accent-pencil hover:underline"
+          class="shrink-0 text-[13px] text-muted underline-offset-4 hover:text-primary hover:underline"
           :aria-label="`${r.e.locator} in the digest`"
         >digest</NuxtLink>
         <a
@@ -79,7 +79,7 @@ const notes = computed(() => props.evidence.filter(e => e.basis === 'interpretat
           :href="r.tex"
           target="_blank"
           rel="noopener"
-          class="shrink-0 text-[13px] text-muted underline-offset-4 hover:text-accent-pencil hover:underline"
+          class="shrink-0 text-[13px] text-muted underline-offset-4 hover:text-primary hover:underline"
           :aria-label="`TeX source of ${r.e.locator}`"
         >TeX ↗</a>
       </li>

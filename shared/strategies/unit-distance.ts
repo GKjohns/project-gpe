@@ -32,6 +32,7 @@ export const unitDistance: Strategy = {
   targetRef: 'Theorem 1.1',
   form: 'Proof by contradiction',
   summary: 'A near-extremal configuration forces an algebraic height scale into one of two regimes, and each regime leads to a contradiction.',
+  reading: 'The figure is the order of the argument, not a chain of unconditional implications. It opens with a temporary assumption and splits into two cases. Both have to fail.',
 
   moves: [
     {

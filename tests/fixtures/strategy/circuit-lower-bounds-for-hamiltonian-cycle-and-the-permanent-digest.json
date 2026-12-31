@@ -1,0 +1,683 @@
+{
+ "slug": "circuit-lower-bounds-for-hamiltonian-cycle-and-the-permanent",
+ "manuscriptId": "Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026",
+ "generated_at": "2026-12-02T04:25:04.431Z",
+ "nodes": [
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "price-rules",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "price-diagonal",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.2"
+  },
+  {
+   "id": "thm-lowdegree",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "cor-variable-budget",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "3.2"
+  },
+  {
+   "id": "lem-balanced",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.3"
+  },
+  {
+   "id": "gadget-verifier",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.4"
+  },
+  {
+   "id": "cor-sparse-support",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "3.5"
+  },
+  {
+   "id": "lem-power",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "thm-loggraph",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "4.2"
+  },
+  {
+   "id": "cor-support",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "4.3"
+  },
+  {
+   "id": "thm-entropy",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "5.1"
+  },
+  {
+   "id": "cor-graph-entropy",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "5.2"
+  },
+  {
+   "id": "prod-main",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "6.1"
+  },
+  {
+   "id": "prod-extract",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.2"
+  },
+  {
+   "id": "prod-power-obstruction",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.3"
+  },
+  {
+   "id": "prod-midextend",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.4"
+  },
+  {
+   "id": "lamp-certificate",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "7.1"
+  },
+  {
+   "id": "lamp-lemma",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.2"
+  },
+  {
+   "id": "lamp-entropy-placement",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.3"
+  },
+  {
+   "id": "ext-star",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "8.1"
+  },
+  {
+   "id": "flag-capacity",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.1"
+  },
+  {
+   "id": "flag-dimension",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "9.2"
+  },
+  {
+   "id": "flag-metric",
+   "kind": "proposition",
+   "classification": "standard",
+   "number": "9.3"
+  },
+  {
+   "id": "flag-insertion",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.4"
+  },
+  {
+   "id": "pack-value",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.1"
+  },
+  {
+   "id": "pack-witness",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "11.2"
+  },
+  {
+   "id": "thm-batches",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "12.1"
+  },
+  {
+   "id": "thm-stretch",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "12.2"
+  },
+  {
+   "id": "thm-closed",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "13.1"
+  },
+  {
+   "id": "thm-gap",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "14.1"
+  },
+  {
+   "id": "lem-parse-tables",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.1"
+  },
+  {
+   "id": "lem-substitution",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.2"
+  },
+  {
+   "id": "lem-descent-prime",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "17.1"
+  },
+  {
+   "id": "prop-descent-curve",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "17.2"
+  },
+  {
+   "id": "lem-pins",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "18.1"
+  },
+  {
+   "id": "lem-cartier-formula",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "18.2"
+  },
+  {
+   "id": "claim-price-diagonal-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-price-diagonal-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-price-diagonal-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-lowdegree-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-lowdegree-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-lowdegree-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-lowdegree-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-gadget-verifier-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-gadget-verifier-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-gadget-verifier-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-gadget-verifier-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-entropy-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-entropy-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-entropy-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-entropy-4",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-thm-entropy-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-entropy-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-entropy-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-entropy-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-main-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-main-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-main-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-main-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-main-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-main-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-extract-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-extract-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-extract-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-extract-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-power-obstruction-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-power-obstruction-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-power-obstruction-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-power-obstruction-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-power-obstruction-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prod-power-obstruction-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-ext-star-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-ext-star-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-ext-star-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-ext-star-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-ext-star-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-flag-dimension-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-flag-dimension-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-flag-dimension-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-flag-dimension-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pack-witness-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pack-witness-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pack-witness-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pack-witness-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pack-witness-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-batches-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-batches-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-batches-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stretch-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stretch-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stretch-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stretch-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stretch-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-closed-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-closed-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-closed-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-gap-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-gap-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-gap-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-gap-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-gap-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-gap-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-descent-curve-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-descent-curve-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-descent-curve-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-descent-curve-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-descent-curve-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-descent-curve-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-pins-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-pins-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-pins-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lamp-lemma-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lamp-lemma-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lamp-lemma-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lamp-lemma-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lamp-lemma-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lamp-lemma-6",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "10.1",
+  "10.2",
+  "10.3",
+  "11.1",
+  "11.2",
+  "11.3",
+  "11.4",
+  "11.5",
+  "11.6",
+  "11.7",
+  "11.8",
+  "11.9",
+  "12.1",
+  "14.1",
+  "17.1",
+  "18.1",
+  "18.2",
+  "18.3",
+  "19.1",
+  "19.2",
+  "2.1",
+  "2.2",
+  "3.1",
+  "3.2",
+  "3.3",
+  "3.4",
+  "3.5",
+  "3.6",
+  "4.1",
+  "5.1",
+  "5.2",
+  "5.3",
+  "5.4",
+  "5.5",
+  "5.6",
+  "6.1",
+  "6.2",
+  "6.3",
+  "7.1",
+  "7.2",
+  "8.1",
+  "9.1",
+  "9.2",
+  "9.3",
+  "9.4",
+  "9.5",
+  "9.6"
+ ]
+}

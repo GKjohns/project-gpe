@@ -1,0 +1,591 @@
+{
+ "slug": "local-smoothing",
+ "manuscriptId": "Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026",
+ "generated_at": "2026-11-07T01:48:10.549Z",
+ "nodes": [
+  {
+   "id": "thm-local-smoothing",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "1.1"
+  },
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.2"
+  },
+  {
+   "id": "lem-current-flow",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "prop-current",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "2.2"
+  },
+  {
+   "id": "lem-hessian-calculus",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "lem-quaternionic-matrices",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "3.2"
+  },
+  {
+   "id": "lem-cofactor-divergence",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.3"
+  },
+  {
+   "id": "lem-fiber-geometry",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "prop-energy-flux",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "4.2"
+  },
+  {
+   "id": "lem-energy-comparison",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.3"
+  },
+  {
+   "id": "prop-fixed-barrier",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "5.1"
+  },
+  {
+   "id": "lem-cylinder",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.1"
+  },
+  {
+   "id": "rem-cylinder-power",
+   "kind": "remark",
+   "classification": "routine",
+   "number": "6.2"
+  },
+  {
+   "id": "prop-periodic-cap",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "6.3"
+  },
+  {
+   "id": "cor-log-sobolev",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "7.1"
+  },
+  {
+   "id": "prop-sharpness",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "8.1"
+  },
+  {
+   "id": "prop-weak-obstruction",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "8.2"
+  },
+  {
+   "id": "cor-quant-kakeya",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "9.1"
+  },
+  {
+   "id": "lem-kakeya-local-extension",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.2"
+  },
+  {
+   "id": "cor-spherical-restriction",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "9.3"
+  },
+  {
+   "id": "lem-kakeya-overlap",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.4"
+  },
+  {
+   "id": "thm-bochner-riesz",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "10.1"
+  },
+  {
+   "id": "lem-maximal-shell",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.2"
+  },
+  {
+   "id": "thm-stein-square",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "11.1"
+  },
+  {
+   "id": "lem-square-shell",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.2"
+  },
+  {
+   "id": "lem-square-dilates",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.3"
+  },
+  {
+   "id": "cor-parabolic",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "12.1"
+  },
+  {
+   "id": "thm-dirichlet",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "A.1"
+  },
+  {
+   "id": "thm-angular",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "B.1"
+  },
+  {
+   "id": "prop-angular-band",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "B.2"
+  },
+  {
+   "id": "lem-angular-ball",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "B.3"
+  },
+  {
+   "id": "lem-angular-envelope",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "B.4"
+  },
+  {
+   "id": "thm-pencil",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "E.1"
+  },
+  {
+   "id": "unlabeled-e-1",
+   "kind": "remark",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-energy-flux-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-energy-flux-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-energy-flux-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fixed-barrier-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fixed-barrier-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fixed-barrier-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fixed-barrier-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fixed-barrier-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fixed-barrier-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fixed-barrier-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-fixed-barrier-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-cylinder-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-cylinder-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-cylinder-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-cylinder-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-quant-kakeya-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-quant-kakeya-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-quant-kakeya-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stein-square-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stein-square-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stein-square-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stein-square-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-stein-square-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-parabolic-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-parabolic-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-parabolic-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-parabolic-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-parabolic-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-dirichlet-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-dirichlet-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-dirichlet-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-dirichlet-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-dirichlet-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-dirichlet-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-dirichlet-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-angular-ball-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-angular-ball-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-angular-ball-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-angular-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-angular-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-angular-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-angular-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-angular-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-angular-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-weak-obstruction-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-weak-obstruction-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-weak-obstruction-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-pencil-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-pencil-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-pencil-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-pencil-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-pencil-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-pencil-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-pencil-7",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "1.1",
+  "1.2",
+  "10.1",
+  "10.2",
+  "10.3",
+  "12.1",
+  "12.2",
+  "12.3",
+  "12.4",
+  "2.1",
+  "2.10",
+  "2.11",
+  "2.12",
+  "2.13",
+  "2.14",
+  "2.15",
+  "2.2",
+  "2.3",
+  "2.4",
+  "2.5",
+  "2.6",
+  "2.7",
+  "2.8",
+  "2.9",
+  "3.1",
+  "3.10",
+  "3.11",
+  "3.12",
+  "3.13",
+  "3.14",
+  "3.2",
+  "3.3",
+  "3.4",
+  "3.5",
+  "3.6",
+  "3.7",
+  "3.8",
+  "3.9",
+  "4.1",
+  "4.10",
+  "4.11",
+  "4.12",
+  "4.13",
+  "4.14",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "4.6",
+  "4.7",
+  "4.8",
+  "4.9",
+  "5.1",
+  "5.10",
+  "5.11",
+  "5.12",
+  "5.2",
+  "5.3",
+  "5.4",
+  "5.5",
+  "5.6",
+  "5.7",
+  "5.8",
+  "5.9",
+  "6.1",
+  "6.2",
+  "6.3",
+  "6.4",
+  "7.1",
+  "7.2",
+  "7.3",
+  "7.4",
+  "8.1",
+  "8.2",
+  "8.3",
+  "8.4",
+  "9.1",
+  "9.2",
+  "9.3",
+  "9.4",
+  "9.5",
+  "9.6",
+  "9.7",
+  "A.1",
+  "A.2",
+  "A.3",
+  "B.1",
+  "B.2",
+  "B.3",
+  "B.4",
+  "B.5",
+  "B.6",
+  "B.7",
+  "B.8",
+  "C.1",
+  "C.2",
+  "D.1",
+  "D.2",
+  "E.1",
+  "E.10",
+  "E.11",
+  "E.2",
+  "E.3",
+  "E.4",
+  "E.5",
+  "E.6",
+  "E.7",
+  "E.8",
+  "E.9"
+ ]
+}

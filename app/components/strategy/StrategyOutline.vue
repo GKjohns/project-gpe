@@ -92,8 +92,8 @@ const name = (id: string) => {
         >
           <button
             type="button"
-            class="flex min-h-11 w-full cursor-pointer items-start gap-2.5 px-1.5 text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-pencil"
-            :class="[view.selected.value === b.transition.id ? 'text-accent-pencil' : 'text-toned', dim(b.transition.id) && 'opacity-60']"
+            class="flex min-h-11 w-full cursor-pointer items-start gap-2.5 px-1.5 text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+            :class="[view.selected.value === b.transition.id ? 'text-primary' : 'text-toned', dim(b.transition.id) && 'opacity-60']"
             :aria-pressed="view.selected.value === b.transition.id"
             :data-step="b.transition.id"
             @click="view.select(b.transition.id, $event)"

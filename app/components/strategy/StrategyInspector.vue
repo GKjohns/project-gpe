@@ -49,7 +49,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
   >
     <header class="flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2 border-b border-default pb-1.5">
-        <p class="text-xs font-semibold tracking-widest text-accent-pencil uppercase">
+        <p class="text-xs font-semibold tracking-widest text-primary uppercase">
           {{ move ? MOVE_WORD[move.kind] : 'Selected transition' }}
         </p>
         <UButton
@@ -81,7 +81,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
             </template>
             <button
               type="button"
-              class="cursor-pointer text-left underline-offset-4 hover:text-accent-pencil hover:underline"
+              class="cursor-pointer text-left underline-offset-4 hover:text-primary hover:underline"
               @click="view.select(f, $event)"
             >
               {{ name(f) }}
@@ -90,7 +90,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
           <span class="px-1.5">→</span>
           <button
             type="button"
-            class="cursor-pointer text-left underline-offset-4 hover:text-accent-pencil hover:underline"
+            class="cursor-pointer text-left underline-offset-4 hover:text-primary hover:underline"
             @click="view.select(transition.to, $event)"
           >
             {{ name(transition.to) }}
@@ -129,7 +129,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
           </div>
           <button
             type="button"
-            class="cursor-pointer self-start text-sm font-semibold text-accent-pencil underline-offset-4 hover:underline max-lg:min-h-11"
+            class="cursor-pointer self-start text-sm font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
             :aria-expanded="full"
             @click="full = !full"
           >
@@ -182,7 +182,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
       >
         <button
           type="button"
-          class="flex cursor-pointer items-center gap-2.5 self-start text-[15px] font-semibold text-accent-pencil underline-offset-4 hover:underline max-lg:min-h-11"
+          class="flex cursor-pointer items-center gap-2.5 self-start text-[15px] font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
           :aria-expanded="view.compare.value"
           data-strategy-compare
           @click="view.toggleCompare()"
@@ -270,14 +270,14 @@ const HEAD = 'text-sm font-semibold text-highlighted'
       <button
         v-if="move?.detail"
         type="button"
-        class="cursor-pointer font-semibold text-accent-pencil underline-offset-4 hover:underline max-lg:min-h-11"
+        class="cursor-pointer font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
         @click="view.toggleOpen(move.id)"
       >
         {{ view.open.value === move.id ? 'Collapse steps' : `Expand ${move.detail.moves.length} steps` }}
       </button>
       <button
         type="button"
-        class="cursor-pointer font-semibold text-accent-pencil underline-offset-4 hover:underline max-lg:min-h-11"
+        class="cursor-pointer font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
         :aria-pressed="supportOn"
         @click="$emit('trace')"
       >
@@ -304,7 +304,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
         v-for="s in stopped"
         :key="s"
         type="button"
-        class="cursor-pointer font-semibold text-accent-pencil underline-offset-4 hover:underline max-lg:min-h-11"
+        class="cursor-pointer font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
         @click="$emit('through', s)"
       >
         Continue past {{ name(s) }}

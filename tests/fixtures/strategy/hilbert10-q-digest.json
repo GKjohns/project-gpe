@@ -1,0 +1,613 @@
+{
+ "slug": "hilbert10-q",
+ "manuscriptId": "Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026",
+ "generated_at": "2026-11-07T02:17:12.718Z",
+ "nodes": [
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "ell-rank",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "ell-formal",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "2.2"
+  },
+  {
+   "id": "red-local-comparison",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.3"
+  },
+  {
+   "id": "hei-height",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "2.4"
+  },
+  {
+   "id": "hei-enlarge-exceptions",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "2.5"
+  },
+  {
+   "id": "pri-integer-coverage",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "2.6"
+  },
+  {
+   "id": "red-standard-model",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.7"
+  },
+  {
+   "id": "par-pole-parity",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "2.8"
+  },
+  {
+   "id": "red-compactness",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.9"
+  },
+  {
+   "id": "red-coarsening",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.10"
+  },
+  {
+   "id": "red-index-congruence",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "2.11"
+  },
+  {
+   "id": "red-finite-test-success",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "2.12"
+  },
+  {
+   "id": "par-soundness",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "par-cross-squares",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.2"
+  },
+  {
+   "id": "par-descent",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.3"
+  },
+  {
+   "id": "par-global-point",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.4"
+  },
+  {
+   "id": "unlabeled-3-3-1",
+   "kind": "remark",
+   "classification": "standard"
+  },
+  {
+   "id": "par-simultaneous-matrices",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.6"
+  },
+  {
+   "id": "hei-fiber-field",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "hei-base-height",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.2"
+  },
+  {
+   "id": "unlabeled-4-4-1",
+   "kind": "remark",
+   "classification": "routine"
+  },
+  {
+   "id": "hei-hom-field",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.4"
+  },
+  {
+   "id": "hei-sign-splitting",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.5"
+  },
+  {
+   "id": "hei-compatibility",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.6"
+  },
+  {
+   "id": "hei-level-bound",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.7"
+  },
+  {
+   "id": "hei-modular-factor",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.8"
+  },
+  {
+   "id": "unlabeled-4-9-1",
+   "kind": "remark",
+   "classification": "standard"
+  },
+  {
+   "id": "pri-pattern",
+   "kind": "lemma",
+   "classification": "novel",
+   "number": "6.1"
+  },
+  {
+   "id": "pri-integer-tests",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "6.2"
+  },
+  {
+   "id": "pri-upper-sieve",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.3"
+  },
+  {
+   "id": "thm-degree-normal-form",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "7.1"
+  },
+  {
+   "id": "claim-ell-rank-1",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-ell-rank-2",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-ell-rank-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-ell-rank-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-coarsening-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-coarsening-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-coarsening-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-coarsening-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-finite-test-success-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-finite-test-success-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-finite-test-success-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-finite-test-success-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-red-finite-test-success-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-descent-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-descent-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-descent-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-descent-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-descent-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-descent-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-simultaneous-matrices-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-simultaneous-matrices-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-simultaneous-matrices-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-simultaneous-matrices-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-simultaneous-matrices-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-simultaneous-matrices-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-simultaneous-matrices-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-simultaneous-matrices-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-base-height-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-base-height-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-base-height-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-base-height-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-base-height-5",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-hei-sign-splitting-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-sign-splitting-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-sign-splitting-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-sign-splitting-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-sign-splitting-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-level-bound-1",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-hei-level-bound-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-level-bound-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-level-bound-4",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-hei-level-bound-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-degree-normal-form-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-degree-normal-form-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-degree-normal-form-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-degree-normal-form-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pri-pattern-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pri-pattern-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pri-pattern-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pri-pattern-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pri-pattern-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pri-pattern-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-pri-pattern-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-pole-parity-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-pole-parity-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-par-pole-parity-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-height-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-height-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-height-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-height-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-height-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-height-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-hei-height-7",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-hei-height-8",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "1.1",
+  "2.1",
+  "2.10",
+  "2.11",
+  "2.12",
+  "2.13",
+  "2.14",
+  "2.15",
+  "2.16",
+  "2.17",
+  "2.18",
+  "2.19",
+  "2.2",
+  "2.20",
+  "2.21",
+  "2.22",
+  "2.23",
+  "2.24",
+  "2.25",
+  "2.26",
+  "2.27",
+  "2.28",
+  "2.3",
+  "2.4",
+  "2.5",
+  "2.6",
+  "2.7",
+  "2.8",
+  "2.9",
+  "3.1",
+  "3.10",
+  "3.11",
+  "3.12",
+  "3.13",
+  "3.14",
+  "3.15",
+  "3.16",
+  "3.17",
+  "3.18",
+  "3.19",
+  "3.2",
+  "3.20",
+  "3.21",
+  "3.22",
+  "3.23",
+  "3.3",
+  "3.4",
+  "3.5",
+  "3.6",
+  "3.7",
+  "3.8",
+  "3.9",
+  "4.1",
+  "4.10",
+  "4.11",
+  "4.12",
+  "4.13",
+  "4.14",
+  "4.15",
+  "4.16",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "4.6",
+  "4.7",
+  "4.8",
+  "4.9",
+  "5.1",
+  "5.2",
+  "5.3",
+  "6.1",
+  "6.10",
+  "6.11",
+  "6.12",
+  "6.13",
+  "6.14",
+  "6.15",
+  "6.16",
+  "6.17",
+  "6.18",
+  "6.19",
+  "6.2",
+  "6.20",
+  "6.21",
+  "6.22",
+  "6.23",
+  "6.24",
+  "6.3",
+  "6.4",
+  "6.5",
+  "6.6",
+  "6.7",
+  "6.8",
+  "6.9"
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "slug": "noncoordinate",
+ "manuscriptId": "An-explicit-noncoordinate-polynomial-with-affine-three-space-zero-fibre-September-24-2026",
+ "generated_at": "2026-11-07T17:59:31.211Z",
+ "nodes": [
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "cor-dimension",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "1.2"
+  },
+  {
+   "id": "lem-lift",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "claim-lem-lift-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-lift-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-lift-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-lift-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-main-5",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "1.1",
+  "1.2",
+  "2.1",
+  "2.2",
+  "2.3",
+  "2.4",
+  "2.5",
+  "2.6",
+  "3.1",
+  "3.2",
+  "3.3",
+  "3.4",
+  "3.5",
+  "3.6",
+  "3.7",
+  "3.8",
+  "A.1",
+  "A.2",
+  "A.3",
+  "A.4"
+ ]
+}

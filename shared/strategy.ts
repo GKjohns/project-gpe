@@ -82,6 +82,8 @@ export interface Strategy extends Argument {
   /** One phrase under the figure: "Proof by contradiction". */
   form: string
   summary: string
+  /** How to read the figure, in a sentence or two: what kind of argument it is and what the arrows mean. */
+  reading: string
   traces: Trace[]
 }
 

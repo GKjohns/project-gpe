@@ -1,0 +1,152 @@
+{
+ "slug": "schanuel",
+ "manuscriptId": "Schanuels-conjecture-December-11-2026",
+ "generated_at": "2026-12-31T20:44:28.513Z",
+ "nodes": [
+  {
+   "id": "sc",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "five",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "1.2"
+  },
+  {
+   "id": "four",
+   "kind": "corollary",
+   "classification": "standard",
+   "number": "1.3"
+  },
+  {
+   "id": "real",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "1.4"
+  },
+  {
+   "id": "diff",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.5"
+  },
+  {
+   "id": "germ",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "2.1"
+  },
+  {
+   "id": "density",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "constant",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "3.2"
+  },
+  {
+   "id": "contact",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.1"
+  },
+  {
+   "id": "slice",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.2"
+  },
+  {
+   "id": "mean",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "6.1"
+  },
+  {
+   "id": "claim-diff-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-diff-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-diff-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-diff-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-density-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-density-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-density-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-density-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-density-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-density-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-mean-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-mean-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-mean-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-mean-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-mean-5",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "4.1",
+  "5.1"
+ ]
+}

@@ -14,22 +14,22 @@ const matched = computed(() => props.strategy.transitions.find(t => t.matches?.l
       The strategy
     </p>
     <h2 class="font-serif text-2xl/[1.2] text-pretty text-highlighted">
-      {{ strategy.question }}
+      <StrategyInline :text="strategy.question" />
     </h2>
     <p class="text-[15px]/6 text-highlighted">
-      {{ strategy.summary }}
+      <StrategyInline :text="strategy.summary" />
     </p>
     <template v-if="!compact">
       <p class="text-sm/6 text-toned">
-        The figure is the order of the argument, not a chain of unconditional implications. It opens with a temporary assumption and splits into two cases. Both have to fail.
+        <StrategyInline :text="strategy.reading" />
       </p>
       <button
         v-if="matched"
         type="button"
-        class="flex cursor-pointer items-center gap-2.5 self-start text-left text-[15px] font-semibold text-accent-pencil underline-offset-4 hover:underline"
+        class="flex cursor-pointer items-center gap-2.5 self-start text-left text-[15px] font-semibold text-primary underline-offset-4 hover:underline"
         @click="view.select(matched.id, $event)"
       >
-        Start at the decisive step: {{ matched.question.toLowerCase().replace(/\?$/, '') }}
+        <span>Start at the decisive step: <StrategyInline :text="matched.question" /></span>
         <UIcon
           name="i-lucide-arrow-right"
           class="size-4 shrink-0"

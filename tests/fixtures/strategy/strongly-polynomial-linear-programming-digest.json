@@ -1,0 +1,376 @@
+{
+ "slug": "strongly-polynomial-linear-programming",
+ "manuscriptId": "Strongly-polynomial-linear-programming-November-24-2026",
+ "generated_at": "2026-12-02T03:43:38.007Z",
+ "nodes": [
+  {
+   "id": "thm-lp",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1"
+  },
+  {
+   "id": "thm-prices",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "2"
+  },
+  {
+   "id": "thm-cal",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "3"
+  },
+  {
+   "id": "lem-mid",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "lem-projection",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "thm-compression",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "4"
+  },
+  {
+   "id": "lem-dissociated",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.1"
+  },
+  {
+   "id": "lem-extend",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.2"
+  },
+  {
+   "id": "lem-peel",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.3"
+  },
+  {
+   "id": "lem-ft",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "5.4"
+  },
+  {
+   "id": "unlabeled-5-5-1",
+   "kind": "remark",
+   "classification": "routine"
+  },
+  {
+   "id": "lem-leaf",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.1"
+  },
+  {
+   "id": "lem-gain",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.2"
+  },
+  {
+   "id": "lem-transfer-p",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.3"
+  },
+  {
+   "id": "lem-charge",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.4"
+  },
+  {
+   "id": "thm-lcp",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "5"
+  },
+  {
+   "id": "cor-qp",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "6"
+  },
+  {
+   "id": "cor-lor",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "7"
+  },
+  {
+   "id": "thm-contraction",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "8"
+  },
+  {
+   "id": "cor-pa",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "9"
+  },
+  {
+   "id": "prop-asym",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "10"
+  },
+  {
+   "id": "thm-games",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "11"
+  },
+  {
+   "id": "cor-tropical",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "12"
+  },
+  {
+   "id": "claim-thm-lp-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-lp-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-lp-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-lp-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-lp-5",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-thm-cal-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-cal-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-cal-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-cal-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-cal-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-compression-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-compression-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-compression-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-compression-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-compression-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-compression-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-prices-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-lor-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-lor-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-lor-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-cor-lor-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-asym-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-asym-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-asym-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-asym-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-games-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-games-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-games-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-games-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-games-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-games-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-games-7",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "3.1",
+  "3.2",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "5.1",
+  "5.2",
+  "6.1",
+  "6.2",
+  "6.3",
+  "6.4",
+  "6.5",
+  "6.6",
+  "6.7",
+  "6.8",
+  "7.1",
+  "7.2",
+  "7.3",
+  "7.4",
+  "9.1",
+  "9.2",
+  "9.3",
+  "9.4",
+  "9.5"
+ ]
+}

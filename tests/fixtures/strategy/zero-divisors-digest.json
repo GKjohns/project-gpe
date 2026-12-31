@@ -1,0 +1,252 @@
+{
+ "slug": "zero-divisors",
+ "manuscriptId": "A-Torsion-Free-Group-Algebra-with-Zero-Divisors-September-23-2026",
+ "generated_at": "2026-12-31T20:39:00.818Z",
+ "nodes": [
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "lem-squared-words",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "lem-prescriptions",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.2"
+  },
+  {
+   "id": "lem-diameter",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.3"
+  },
+  {
+   "id": "prop-bounded-pattern",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "def-arrangement",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "lem-short-closure",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.2"
+  },
+  {
+   "id": "lem-planar-intervals",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.3"
+  },
+  {
+   "id": "lem-planar-separation",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.4"
+  },
+  {
+   "id": "prop-no-arrangements",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "4.5"
+  },
+  {
+   "id": "prop-topology",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "5.1"
+  },
+  {
+   "id": "lem-pictures",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "5.2"
+  },
+  {
+   "id": "cor-torsion-free",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "5.3"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-11",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-bounded-pattern-12",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-planar-intervals-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-planar-intervals-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-planar-intervals-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-planar-intervals-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-no-arrangements-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-no-arrangements-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-no-arrangements-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-no-arrangements-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-no-arrangements-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-no-arrangements-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-topology-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-topology-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-topology-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-topology-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-prop-topology-5",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "1.1",
+  "1.2",
+  "2.1",
+  "2.2",
+  "2.3",
+  "2.4",
+  "2.5",
+  "2.6",
+  "2.7",
+  "3.1",
+  "3.10",
+  "3.11",
+  "3.12",
+  "3.2",
+  "3.3",
+  "3.4",
+  "3.5",
+  "3.6",
+  "3.7",
+  "3.8",
+  "3.9",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "4.6",
+  "4.7",
+  "4.8",
+  "4.9"
+ ]
+}

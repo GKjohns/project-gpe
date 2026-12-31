@@ -1,0 +1,425 @@
+{
+ "slug": "exponential-bound-for-sunflowers",
+ "manuscriptId": "An-exponential-bound-for-sunflowers-November-24-2026",
+ "generated_at": "2026-12-02T03:53:22.803Z",
+ "nodes": [
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "prop-comparison",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "2.1"
+  },
+  {
+   "id": "thm-flat",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "2.2"
+  },
+  {
+   "id": "thm-filter",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "lem-segment",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "3.2"
+  },
+  {
+   "id": "lem-copy",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "lem-diagonal",
+   "kind": "lemma",
+   "classification": "novel",
+   "number": "7.1"
+  },
+  {
+   "id": "lem-broadcast",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.2"
+  },
+  {
+   "id": "lem-oracle",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "7.3"
+  },
+  {
+   "id": "lem-degree-width",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "8.1"
+  },
+  {
+   "id": "lem-vote",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "8.2"
+  },
+  {
+   "id": "lem-layout",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "9.1"
+  },
+  {
+   "id": "lem-splitdata",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.1"
+  },
+  {
+   "id": "lem-guard",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.2"
+  },
+  {
+   "id": "lem-mask-recursion",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.1"
+  },
+  {
+   "id": "lem-two-rates",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "12.1"
+  },
+  {
+   "id": "lem-uniform-mask",
+   "kind": "lemma",
+   "classification": "novel",
+   "number": "12.2"
+  },
+  {
+   "id": "cor-weighted",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "12.3"
+  },
+  {
+   "id": "claim-lem-copy-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-copy-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-copy-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-copy-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-copy-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-filter-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-filter-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-filter-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-filter-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-filter-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-filter-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-filter-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-oracle-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-oracle-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-oracle-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-oracle-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-oracle-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-degree-width-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-degree-width-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-degree-width-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-degree-width-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-degree-width-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-degree-width-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-vote-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-vote-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-vote-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-vote-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-vote-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-layout-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-layout-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-layout-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-layout-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-layout-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-layout-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-layout-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-layout-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-guard-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-guard-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-guard-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-guard-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-guard-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-guard-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-mask-recursion-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-uniform-mask-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-uniform-mask-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-uniform-mask-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-uniform-mask-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-uniform-mask-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-uniform-mask-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-uniform-mask-7",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "11.1",
+  "11.2",
+  "11.3",
+  "11.4",
+  "11.5",
+  "12.1",
+  "12.2",
+  "12.3",
+  "2.1",
+  "3.1",
+  "4.1",
+  "5.1",
+  "7.1",
+  "7.2",
+  "8.1",
+  "8.2",
+  "8.3",
+  "9.1"
+ ]
+}

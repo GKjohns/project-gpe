@@ -1,0 +1,177 @@
+{
+ "slug": "thompsons-group-f",
+ "manuscriptId": "Thompsons-group-F-is-nonamenable-September-23-2026",
+ "generated_at": "2026-12-31T19:54:57.391Z",
+ "nodes": [
+  {
+   "id": "thm-main",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "lem-displacement",
+   "kind": "lemma",
+   "classification": "standard",
+   "number": "1.2"
+  },
+  {
+   "id": "dyad-eventual",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "dyad-transport",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.2"
+  },
+  {
+   "id": "avg-boundary",
+   "kind": "proposition",
+   "classification": "novel",
+   "number": "2.3"
+  },
+  {
+   "id": "cor-nonunitarizable",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "3.1"
+  },
+  {
+   "id": "cor-percolation",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "3.2"
+  },
+  {
+   "id": "aux-map",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "A.1"
+  },
+  {
+   "id": "aux-tube",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "A.2"
+  },
+  {
+   "id": "aux-rotation",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "A.3"
+  },
+  {
+   "id": "claim-avg-boundary-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-avg-boundary-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-avg-boundary-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-avg-boundary-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-avg-boundary-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-avg-boundary-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-tube-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-tube-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-tube-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-tube-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-tube-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-tube-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-map-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-map-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-map-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-map-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-aux-map-5",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "1.1",
+  "2.1",
+  "2.10",
+  "2.11",
+  "2.12",
+  "2.13",
+  "2.14",
+  "2.15",
+  "2.16",
+  "2.2",
+  "2.3",
+  "2.4",
+  "2.5",
+  "2.6",
+  "2.7",
+  "2.8",
+  "2.9",
+  "A.1",
+  "A.2",
+  "A.3",
+  "A.4",
+  "A.5",
+  "A.6"
+ ]
+}
