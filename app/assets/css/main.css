@@ -7,6 +7,8 @@
    local provider keys files by filename slug, so the file is named without a `-Regular` suffix. */
 @theme {
   --font-serif: 'Cormorant Garamond', ui-serif, Georgia, serif;
+  /* The Strategy view: the paper title and the one heading beside the figure. Everything else is sans. */
+  --font-paper: 'STIX Two Text', ui-serif, Georgia, serif;
   --font-wordmark: 'Geist Serif', ui-serif, Georgia, serif;
 
   /* The wordmark settles in a beat after the chrome so the eye lands on the name. `both` keeps the from-state through the delay. */
@@ -22,4 +24,22 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding-block: 0.25rem;
+}
+
+/* Strategy view: a red-pencil accent for the selection and slate for lines and locators, on the app's own background.
+   On :root because its sheet is portaled out of the view. */
+:root {
+  --strategy-accent: #8f2d1f;
+  --strategy-line: #7a8d98;
+  --strategy-ref: #45616f;
+}
+.dark {
+  --strategy-accent: #f29a87;
+  --strategy-line: #71848f;
+  --strategy-ref: #a3bac6;
+}
+@theme inline {
+  --color-accent-pencil: var(--strategy-accent);
+  --color-line-pencil: var(--strategy-line);
+  --color-ref-pencil: var(--strategy-ref);
 }

@@ -152,7 +152,7 @@ const mounted = ref(false)
 onMounted(() => {
   mounted.value = true
 })
-const COMFORT: Record<PaperTab, number> = { overview: 0, tree: 560, proof: 560, graph: 600, paper: 600 }
+const COMFORT: Record<PaperTab, number> = { overview: 0, strategy: 0, tree: 560, proof: 560, graph: 600, paper: 600 }
 // The sidebar persists {size (rem), collapsed} in this cookie; the server writes the fitted state into it before the
 // sidebar renders, so SSR matches what the client picks. The last viewport width lives in a cookie for that guess.
 const sidebarStore = useCookie<{ size: number, collapsed: boolean }>('digest-dashboard-sidebar-tree', { default: () => ({ size: 20, collapsed: false }) })
@@ -485,6 +485,7 @@ watch(() => [digest.value, selectedId.value] as const, ([d, id]) => {
               :slug="paperSlug"
               :title="digest?.title ?? paperSlug"
               :family="catalog?.family"
+              :manuscript-id="catalog?.manuscript.dir"
               :active="activeTab"
               :node-id="selectedId"
               :crumbs="breadcrumb"

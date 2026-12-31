@@ -1,6 +1,9 @@
 <script setup lang="ts">
 // `/[paper]`: the paper overview (storyboard frame 04): what it proves, the main theorem, where the new idea lives,
-// the proof's shape, and three doors into the explorer. Not yet digested → the run page (operator) or 404.
+// the proof's shape, and three doors into the explorer. `?view=strategy` swaps in the
+// Strategy view for papers that have one (shared/strategies). Not yet digested → the run page (operator) or 404.
+import { loadStrategy } from '#shared/strategies'
+
 definePageMeta({ layout: 'dashboard' })
 
 const route = useRoute()
@@ -20,6 +23,9 @@ if (paper.value && !digest.value) {
   }
   await navigateTo(`/admin/papers/${slug}/run`, { replace: true, redirectCode: 302 })
 }
+
+const strategyView = computed(() => route.query.view === 'strategy')
+const { data: strategy } = await useAsyncData(`strategy:${slug}`, () => strategyView.value ? loadStrategy(catalog.value?.manuscript.dir) : Promise.resolve(null), { watch: [strategyView] })
 
 const main = computed(() => {
   const d = digest.value
@@ -82,14 +88,17 @@ useSeoMeta({
 <template>
   <UDashboardPanel
     id="overview"
-    :ui="{ body: 'p-0 sm:p-0' }"
+    :ui="{ body: strategyView ? 'p-0 sm:p-0 gap-0 sm:gap-0 lg:overflow-hidden' : 'p-0 sm:p-0' }"
   >
     <template #header>
+      <!-- The Strategy view carries its own masthead. -->
       <PaperNavbar
+        v-if="!(strategyView && strategy)"
         :slug="slug"
         :title="digest?.title ?? slug"
         :family="catalog?.family"
-        active="overview"
+        :manuscript-id="catalog?.manuscript.dir"
+        :active="strategyView ? 'strategy' : 'overview'"
         :node-id="rootId"
         logo
       >
@@ -108,8 +117,27 @@ useSeoMeta({
     </template>
 
     <template #body>
+      <StrategyView
+        v-if="strategyView && strategy"
+        :strategy="strategy"
+        :slug="slug"
+        :title="digest?.title ?? slug"
+        :node-id="rootId"
+        :discipline="catalog ? { name: catalog.family.discipline, slug: catalog.family.disciplineSlug } : undefined"
+        :family="catalog?.family"
+        :facts="[...(digest?.authors ?? []), published ?? '', pages ? `${pages} pages` : ''].filter(Boolean)"
+      />
+      <UEmpty
+        v-else-if="strategyView"
+        icon="i-lucide-route"
+        title="No strategy for this paper"
+        description="Strategies are prepared one paper at a time, and this paper does not have one yet. The overview has its main theorem and what is new in it."
+        :actions="[{ label: 'Open the overview', to: `/${slug}` }]"
+        class="m-auto"
+        data-no-strategy
+      />
       <div
-        v-if="digest && main"
+        v-else-if="digest && main"
         class="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-6 sm:px-8 sm:py-8"
       >
         <UPageHeader
