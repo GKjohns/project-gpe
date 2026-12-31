@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { RUN_STAGES } from '#shared/pipeline'
 import type { RunStage } from '#shared/types'
 import { startRun } from '../../../utils/dispatch'
-import { appendEvent, createRun, getRun, patchProgress } from '../../../utils/runs'
+import { appendEvent, createRun, getRun, patchProgress, retryMetrics } from '../../../utils/runs'
 import { stageOutputs } from '../../../utils/stageOutputs'
 import { must, useSupabase } from '../../../utils/supabase'
 
@@ -31,7 +31,8 @@ export default defineEventHandler(async (event) => {
     profile: parent.profile,
     method: parent.structureMethod,
     budgetUsd: parent.budgetUsd,
-    parentRunId: parent.id
+    parentRunId: parent.id,
+    ...retryMetrics(parent.metrics)
   })
   const copied = await stageOutputs.copyForward(parent.id, runId, fromStage)
   if (forceReview && import.meta.dev) {

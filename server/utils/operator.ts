@@ -3,6 +3,7 @@
  *
  * Signing in posts the token to /api/session/login, which stores `{ operator: true }` in an h3 sealed session cookie
  * (iron-sealed, httpOnly, sameSite=lax, secure in prod; Nitro's h3 is v1 here). server/middleware/operator.ts denies every guarded request without it.
+ * Machine callers (the nightly scheduler) send `Authorization: Bearer <OPERATOR_TOKEN>` instead of a cookie.
  *
  * Modes (authMode): OPERATOR_TOKEN set → 'token'. Unset → 'open' in dev (local development unchanged) and 'closed'
  * in production (fail closed: nothing mutating works until the token is set).
@@ -86,6 +87,12 @@ export function tokenMatches(given: string, expected: string) {
   return b.length > 0 && a.length === b.length && timingSafeEqual(a, b)
 }
 
+/** The token in an `Authorization: Bearer <token>` header, or null (missing, another scheme, or empty). */
+export function bearerToken(header: string | null | undefined): string | null {
+  const token = /^Bearer[ \t]+(\S+)[ \t]*$/i.exec(header ?? '')?.[1]
+  return token ?? null
+}
+
 /** Short fingerprint of the token stored in the session, so rotating OPERATOR_TOKEN signs every session out. */
 export function tokenFingerprint(token: string) {
   return createHash('sha256').update(`proofmap-operator:${token}`).digest('hex').slice(0, 16)
@@ -121,6 +128,12 @@ export async function isOperator(event: H3Event) {
   const ctx = event.context as { operator?: boolean }
   if (ctx.operator !== undefined) {
     return ctx.operator
+  }
+  // Machine callers: the token itself as a bearer credential. A wrong one falls through to the cookie (and so to 401).
+  const bearer = bearerToken(event.headers.get('authorization'))
+  if (bearer && tokenMatches(bearer, env.token!)) {
+    ctx.operator = true
+    return true
   }
   // Read the cookie directly: h3 v1's getSession would mint (and Set-Cookie) a session for every anonymous visitor.
   const sealed = getCookie(event, SESSION_COOKIE)

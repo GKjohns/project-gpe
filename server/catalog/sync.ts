@@ -3,11 +3,15 @@
 // `npm run catalog:sync` and POST /api/admin/catalog/sync. Relative imports only.
 //
 // No transaction: families, then manuscripts (they reference families), then catalog_meta, then the paper links, each
-// an idempotent upsert, so a sync that fails half way converges when re-run.
+// an idempotent upsert, so a sync that fails half way converges when re-run. Manuscript dirs the table has never held
+// are appended to the nightly queue (./queue.ts) before they are written, so a failed write re-queues nothing twice
+// and loses nothing.
 import { familyRow, manuscriptRow } from '../utils/rows'
 import type { DbInsert, FamilyRow, ManuscriptRow } from '../utils/rows'
 import { must, selectAll, useSupabase } from '../utils/supabase'
 import { disciplineSlug } from '../../shared/catalog'
+import { enqueueNew, loadQueue, paperDirs, saveQueue } from './queue'
+import type { NightlyQueue } from './queue'
 import { parseContents, parseLeanDirs, parseOverview, parseReasoningTraces, publishedOnFromDir, validateCatalog } from './parse'
 
 export const CATALOG_KEY = 'openai-math'
@@ -16,6 +20,14 @@ const FILES = ['CONTENTS.md', 'overview.tex', 'lean/formalization.yaml', 'README
 
 export interface SyncReport {
   sha: string
+  /** The commit of the sync before this one; null on the first. */
+  previousSha: string | null
+  /** Manuscript dirs this sync saw for the first time (not in the table before it). */
+  newManuscripts: string[]
+  /** How many of those went onto the nightly queue (none on a bootstrap sync, or when already queued or digested). */
+  queued: number
+  /** dryRun only: the rows of the new manuscripts and their families, which the tables do not hold yet, and the queue as it would be. */
+  preview?: { manuscripts: ManuscriptRow[], families: FamilyRow[], queue: NightlyQueue }
   families: number
   manuscripts: number
   disciplines: number
@@ -120,7 +132,8 @@ export async function linkPapers(): Promise<string[]> {
   return linked.sort()
 }
 
-export async function syncCatalog(opts: { force?: boolean, fetchImpl?: FetchImpl } = {}): Promise<SyncReport> {
+/** `dryRun` reads the index and the tables and reports what a sync would do, writing nothing. */
+export async function syncCatalog(opts: { force?: boolean, fetchImpl?: FetchImpl, dryRun?: boolean } = {}): Promise<SyncReport> {
   const { sha, files } = await fetchIndex(opts.fetchImpl ?? fetch)
   const contents = parseContents(files['CONTENTS.md'])
   const overview = parseOverview(files['overview.tex'])
@@ -163,38 +176,32 @@ export async function syncCatalog(opts: { force?: boolean, fetchImpl?: FetchImpl
   const warnings = [...problems, ...[...leanDirs].filter(d => !indexDirs.has(d)).map(d => `lean/formalization.yaml names ${d}, which CONTENTS.md does not list`)]
 
   const supa = useSupabase()
-  const [oldFamilyRows, oldManuscriptRows] = await Promise.all([
+  const [oldFamilyRows, oldManuscriptRows, oldMeta] = await Promise.all([
     selectAll((from, to) => supa.from('families').select('*').order('number').range(from, to)),
-    selectAll((from, to) => supa.from('manuscripts').select('*').order('dir').range(from, to))
+    selectAll((from, to) => supa.from('manuscripts').select('*').order('dir').range(from, to)),
+    supa.from('catalog_meta').select('value').eq('key', CATALOG_KEY).maybeSingle().then(must)
   ])
+  const previousSha = (oldMeta?.value as { sha?: string } | null | undefined)?.sha ?? null
   const oldFamilies = new Map(oldFamilyRows.map(familyRow).map(r => [r.number, r]))
   const oldManuscripts = new Map(oldManuscriptRows.map(manuscriptRow).map(r => [r.dir, r]))
   const newFamilies = familyRows.filter(r => !oldFamilies.has(r.number) || !same(r, oldFamilies.get(r.number)!))
   const newManuscripts = manuscriptRows.filter(r => !oldManuscripts.has(r.dir) || !same(r, oldManuscripts.get(r.dir)!))
-  // Families first: manuscripts reference them.
-  for (let i = 0; i < newFamilies.length; i += CHUNK) {
-    must(await supa.from('families').upsert(newFamilies.slice(i, i + CHUNK).map(familyInsert), { onConflict: 'number' }))
-  }
-  for (let i = 0; i < newManuscripts.length; i += CHUNK) {
-    must(await supa.from('manuscripts').upsert(newManuscripts.slice(i, i + CHUNK).map(manuscriptInsert), { onConflict: 'dir' }))
-  }
-  const counts = {
-    families: familyRows.length,
-    manuscripts: manuscriptRows.length,
-    disciplines: new Set(familyRows.map(f => f.disciplineSlug)).size,
-    lean: familyRows.filter(f => f.hasLean).length,
-    leanManuscripts: manuscriptRows.filter(m => m.hasLean).length,
-    traces: traces.size
-  }
-  const value = { sha, syncedAt: new Date().toISOString(), counts }
-  must(await supa.from('catalog_meta').upsert({ key: CATALOG_KEY, value }, { onConflict: 'key' }))
-  const linked = await linkPapers()
+  const firstSeen = manuscriptRows.filter(r => !oldManuscripts.has(r.dir))
+  const newDirs = firstSeen.map(r => r.dir)
+  // The nightly queue: read-modify-write of one catalog_meta row (syncs are rare and never concurrent in practice).
+  const before = await loadQueue()
+  const queue = enqueueNew(before, { newDirs, paperDirs: await paperDirs(), now: new Date().toISOString(), bootstrap: oldManuscripts.size === 0 })
+  const beforeDirs = new Set(before?.pending.map(p => p.dir))
+  const queued = queue.pending.filter(p => !beforeDirs.has(p.dir)).length
   const byDiscipline: Record<string, number> = {}
   for (const f of familyRows) {
     byDiscipline[f.discipline] = (byDiscipline[f.discipline] ?? 0) + 1
   }
-  return {
+  const report = (counts: { families: number, manuscripts: number, disciplines: number, lean: number, leanManuscripts: number }, linked: string[]): SyncReport => ({
     sha,
+    previousSha,
+    newManuscripts: newDirs,
+    queued,
     families: counts.families,
     manuscripts: counts.manuscripts,
     disciplines: counts.disciplines,
@@ -208,5 +215,33 @@ export async function syncCatalog(opts: { force?: boolean, fetchImpl?: FetchImpl
     },
     linked,
     warnings
+  })
+  const counts = {
+    families: familyRows.length,
+    manuscripts: manuscriptRows.length,
+    disciplines: new Set(familyRows.map(f => f.disciplineSlug)).size,
+    lean: familyRows.filter(f => f.hasLean).length,
+    leanManuscripts: manuscriptRows.filter(m => m.hasLean).length,
+    traces: traces.size
   }
+  if (opts.dryRun) {
+    const numbers = new Set(firstSeen.map(m => m.familyNumber))
+    return { ...report(counts, []), preview: { manuscripts: firstSeen, families: familyRows.filter(f => numbers.has(f.number)), queue } }
+  }
+  // Before the manuscripts are written: if a later write fails, the next sync still sees them as new and the queue
+  // already holds them (enqueueNew skips what is queued).
+  if (!before || queued || queue.pending.length !== before.pending.length) {
+    await saveQueue(queue)
+  }
+  // Families first: manuscripts reference them.
+  for (let i = 0; i < newFamilies.length; i += CHUNK) {
+    must(await supa.from('families').upsert(newFamilies.slice(i, i + CHUNK).map(familyInsert), { onConflict: 'number' }))
+  }
+  for (let i = 0; i < newManuscripts.length; i += CHUNK) {
+    must(await supa.from('manuscripts').upsert(newManuscripts.slice(i, i + CHUNK).map(manuscriptInsert), { onConflict: 'dir' }))
+  }
+  const value = { sha, syncedAt: new Date().toISOString(), counts }
+  must(await supa.from('catalog_meta').upsert({ key: CATALOG_KEY, value }, { onConflict: 'key' }))
+  const linked = await linkPapers()
+  return report(counts, linked)
 }

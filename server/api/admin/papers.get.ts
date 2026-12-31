@@ -84,7 +84,8 @@ export default defineEventHandler(async (): Promise<PaperListItem[]> => {
             finishedAt: r.finishedAt?.toISOString() ?? null,
             error: r.error,
             progress: Object.fromEntries(Object.entries(r.progress ?? {}).filter(([, v]) => typeof v === 'number')) as Record<string, number>,
-            metrics: r.metrics ? { cost_usd: r.metrics.cost_usd, wallclock_ms: r.metrics.wallclock_ms, calls: r.metrics.calls } : null
+            // A nightly run carries only `metrics.nightly` until finalize fills in the rest.
+            metrics: r.metrics && typeof r.metrics.cost_usd === 'number' ? { cost_usd: r.metrics.cost_usd, wallclock_ms: r.metrics.wallclock_ms, calls: r.metrics.calls } : null
           }
         : null
     }

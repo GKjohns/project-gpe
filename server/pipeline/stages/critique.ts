@@ -338,7 +338,9 @@ export const critiqueStage: StageFn = async (ctx) => {
   if (reused) {
     // Copied from a run that stopped while waiting for review: ask again on this run.
     await createReviewItems(ctx.runId, reused.pending, reused.nodes, outline)
-    await setStatus(ctx.runId, 'waiting_review')
+    if (!ctx.autoReview) {
+      await setStatus(ctx.runId, 'waiting_review')
+    }
     await appendEvent(ctx.runId, 'critique', 'info', `critique · reused stage_outputs.critique; ${reused.pending.length} fixes still need review`)
     return reused.pending.length
   }
@@ -411,10 +413,45 @@ export const critiqueStage: StageFn = async (ctx) => {
 
   if (pending.length) {
     await createReviewItems(ctx.runId, pending, nodes, outline)
-    await setStatus(ctx.runId, 'waiting_review')
-    await appendEvent(ctx.runId, 'critique', 'info', `critique · waiting for review of ${pending.length} item${pending.length === 1 ? '' : 's'}`)
+    if (ctx.autoReview) {
+      await appendEvent(ctx.runId, 'critique', 'info', `critique · ${pending.length} item${pending.length === 1 ? '' : 's'} for review; this run decides them itself`)
+    } else {
+      await setStatus(ctx.runId, 'waiting_review')
+      await appendEvent(ctx.runId, 'critique', 'info', `critique · waiting for review of ${pending.length} item${pending.length === 1 ? '' : 's'}`)
+    }
   }
   return pending.length
+}
+
+/**
+ * Unattended runs (ctx.autoReview): every undecided item is rejected at once, which is exactly what the 24 h review
+ * timeout does to them (the fix is discarded and the graph stays as the source and the confident fixes left it).
+ * A review item is a critique fix the model itself rated under AUTO_APPLY; it carries no other recommendation, so
+ * there is nothing to accept on its behalf. Decisions a person already made are kept. The tally goes on
+ * runs.metrics.nightly.autoReviewed (finalize carries `nightly` over). Safe to repeat: a second call finds nothing open.
+ */
+export async function autoDecide(runId: string): Promise<number> {
+  const supa = useSupabase()
+  const decided = must(await supa.from('review_items')
+    .update({ decision: 'reject', decided_at: new Date().toISOString() })
+    .eq('run_id', runId).is('decision', null)
+    .select('kind'))
+  if (!decided.length) {
+    return 0
+  }
+  const kinds: Record<string, number> = {}
+  for (const d of decided) {
+    kinds[d.kind] = (kinds[d.kind] ?? 0) + 1
+  }
+  const run = await getRun(runId)
+  if (run?.metrics?.nightly) {
+    const autoReviewed = { count: decided.length, decisions: { reject: decided.length }, kinds }
+    must(await supa.from('runs').update({ metrics: { ...run.metrics, nightly: { ...run.metrics.nightly, autoReviewed } } as unknown as Json }).eq('id', runId))
+  }
+  await appendEvent(runId, 'critique', 'info',
+    `critique · ${decided.length} review item${decided.length === 1 ? '' : 's'} auto-decided (rejected, as the review timeout would): ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ')}`,
+    { auto_reviewed: decided.length, kinds })
+  return decided.length
 }
 
 /** Step 2 (after 'review/decided' or its timeout): apply accepted fixes, discard the rest, resume. */
@@ -426,6 +463,9 @@ export async function critiqueReviewStage(ctx: RunContext, decided: boolean): Pr
   }
   if (out.reviewed) {
     return out.applied.length
+  }
+  if (ctx.autoReview) {
+    await autoDecide(ctx.runId)
   }
   const items = must(await useSupabase().from('review_items').select('*').eq('run_id', ctx.runId).order('id')).map(reviewItemRow)
   let nodes = out.nodes

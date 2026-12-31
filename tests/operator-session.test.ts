@@ -46,9 +46,9 @@ afterAll(() => {
   vi.unstubAllGlobals()
 })
 
-const req = (method: string, path: string, init: { cookie?: string, body?: unknown } = {}) => handle(new Request(`http://localhost${path}`, {
+const req = (method: string, path: string, init: { cookie?: string, authorization?: string, body?: unknown } = {}) => handle(new Request(`http://localhost${path}`, {
   method,
-  headers: { 'content-type': 'application/json', ...(init.cookie ? { cookie: init.cookie } : {}) },
+  headers: { 'content-type': 'application/json', ...(init.cookie ? { cookie: init.cookie } : {}), ...(init.authorization ? { authorization: init.authorization } : {}) },
   body: init.body === undefined ? undefined : JSON.stringify(init.body)
 }))
 
@@ -67,6 +67,18 @@ describe('operator session (OPERATOR_TOKEN set)', () => {
   it('rejects a wrong token and a forged cookie', async () => {
     expect((await req('POST', '/api/session/login', { body: { token: 'nope' } })).status).toBe(401)
     expect((await req('POST', '/api/papers', { cookie: 'proofmap-operator=Fe26.2**forged', body: {} })).status).toBe(401)
+  })
+
+  it('accepts the token as a bearer credential (machine callers), sets no cookie, and rejects a wrong one', async () => {
+    const ok = await req('POST', '/api/papers', { authorization: `Bearer ${TOKEN}`, body: {} })
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get('set-cookie')).toBeNull()
+    expect((await req('POST', '/api/papers', { authorization: `bearer ${TOKEN}`, body: {} })).status).toBe(200)
+    expect((await req('POST', '/api/papers', { authorization: `Bearer ${TOKEN}x`, body: {} })).status).toBe(401)
+    expect((await req('POST', '/api/papers', { authorization: `Bearer ${TOKEN.slice(0, -1)}`, body: {} })).status).toBe(401)
+    expect((await req('POST', '/api/papers', { authorization: `Basic ${TOKEN}`, body: {} })).status).toBe(401)
+    expect((await req('POST', '/api/papers', { authorization: 'Bearer ', body: {} })).status).toBe(401)
+    expect((await req('POST', '/api/papers', { authorization: TOKEN, body: {} })).status).toBe(401)
   })
 
   it('signs in, allows guarded writes with the cookie, and signs out', async () => {

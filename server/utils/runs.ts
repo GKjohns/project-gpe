@@ -1,4 +1,4 @@
-import type { Profile, RunStage, RunStatus, StructureMethod } from '#shared/types'
+import type { Profile, RunMetrics, RunStage, RunStatus, StructureMethod } from '#shared/types'
 import type { RunProgress } from '#shared/pipeline'
 import type { Json } from '#supabase/database'
 import { must, useSupabase } from './supabase'
@@ -20,15 +20,27 @@ export async function createRun(input: {
   method: StructureMethod
   budgetUsd: number
   parentRunId?: string
+  /** Seeds runs.metrics (the nightly flag); finalize keeps `nightly` when it writes the run's metrics. */
+  metrics?: Pick<RunMetrics, 'nightly'>
 }): Promise<string> {
   const row = must(await useSupabase().from('runs').insert({
     paper_id: input.paperId,
     profile: input.profile,
     structure_method: input.method,
     budget_usd: input.budgetUsd,
-    parent_run_id: input.parentRunId ?? null
+    parent_run_id: input.parentRunId ?? null,
+    ...(input.metrics ? { metrics: input.metrics as unknown as Json } : {})
   }).select('id').single())
   return row.id
+}
+
+/**
+ * What a re-run inherits from its parent's metrics: the nightly flag (why it was picked, and that it may publish
+ * itself), without the parent's outcome. So a retried nightly run is still unattended and still auto-publishes.
+ */
+export function retryMetrics(parent: RunMetrics | null): { metrics?: Pick<RunMetrics, 'nightly'> } {
+  const n = parent?.nightly
+  return n ? { metrics: { nightly: { autoPublish: n.autoPublish, score: n.score, reason: n.reason, dir: n.dir } } } : {}
 }
 
 export async function getRun(runId: string): Promise<RunRow | undefined> {

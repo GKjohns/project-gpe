@@ -109,5 +109,28 @@ export const createPaperSchema = z.object({
   budgetUsd: z.number().positive().max(500)
 })
 
+/** Default rolling 7 day budget for nightly digests, in USD (the owner's limit is $20 to $30 a week). */
+export const NIGHTLY_WEEKLY_BUDGET_USD = 25
+
+// POST /api/admin/nightly: every field optional.
+export const nightlyBodySchema = z.object({
+  maxPapers: z.number().int().min(0).max(5).default(2),
+  budgetUsd: z.number().positive().max(25).default(10),
+  minScore: z.number().min(0).max(10).default(7),
+  // Rolling 7 day ceiling on what nightly digests may spend.
+  weeklyBudgetUsd: z.number().min(0).max(100).default(NIGHTLY_WEEKLY_BUDGET_USD),
+  dryRun: z.boolean().default(false)
+})
+export type NightlyOptions = z.infer<typeof nightlyBodySchema>
+
+// The nightly importance call: one entry per candidate, keyed by its number in the prompt.
+export const nightlyScoreSchema = z.object({
+  scores: z.array(z.object({
+    id: z.number().int(),
+    score: z.number().min(0).max(10),
+    reason: z.string().min(1)
+  }))
+})
+
 export type CreatePaperBody = z.infer<typeof createPaperSchema>
 export type PaperSourceInput = z.infer<typeof paperSourceSchema>
