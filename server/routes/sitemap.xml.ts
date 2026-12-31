@@ -1,4 +1,4 @@
-// GET /sitemap.xml — the public pages: landing, catalog, every family page and every public digest's overview. Built
+// GET /sitemap.xml — the public pages: landing, catalog, every family page and every finished paper's overview. Built
 // from the cached catalog (no extra queries); absolute URLs from the app origin.
 import { familyCode } from '#shared/catalog'
 import { loadCatalog } from '../utils/agentApi'

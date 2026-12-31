@@ -408,7 +408,7 @@ async function runAllPending() {
         >
           <UButton
             v-if="r.run?.hasDigest && done(r)"
-            :to="`/${r.run.paperSlug}`"
+            :to="`/${r.run.paperSlug}?preview=1`"
             size="xs"
             color="neutral"
             variant="ghost"

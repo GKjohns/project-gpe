@@ -3,7 +3,7 @@ import type { ProofNode } from '#shared/types'
 
 const props = defineProps<{
   node: ProofNode
-  /** Graph view's right-hand card: drops Uses/Used by, Sources and Friction details. */
+  /** The Proof and Paper views' right-hand card: drops Uses/Used by and Sources. */
   compact?: boolean
 }>()
 
@@ -23,7 +23,6 @@ const uses = computed(() => [
 const usedBy = computed(() => index.value.usedBy[props.node.id] ?? [])
 const claims = computed(() => index.value.children[props.node.id] ?? [])
 const figures = computed(() => figuresForNode(digest.value, props.node.id))
-const frictionKinds = computed(() => [...new Map(props.node.friction.map(f => [f.kind, f])).values()])
 
 const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref))
 </script>
@@ -46,22 +45,15 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
           variant="subtle"
           :label="node.classification"
         />
-        <UBadge
-          v-for="f in frictionKinds"
-          :key="f.kind"
-          :color="SEVERITY_COLOR[f.severity]"
-          variant="soft"
-          icon="i-lucide-triangle-alert"
-          :label="f.kind"
-        />
       </div>
-      <h1
-        class="font-semibold text-highlighted text-pretty"
-        :class="compact ? 'text-lg' : 'text-2xl'"
+      <component
+        :is="compact ? 'h2' : 'h1'"
+        class="font-serif text-pretty text-highlighted"
+        :class="compact ? 'text-2xl/[1.2]' : 'text-3xl/9 tracking-tight sm:text-4xl/11'"
       >
         {{ node.name }}
-      </h1>
-      <!-- Graph card text: what it proves, and its role for the results that use it. -->
+      </component>
+      <!-- Card text: what it proves, and its role for the results that use it. -->
       <div
         v-if="node.headline"
         data-node-headline
@@ -104,16 +96,16 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
     </header>
 
     <section>
-      <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
+      <h2 class="eyebrow mb-2">
         Statement (paper)
       </h2>
-      <div class="rounded-md border border-default bg-elevated/50 px-4 py-3 text-default">
+      <div class="overflow-x-auto overflow-y-hidden border-s border-line-pencil ps-4 text-highlighted">
         <NodeMathText :text="node.statement_paper" />
       </div>
     </section>
 
     <section>
-      <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
+      <h2 class="eyebrow mb-2">
         In plain English
       </h2>
       <!-- Annotate writes inline $…$ math in the prose fields. -->
@@ -130,7 +122,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
     </section>
 
     <section>
-      <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
+      <h2 class="eyebrow mb-2">
         Why it's here
       </h2>
       <NodeMathText
@@ -156,10 +148,10 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
 
     <div
       v-if="!compact"
-      class="grid gap-6 sm:grid-cols-2"
+      class="grid grid-cols-1 gap-6 sm:grid-cols-2"
     >
       <section>
-        <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
+        <h2 class="eyebrow mb-2">
           Uses
         </h2>
         <div
@@ -181,7 +173,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
         </p>
       </section>
       <section>
-        <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
+        <h2 class="eyebrow mb-2">
           Used by
         </h2>
         <div
@@ -204,7 +196,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
     </div>
 
     <section v-if="claims.length">
-      <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
+      <h2 class="eyebrow mb-2">
         Inside the proof
       </h2>
       <div class="flex flex-wrap gap-1.5">
@@ -220,7 +212,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
       v-if="figures.length"
       data-node-figures
     >
-      <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
+      <h2 class="eyebrow mb-2">
         Figures
       </h2>
       <div class="flex flex-col gap-5">
@@ -234,13 +226,13 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
     </section>
 
     <section v-if="!compact">
-      <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
+      <h2 class="eyebrow mb-2">
         Sources
       </h2>
       <div class="grid gap-3 sm:grid-cols-2">
         <UCard
           variant="outline"
-          :ui="{ header: 'px-4 py-2.5 sm:px-4', body: 'px-4 py-3 sm:px-4 sm:py-3' }"
+          :ui="{ root: 'rounded-none ring-0 border-t border-line-pencil', header: 'px-0 py-2.5 sm:px-0', body: 'px-0 py-3 sm:px-0 sm:py-3' }"
         >
           <template #header>
             <div class="flex items-center gap-2">
@@ -284,8 +276,9 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
           </dl>
         </UCard>
         <UCard
+          v-if="node.lean_ref"
           variant="outline"
-          :ui="{ header: 'px-4 py-2.5 sm:px-4', body: 'px-4 py-3 sm:px-4 sm:py-3' }"
+          :ui="{ root: 'rounded-none ring-0 border-t border-line-pencil', header: 'px-0 py-2.5 sm:px-0', body: 'px-0 py-3 sm:px-0 sm:py-3' }"
         >
           <template #header>
             <div class="flex items-center gap-2">
@@ -294,19 +287,9 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
                 class="size-4 text-muted"
               />
               <span class="text-sm font-medium">Lean</span>
-              <UBadge
-                color="neutral"
-                variant="soft"
-                size="sm"
-                :label="node.lean_ref ? 'aligned' : 'not aligned'"
-                class="ms-auto"
-              />
             </div>
           </template>
-          <dl
-            v-if="node.lean_ref"
-            class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm"
-          >
+          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt class="text-muted">
               Decl
             </dt>
@@ -316,44 +299,8 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
             </dt>
             <dd><code class="text-xs">{{ node.lean_ref.file }}</code></dd>
           </dl>
-          <p
-            v-else
-            class="text-sm text-muted"
-          >
-            Phase 2 aligns this node to a Lean declaration.
-          </p>
         </UCard>
       </div>
-    </section>
-
-    <section v-if="!compact && node.friction.length">
-      <h2 class="mb-2 text-[11px] font-semibold tracking-wider text-dimmed uppercase">
-        Friction
-      </h2>
-      <ul class="flex flex-col gap-2">
-        <li
-          v-for="(f, i) in node.friction"
-          :key="i"
-          class="flex items-start gap-3 text-sm"
-        >
-          <UBadge
-            :color="SEVERITY_COLOR[f.severity]"
-            variant="subtle"
-            size="sm"
-            :label="f.severity"
-            class="mt-0.5"
-          />
-          <div>
-            <div class="font-medium font-mono text-xs">
-              {{ f.kind }}
-            </div>
-            <NodeMathText
-              :text="f.note"
-              class="text-muted"
-            />
-          </div>
-        </li>
-      </ul>
     </section>
   </article>
 </template>

@@ -202,7 +202,7 @@ const columns: TableColumn<PaperListItem>[] = [
         <div class="flex justify-end gap-1">
           <UButton
             v-if="p.counts"
-            :to="`/${p.slug}`"
+            :to="`/${p.slug}?preview=1`"
             label="Open"
             size="xs"
             color="neutral"

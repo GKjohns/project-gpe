@@ -2,6 +2,7 @@ import type { PaperResponse } from '#shared/api'
 import { toyDigest } from '../../fixtures/toy-digest'
 import { manuscriptEntry } from '../../catalog/query'
 import { canSeePaper, loadCatalog } from '../../utils/agentApi'
+import { withMainResult } from '../../utils/digests'
 import { paperRow } from '../../utils/rows'
 import { must, useSupabase } from '../../utils/supabase'
 
@@ -26,8 +27,8 @@ export default defineEventHandler(async (event): Promise<PaperResponse> => {
       digest: toyDigest
     }
   }
-  // A private paper is the same 404 as a missing one unless the operator asks.
-  if (!row || !(await canSeePaper(event, row))) {
+  // Any paper that isn't finished is the same 404 as a missing one (an operator's ?preview=1 aside).
+  if (!row || !(await canSeePaper(event, { slug, public: row.public, hasDigest: !!row.digest, manuscriptDir: row.manuscriptDir }))) {
     throw createError({ statusCode: 404, statusMessage: `No paper "${slug}"` })
   }
   return {
@@ -41,7 +42,7 @@ export default defineEventHandler(async (event): Promise<PaperResponse> => {
       tier: row.tier,
       latestRunId: row.latestRunId
     },
-    digest: row.digest ?? null,
+    digest: await withMainResult(row.digest ?? null, row.manuscriptDir),
     catalog: row.manuscriptDir ? manuscriptEntry(await loadCatalog(), row.manuscriptDir) : null
   }
 })

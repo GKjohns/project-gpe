@@ -1,12 +1,12 @@
 import type { LocationQuery, RouteLocationRaw } from 'vue-router'
 
-/** Selected node id ↔ `/[paper]/[node]`. Query (`view`, `mode`, `claims`) is carried across selections. */
+/** Selected node id ↔ `/[paper]/[node]`. Query (`view`, the reader's place) is carried across selections. */
 export function useSelection() {
   const route = useRoute()
   const router = useRouter()
   const paperSlug = computed(() => String(route.params.paper ?? ''))
   const selectedId = computed(() => String(route.params.node ?? ''))
-  // The graph/paper views' node card can be closed; any selection (even of the current node) brings it back.
+  // The Proof and Paper views' node card can be closed; any selection (even of the current node) brings it back.
   const cardClosed = useState('node-card-closed', () => false)
 
   function linkTo(id: string, query: LocationQuery = route.query): RouteLocationRaw {

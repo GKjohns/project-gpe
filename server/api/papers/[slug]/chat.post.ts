@@ -48,10 +48,10 @@ function gatewayCost(meta: unknown): number | null {
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug') ?? ''
   const body = await readValidatedBody(event, bodySchema.parse)
-  const row = must(await useSupabase().from('papers').select('public').eq('slug', slug).maybeSingle())
+  const row = must(await useSupabase().from('papers').select('public, manuscript_dir').eq('slug', slug).maybeSingle())
   const digest = await loadDigest(slug)
-  // Private papers are the same 404 as missing ones (the dev toy has no row and counts as public).
-  if (!digest || !(await canSeePaper(event, { slug, public: row?.public ?? false }))) {
+  // Same rule as the paper's page.
+  if (!digest || !(await canSeePaper(event, { slug, public: row?.public ?? false, hasDigest: true, manuscriptDir: row?.manuscript_dir ?? null }))) {
     throw createError({ statusCode: 404, statusMessage: `No digest for "${slug}"` })
   }
 

@@ -12,10 +12,11 @@ export type PaperChatMessage = UIMessage<ChatTurnMetadata>
  */
 export function createPaperChat(slug: MaybeRefOrGetter<string>, opts: { open: () => void, onCite?: () => void }) {
   const toast = useToast()
+  const preview = usePreview(slug)
   const input = ref('')
   const chat = useChat<PaperChatMessage>(() => ({
     id: `paper-${toValue(slug)}`,
-    transport: new DefaultChatTransport({ api: `/api/papers/${toValue(slug)}/chat` }),
+    transport: new DefaultChatTransport({ api: `/api/papers/${toValue(slug)}/chat${preview.value ? '?preview=1' : ''}` }),
     onError: (error) => {
       // The route maps provider errors to one calm sentence; anything else is a network/HTTP failure.
       toast.add({ title: 'Chat error', description: chatErrorMessage(error), color: 'error', icon: 'i-lucide-circle-alert' })

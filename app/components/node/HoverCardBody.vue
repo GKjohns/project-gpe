@@ -25,7 +25,6 @@ const title = computed(() => nodeTitle(props.node, lookup.value))
 const parent = computed(() => props.node.parent_id ? index.value.byId.get(props.node.parent_id) : undefined)
 const prov = computed(() => nodeProvenance(props.node, lookup.value))
 const url = computed(() => sourceUrl(paper.value, props.node.paper_ref))
-const severity = computed(() => maxSeverity(props.node))
 
 const DEP_LIMIT = 4
 const showAllUses = ref(false)
@@ -67,9 +66,6 @@ function go(query: Record<string, string | undefined>) {
 function openNode() {
   return go({ view: undefined })
 }
-function showInGraph() {
-  return go({ view: 'graph' })
-}
 function ask() {
   emit('done')
   chat?.ask(`Explain [[${props.node.id}]] and what it's used for.`)
@@ -105,14 +101,6 @@ function followDep() {
             variant="subtle"
             size="sm"
             :label="node.classification"
-          />
-          <UBadge
-            v-if="node.friction.length && severity"
-            :color="SEVERITY_COLOR[severity]"
-            variant="soft"
-            size="sm"
-            icon="i-lucide-triangle-alert"
-            :label="`${node.friction.length} friction`"
           />
         </span>
       </div>
@@ -334,15 +322,6 @@ function followDep() {
         variant="soft"
         data-node-card-open
         @click="openNode"
-      />
-      <UButton
-        label="Show in graph"
-        icon="i-lucide-git-fork"
-        size="xs"
-        color="neutral"
-        variant="outline"
-        data-node-card-graph
-        @click="showInGraph"
       />
       <UButton
         v-if="chat"

@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
   if (!row) {
     throw createError({ statusCode: 404, statusMessage: `No paper "${slug}"` })
   }
-  // A family's "digested" list counts public papers only.
+  // The public catalog lists public papers only.
   invalidateCatalog()
   return row
 })

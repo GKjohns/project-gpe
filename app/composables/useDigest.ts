@@ -46,10 +46,24 @@ function buildIndex(digest: PaperDigest | null | undefined): DigestIndex {
   return { byId, usedBy, children, sectionById, sectionOf }
 }
 
+/**
+ * '1' once the paper was opened with `?preview=1` (the admin pages' links), else undefined. Kept while the operator moves
+ * around the paper. The server grants it to operators only; for anyone else an unfinished paper stays a 404.
+ */
+export function usePreview(slug: MaybeRefOrGetter<string>) {
+  const on = useState<Record<string, true>>('paper-preview', () => ({}))
+  if (useRoute().query.preview === '1') {
+    on.value[toValue(slug)] = true
+  }
+  return computed(() => on.value[toValue(slug)] ? '1' : undefined)
+}
+
 /** Fetches a paper + digest once per slug (keyed, so every caller shares it) and indexes it. */
 export function useDigest(slug: MaybeRefOrGetter<string>) {
+  const preview = usePreview(slug)
   const fetched = useFetch<PaperResponse>(() => `/api/papers/${toValue(slug)}`, {
-    key: computed(() => `paper:${toValue(slug)}`)
+    key: computed(() => `paper:${toValue(slug)}`),
+    query: { preview }
   })
   const digest = computed(() => fetched.data.value?.digest ?? null)
   const paper = computed(() => fetched.data.value?.paper ?? null)
@@ -61,7 +75,7 @@ export function useDigest(slug: MaybeRefOrGetter<string>) {
   return { paper, digest, catalog, index, error: fetched.error, status: fetched.status, refresh: fetched.refresh, ready }
 }
 
-export type DigestContext = Pick<ReturnType<typeof useDigest>, 'paper' | 'digest' | 'index'>
+export type DigestContext = Pick<ReturnType<typeof useDigest>, 'paper' | 'digest' | 'catalog' | 'index'>
 
 const DIGEST_KEY: InjectionKey<DigestContext> = Symbol('digest')
 
@@ -74,7 +88,7 @@ export function injectDigest(): DigestContext | null {
   return inject(DIGEST_KEY, null)
 }
 
-/** For components under a page that called provideDigest (tree, node page, chips, graph, chat). */
+/** For components under a page that called provideDigest (masthead, node page, chips, proof list, chat). */
 export function useDigestContext(): DigestContext {
   const ctx = injectDigest()
   if (!ctx) {

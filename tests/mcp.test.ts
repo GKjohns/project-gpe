@@ -84,10 +84,10 @@ describe('agent api tools', () => {
     expect(md).toContain('`direction` (`supports` \\| `supported_by`, required)')
   })
 
-  it('the guide leads with the openai/math catalog and documents its endpoints', () => {
+  it('the guide counts what it lists and documents its endpoints', () => {
     const row = { slug: 'eth', title: 'ETH', authors: [], source: 'x', nodes: 9, family: { number: 378, code: '378', title: 'ETH', discipline: 'Theoretical computer science' }, url: `${APP}/eth` }
-    const md = agentGuide([row], APP, { families: 373, manuscripts: 721, digested: 5 })
-    expect(md.split('\n')[0]).toBe('# Proofmap: proof maps of OpenAI\'s openai/math papers (373 families catalogued, 1 paper mapped)')
+    const md = agentGuide([row], APP, { families: 1 })
+    expect(md.split('\n')[0]).toBe('# Proofmap: proof maps of OpenAI\'s openai/math papers (1 paper, 1 result family)')
     expect(md).toContain(`[${APP}/api/v1/papers/eth/get_overview](${APP}/api/v1/papers/eth/get_overview)`)
     expect(md).toContain(`${APP}/api/v1/families/378`)
     expect(md).toContain('`eth`: ETH, 9 nodes, family 378 (Theoretical computer science).')
@@ -100,7 +100,7 @@ describe('agent api tools', () => {
     const digest = { ...toyDigest, summary: { headline: 'H', proves: 'P.', model: 'm', generated_at: 't' } }
     const entry = {
       family: { number: 49, code: '049', title: 'F', description: 'D', discipline: 'Algebra', disciplineSlug: 'algebra', members: 2, hasLean: true, digested: [] },
-      manuscript: { dir: 'd', title: 'T', abstract: 'A', pdfUrl: 'p', sourceUrl: 's', readmeUrl: 'r', hasLean: true }
+      manuscript: { dir: 'd', title: 'T', abstract: 'A', pdfUrl: 'p', sourceUrl: 's', readmeUrl: 'r', hasLean: true, digest: { slug: 'toy', dir: 'd', counts: { nodes: 1, sections: 1, novel: 0, friction: 0 } } }
     }
     const { output } = await runPaperTool({ ...deps, loadDigest: async () => digest, loadCatalogEntry: async () => entry }, 'get_overview', 'toy', {})
     expect(output).toMatchObject({ summary: { headline: 'H', proves: 'P.' }, catalog: { family: { code: '049', url: `${APP}/papers/049` }, manuscript: { pdf_url: 'p', has_lean: true } } })

@@ -42,7 +42,7 @@ export function authMode(env: OperatorEnv = readEnv()): AuthMode {
  *  - /api/papers/:slug/chat: public for readers, bounded by chatLimits.ts instead.
  *  - /api/session/*: signing in and out.
  * Reads (GET/HEAD) are open except OPERATOR_READS: the admin APIs, the corpus and run pages' data. Per-paper
- * visibility (private papers 404 for the public) depends on the row, so handlers check it with canSeePaper.
+ * visibility (unfinished papers 404) depends on the row, so handlers check it with canSeePaper.
  * OPTIONS stays open.
  */
 const OPEN_WRITES: RegExp[] = [
