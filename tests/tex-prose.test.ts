@@ -33,6 +33,7 @@ describe('repairTexEscapes', () => {
   it('reads control characters back as the commands they came from', () => {
     expect(repairTexEscapes('W_l(\bar x_l)')).toBe('W_l(\\bar x_l)')
     expect(repairTexEscapes('\u0007lpha h+\\beta y=1')).toBe('\\alpha h+\\beta y=1')
+    expect(repairTexEscapes('\u0007mathbb{A}^3')).toBe('\\mathbb{A}^3')
     expect(repairTexEscapes('\frac{a}{b} \times \nu \rho')).toBe('\\frac{a}{b} \\times \\nu \\rho')
   })
 

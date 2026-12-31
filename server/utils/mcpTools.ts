@@ -8,9 +8,12 @@ import type { CallToolResult } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { ChatToolNode } from '#shared/api'
 import type { FamilySummary, ManuscriptItem } from '#shared/catalog'
+import type { Strategy } from '#shared/strategy'
+import { loadStrategy } from '#shared/strategies'
 import type { FrictionKind, NodeKind, PaperDigest, ProofNode } from '#shared/types'
 import type { ChatSources, FigureImageLoader } from './chatTools'
 import { depClosure, READ_SOURCE_LINES, readNode, readSource, resolveFigure, resolveNodeId, searchPaper, traceDeps, viewFigure } from './chatTools'
+import { paperStrategy } from './strategyApi'
 
 /**
  * Overview section rows. `from` is the heading's line; `to` is the line before the next section heading in the same file
@@ -44,6 +47,8 @@ export interface McpPaperRow {
   pdf_url?: string
   has_lean?: boolean
   headline?: string
+  /** get_strategy has an answer for this paper. */
+  has_strategy?: boolean
 }
 
 /** A paper's place in the openai/math catalog (GET /api/papers/:slug's `catalog`). */
@@ -64,7 +69,7 @@ const brief = (n: ProofNode): ChatToolNode => ({ id: n.id, kind: n.kind, name: n
 const clip = (s: string, n: number) => s.length > n ? `${s.slice(0, n - 1)}…` : s
 
 /** `get_overview`: what the paper proves and how it is laid out, without the per-node bodies. */
-export function paperOverview(digest: PaperDigest, appUrl: string, catalog?: CatalogEntry | null) {
+export function paperOverview(digest: PaperDigest, appUrl: string, catalog?: CatalogEntry | null, strategy?: Strategy | null) {
   const bySection = new Map<string, number>()
   const byKind: Partial<Record<NodeKind, number>> = {}
   for (const n of digest.nodes) {
@@ -79,6 +84,7 @@ export function paperOverview(digest: PaperDigest, appUrl: string, catalog?: Cat
     source: digest.source,
     url: `${appUrl}/${digest.slug}`,
     ...(digest.summary ? { summary: { headline: digest.summary.headline, proves: digest.summary.proves } } : {}),
+    ...(strategy ? { strategy: { question: strategy.question, summary: strategy.summary, more: 'get_strategy' } } : {}),
     ...(catalog
       ? {
           catalog: {
@@ -174,7 +180,7 @@ export function paperFriction(digest: PaperDigest, opts: { severity?: 'info' | '
 
 // --- the tool table: one definition per tool, served over MCP (/api/mcp) and as GET JSON (/api/v1) ---
 
-interface ToolCtx { slug: string, digest: PaperDigest, appUrl: string, sources: () => Promise<ChatSources | null>, catalog: () => Promise<CatalogEntry | null> }
+interface ToolCtx { slug: string, digest: PaperDigest, appUrl: string, sources: () => Promise<ChatSources | null>, catalog: () => Promise<CatalogEntry | null>, strategy: () => Promise<Strategy | null> }
 interface PaperTool {
   title: string
   description: string
@@ -189,9 +195,21 @@ const nodeId = z.string().describe('Node id, e.g. lem-greedy-hashes, or a LaTeX 
 export const PAPER_TOOLS: Record<string, PaperTool> = {
   get_overview: paperTool({
     title: 'Paper overview',
-    description: 'A paper\'s summary and main results (with plain-English statements), its openai/math family and manuscript (PDF, Lean status), its sections with node counts, counts by kind, and its figures. Start here.',
+    description: 'A paper\'s summary and main results (with plain-English statements), its openai/math family and manuscript (PDF, Lean status), its sections with node counts, counts by kind, its figures, and its proof strategy in one sentence when it has one. Start here.',
     input: z.object({}),
-    run: async ({ digest, appUrl, catalog }) => paperOverview(digest, appUrl, await catalog())
+    run: async ({ digest, appUrl, catalog, strategy }) => paperOverview(digest, appUrl, await catalog(), await strategy())
+  }),
+  get_strategy: paperTool({
+    title: 'Proof strategy',
+    description: 'How the whole proof works, as a handful of steps and the connections between them (case splits, why one result applies to another). Without `step`: the outline. With `step`: one step in full (obstacle, idea, what it buys, what remains, inner steps) or one connection (why it holds, and for some a hypothesis-by-hypothesis match), with evidence to follow up in read_node or read_source. Model-written, and only papers with `has_strategy` in list_papers have one.',
+    input: z.object({ step: z.string().optional().describe('A step or connection id from the outline, or from a step\'s inner steps') }),
+    run: async ({ digest, appUrl, slug, strategy }, { step }) => {
+      const s = await strategy()
+      if (!s) {
+        throw new Error(`No strategy for "${slug}" yet. get_overview has its main results, and ancestors shows what one rests on.`)
+      }
+      return paperStrategy(s, digest, appUrl, step)
+    }
   }),
   list_nodes: paperTool({
     title: 'List nodes',
@@ -276,7 +294,7 @@ export const PAPER_TOOLS: Record<string, PaperTool> = {
   })
 }
 
-const LIST_PAPERS_DESCRIPTION = 'Every paper that has a proof map: slug, title, authors, source, node count and link; for openai/math manuscripts also `family` (number, code, title, discipline), `pdf_url`, `has_lean` and a one-line `headline` when the map has a summary.'
+const LIST_PAPERS_DESCRIPTION = 'Every paper that has a proof map: slug, title, authors, source, node count and link; for openai/math manuscripts also `family` (number, code, title, discipline), `pdf_url`, `has_lean` and a one-line `headline` when the map has a summary. `has_strategy` marks papers get_strategy can explain.'
 
 /** A mistake in the request (status 400) or something it names that doesn't exist (404); the message is for the agent. */
 export class ToolError extends Error {
@@ -303,12 +321,14 @@ export async function runPaperTool(deps: McpDeps, name: string, slug: string, ar
     throw new ToolError(`No digested paper "${slug}". Call list_papers for the available slugs.`, 404)
   }
   let sources: Promise<ChatSources | null> | null = null
+  const catalog = () => deps.loadCatalogEntry?.(slug).catch(() => null) ?? Promise.resolve(null)
   const ctx: ToolCtx = {
     slug,
     digest,
     appUrl: deps.appUrl,
     sources: () => sources ??= deps.loadSources(slug, digest).catch(() => null),
-    catalog: () => deps.loadCatalogEntry?.(slug).catch(() => null) ?? Promise.resolve(null)
+    catalog,
+    strategy: async () => loadStrategy((await catalog())?.manuscript.dir)
   }
   try {
     return { digest, output: await tool.run(ctx, parsed.data as never) }
@@ -329,7 +349,7 @@ const json = (value: unknown): CallToolResult => ({ content: [{ type: 'text', te
 const fail = (err: unknown): CallToolResult => ({ isError: true, content: [{ type: 'text', text: (err as Error).message }] })
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
 
-const INSTRUCTIONS = `Proof maps of math papers: every definition, lemma and theorem, plus the major claims inside long proofs, with plain-English explanations and dependency edges. Start with list_papers, then get_overview for a paper's main results and sections. get_node gives one node's explanation and direct edges; read_node gives its verbatim LaTeX statement and proof. Use trace for "how does X lead to Y" (the edges on a node are only direct uses), ancestors for everything a node rests on or supports, search_paper to find where something is defined or used. When the text you need is outside any node (a search hit without a node, a section with 0 nodes, a proof's second environment), read_source reads a file line range or a whole section in one call. Node ids look like lem-greedy-hashes; LaTeX labels (lem:greedy-hashes) also work. Every node has a url you can give the user.`
+const INSTRUCTIONS = `Proof maps of math papers: every definition, lemma and theorem, plus the major claims inside long proofs, with plain-English explanations and dependency edges. Start with list_papers, then get_overview for a paper's main results and sections. For "how does the proof work", call get_strategy on a paper with has_strategy. get_node gives one node's explanation and direct edges; read_node gives its verbatim LaTeX statement and proof. Use trace for "how does X lead to Y" (the edges on a node are only direct uses), ancestors for everything a node rests on or supports, search_paper to find where something is defined or used. When the text you need is outside any node (a search hit without a node, a section with 0 nodes, a proof's second environment), read_source reads a file line range or a whole section in one call. Node ids look like lem-greedy-hashes; LaTeX labels (lem:greedy-hashes) also work. Every node has a url you can give the user.`
 
 export function createDigestMcpServer(deps: McpDeps) {
   const server = new McpServer({ name: 'proofmap', title: 'Proofmap: proof maps', version: '1.0.0' }, { instructions: INSTRUCTIONS })
@@ -398,6 +418,7 @@ export function agentGuide(papers: (McpPaperRow & { url: string })[], appUrl: st
     [`Nodes of \`${example}\`, first page of 20`, `${ex}/list_nodes?limit=20`],
     [`Nodes of \`${example}\`, second page`, `${ex}/list_nodes?limit=20&offset=20`],
     [`Section 1 of \`${example}\` as numbered source`, `${ex}/read_source?section=1`],
+    ...papers.filter(p => p.has_strategy).slice(0, 1).map(p => [`Proof strategy of \`${p.slug}\``, `${api}/papers/${p.slug}/get_strategy`]),
     [`Friction in \`${example}\``, `${ex}/get_friction`],
     ['Catalog search', `${api}/families?q=exponential`],
     ['One family', `${api}/families/${papers.find(p => p.family)?.family?.code ?? '049'}`],
@@ -441,6 +462,8 @@ argument (the slug). A plain GET of the endpoint returns a short explainer.
 1. \`GET ${api}/papers\` lists the papers with a map. Pick a slug. (To find a result that has no map yet, search the
    catalog: \`GET ${api}/families?q=…\`.)
 2. \`GET ${api}/papers/<slug>/get_overview\` gives the summary, main results and the section layout.
+   If the paper has \`has_strategy\` in the list, \`get_strategy\` explains how the whole proof works; pass a \`step\` id
+   from it for one step or connection in full.
 3. Drill in with \`get_node\` (the explanation and direct edges) and \`read_node\` (the verbatim LaTeX statement and proof).
 4. When the text you need is outside any node, or a \`search_paper\` hit has no \`node\`, call \`read_source\` on its
    \`file\`/\`line\` range (or on a \`section\` id from the overview; sections with \`nodes: 0\` are the ones the map

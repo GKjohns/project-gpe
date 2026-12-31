@@ -12,10 +12,11 @@ const CONTROL: Record<string, string> = { '\b': '\\b', '\f': '\\f', '\v': '\\v',
 const NEWLINE_CMD = /\n(?=(?:u|e|eq|abla|ot|otin|mid|eg|geq|leq|subseteq|supseteq|exists)(?![a-zA-Z]))/g
 const RETURN_CMD = /\r(?=(?:ho|ight|angle|ceil|floor|vert|Vert|brace|lbrace|rbrace)(?![a-zA-Z]))/g
 
-/** Restore TeX commands whose backslash was eaten as a string escape (see CONTROL). */
+/** Restore TeX commands whose backslash was eaten as a string escape (see CONTROL). A bell before `math…` replaced the
+ * backslash alone: `\mathbb` stored as BEL + `mathbb`. */
 export function repairTexEscapes(text: string) {
   // eslint-disable-next-line no-control-regex -- the control characters are the point
-  return text.replace(/[\b\f\v\t\u0007]/g, c => CONTROL[c]!).replace(NEWLINE_CMD, '\\n').replace(RETURN_CMD, '\\r')
+  return text.replace(/\u0007(?=math)/g, '\\').replace(/[\b\f\v\t\u0007]/g, c => CONTROL[c]!).replace(NEWLINE_CMD, '\\n').replace(RETURN_CMD, '\\r')
 }
 
 /** KaTeX with the paper's macros; unknown macros render as red text rather than throwing. Shared by MathText and chat. */

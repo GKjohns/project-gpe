@@ -92,6 +92,7 @@ const columns: TableColumn<Row>[] = [
         :slug="slug"
         :title="digest?.title ?? slug"
         :family="catalog?.family"
+        :manuscript-id="catalog?.manuscript.dir"
         :node-id="digest?.root_ids[0]"
         :crumbs="[{ label: 'Friction report' }]"
         logo

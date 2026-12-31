@@ -4,11 +4,11 @@ const fullTitle = 'Proofmap · OpenAI\'s math papers, made readable'
 // Count-free on purpose: the catalog syncs from openai/math, so a number here goes stale. Keep it under ~160 characters.
 const description = 'Step-by-step proof maps of OpenAI\'s machine-written math papers: every theorem and lemma in plain English, linked to the typeset paper. Follow the proof.'
 // Crawlers need absolute URLs; appUrl is the public origin (NUXT_PUBLIC_APP_URL in prod).
-// og.jpg is the 1200×630 share card (docs/20261106_proofmap/og_card.py renders it); JPEG because some unfurlers skip WebP.
+// og.jpg is the 1200×630 share card (docs/20261231_strategy_view/og_card.cjs renders it); JPEG because some unfurlers skip WebP.
 const origin = useRuntimeConfig().public.appUrl.replace(/\/$/, '')
 const route = useRoute()
 const pageUrl = computed(() => `${origin}${route.path === '/' ? '' : route.path}`)
-const ogImageAlt = 'Proofmap: follow the proof. Step-by-step maps of OpenAI\'s math papers, in plain English.'
+const ogImageAlt = 'Proofmap: follow the proof. OpenAI\'s math papers, taken apart step by step. A grid of points with a circle through sixteen of them.'
 
 // Icons and manifest are rendered by docs/20261106_proofmap/brand_icons.py. Nuxt already emits charset and viewport.
 useHead({

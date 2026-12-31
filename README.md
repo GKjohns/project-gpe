@@ -61,7 +61,7 @@ LaTeX and the graph: `read_node` (a proof's text), `search_paper`, `trace` / `an
 **Agent API** (`server/utils/mcpTools.ts`): other people's agents read the maps with their own model. Point an agent
 at `/llms.txt` (also `/agents.md`): plain markdown that lists the papers and every tool. The same tools are served two
 ways: as GET JSON at `/api/v1/papers` and `/api/v1/papers/<slug>/<tool>?…` (for agents that only have fetch or curl),
-and as a stateless MCP server at `/api/mcp`. Tools: `list_papers`, `get_overview`, `list_nodes`, `get_node`,
+and as a stateless MCP server at `/api/mcp`. Tools: `list_papers`, `get_overview`, `get_strategy`, `list_nodes`, `get_node`,
 `read_node`, `read_source` (a file line range or a whole section, for prose outside any node), `search_paper`, `trace`,
 `ancestors`, `view_figure` (over MCP the PNG comes attached), `get_friction`. All of them are read-only, need no key and
 make no model calls. Each one is a database read (cached per instance for a minute) plus the chat tools' pure

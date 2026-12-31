@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--", "--port", "3120"],
       "port": 3120
+    },
+    {
+      "name": "strategy",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "3121"],
+      "port": 3121
     }
   ]
 }

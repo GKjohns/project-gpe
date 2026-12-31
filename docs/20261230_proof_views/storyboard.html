@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof views storyboard</title>
+<meta name="claude:search" content="A storyboard of five ways to show a mathematical proof without dragging a graph around, each drawn as a working mock on the real proof that the Exponential Time Hypothesis is false. Click statements in each mock to see how a reader would move through it. Light and dark page with a pipeline, a log with dependency arcs, a one-screen map, a depth dial and a step-through view.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Layout: a vertical reel. One concept section, then five framed mocks ("stages"), each followed by three numbered
+   beats (how the reader moves) and a three-column note row. Thread colors mark the proof's three strands. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --sunk:#eef0f4; --ink:#161920; --muted:#5b6270; --line:#dde1e8;
+  --reduce:#0f766e; --parity:#b45309; --tensor:#6d28d9; --novel:#4338ca; --novel-fill:#eceeff;
+  --sans:'Geist',system-ui,-apple-system,sans-serif; --mono:'Geist Mono',ui-monospace,Menlo,monospace;
+  --serif:'Source Serif 4',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --surface:#171a20; --sunk:#1e222a; --ink:#e8eaef; --muted:#9aa1af; --line:#2a2f3a;
+  --reduce:#2dd4bf; --parity:#fbbf24; --tensor:#b79cff; --novel:#a5b4fc; --novel-fill:#262a4d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#171a20; --sunk:#1e222a; --ink:#e8eaef; --muted:#9aa1af; --line:#2a2f3a;
+  --reduce:#2dd4bf; --parity:#fbbf24; --tensor:#b79cff; --novel:#a5b4fc; --novel-fill:#262a4d; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:var(--serif);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.08}
+h2{font-size:28px;line-height:1.1}
+p{margin:0}
+.lede{max-width:66ch;color:var(--muted)}
+header.intro{padding:48px 0 28px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.toc a:hover,.toc a:focus-visible{color:var(--ink);border-color:var(--muted)}
+section{padding:36px 0 44px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.head{display:flex;flex-direction:column;gap:6px}
+.head .src{font-size:13px;color:var(--muted)}
+.concept{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.concept>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.concept b{font-weight:600}
+.concept span{color:var(--muted);font-size:14px}
+.shape{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);font-family:var(--mono);font-size:12px}
+.shape>div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.shape-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.shape-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stage-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.stage-bar b{color:var(--ink);font-weight:600}
+.stage-body{padding:16px;overflow-x:auto}
+.detail{border-top:1px solid var(--line);background:var(--sunk);padding:12px 16px;min-height:96px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.detail .dh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.detail .dh b{font-weight:600}
+.detail .why{color:var(--muted)}
+.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tag{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted)}
+.tag.nov{color:var(--novel);border-color:var(--novel);background:var(--novel-fill)}
+button{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 10px;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--novel);outline-offset:2px}
+.beats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:beat}
+.beats>div{counter-increment:beat;font-size:14px;color:var(--muted);padding-left:30px;position:relative}
+.beats>div::before{content:counter(beat);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;border:1px solid var(--muted);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.beats b{color:var(--ink);font-weight:500}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:14px}
+.notes>div{border-top:2px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:3px}
+.notes dt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.notes dd{margin:0}
+.t-reduce{--t:var(--reduce)} .t-parity{--t:var(--parity)} .t-tensor{--t:var(--tensor)} .t-main,.t-cor{--t:var(--ink)} .t-alt,.t-orphan{--t:var(--muted)}
+
+/* 1 pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr)) 120px;gap:0;min-width:820px;align-items:start}
+.pstage{display:flex;flex-direction:column;gap:10px;padding-right:14px}
+.obj{border:1.5px solid var(--ink);border-radius:8px;padding:8px 10px;background:var(--surface);min-height:104px}
+.obj b{display:block;font-weight:600}
+.obj span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block}
+.arrow{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--t);text-transform:uppercase;letter-spacing:.05em}
+.arrow::after{content:"";flex:1;height:2px;background:var(--t)}
+.arrow::before{content:attr(data-n);width:18px;height:18px;border-radius:50%;background:var(--t);color:var(--surface);display:flex;align-items:center;justify-content:center;font-size:11px}
+.chip{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:3px solid var(--t);background:var(--surface);border-radius:6px;padding:5px 8px;font-size:13px;line-height:1.3;cursor:pointer}
+.chip:hover{border-color:var(--t)}
+.chip.nov{background:var(--novel-fill)}
+.chip.sel{outline:2px solid var(--t);outline-offset:1px}
+.chip.help{font-size:12.5px;color:var(--muted);margin-left:14px;width:calc(100% - 14px)}
+.fold{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.fold .mini{border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-family:var(--mono);font-size:11.5px;background:var(--surface);cursor:pointer;color:var(--muted)}
+.fold .mini:hover{color:var(--ink);border-color:var(--muted)}
+
+/* 2 log */
+.log{position:relative;min-width:760px}
+.log svg{position:absolute;left:0;top:0;width:96px;height:100%;pointer-events:none;overflow:visible}
+.band{margin-left:96px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t);padding:10px 0 3px;display:flex;gap:10px;align-items:center}
+.band::after{content:"";flex:1;height:1px;background:var(--line)}
+.row{margin-left:96px;display:grid;grid-template-columns:44px 1fr 120px 70px;gap:10px;align-items:center;height:26px;padding:0 8px;border-radius:5px;cursor:pointer;border:0;background:none;width:calc(100% - 96px);text-align:left;font-size:13.5px}
+.row:hover{background:var(--sunk)}
+.row.sel{background:var(--novel-fill)}
+.row.dim{opacity:.38}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .k{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.row .star{color:var(--novel)}
+.bar{height:6px;border-radius:3px;background:var(--line);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--t)}
+.row .n{font-family:var(--mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.loghead{margin-left:96px;display:grid;grid-template-columns:44px 1fr 120px 70px;gap:10px;padding:0 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* 3 map */
+.map{position:relative;width:936px}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lane{position:absolute;left:0;right:0;border-radius:8px;background:var(--sunk)}
+.lane span{position:absolute;left:10px;top:4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--t)}
+.mc{position:absolute;width:134px;height:24px;border:1px solid var(--line);border-left:3px solid var(--t);border-radius:5px;background:var(--surface);font-family:var(--mono);font-size:11px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left;line-height:22px}
+.mc.nov{background:var(--novel-fill);border-color:var(--novel);border-left-color:var(--t);color:var(--novel);font-weight:500}
+.mc.big{height:40px;line-height:38px;font-size:12.5px;border-width:2px;border-color:var(--ink);font-weight:500}
+.mc.sel{outline:2px solid var(--t);outline-offset:1px}
+.mc.dim{opacity:.25}
+
+/* 4 dial */
+.dial{max-width:820px;font-size:14.5px}
+.dl{display:flex;gap:8px;align-items:baseline;padding:3px 0}
+.dl .num{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:22px}
+.dl.st{font-weight:500}
+.dl.st .bul{width:8px;height:8px;border-radius:2px;background:var(--t);flex:none;transform:translateY(-1px)}
+.dl .seen{font-size:12.5px;color:var(--muted);font-weight:400}
+.dl .cite{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.dl.top{font-family:var(--serif);font-size:19px;font-weight:600}
+.dkids{margin-left:14px;padding-left:14px;border-left:1px solid var(--line)}
+
+/* 5 step-through */
+.dbg{display:grid;grid-template-columns:230px 1fr;gap:16px;min-width:760px}
+.side{display:flex;flex-direction:column;gap:14px;font-size:13px}
+.side h3{margin:0 0 4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.frame{display:block;width:100%;text-align:left;border:0;background:none;padding:3px 6px;border-radius:4px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame.cur{background:var(--novel-fill);font-weight:500}
+.frame:hover{background:var(--sunk)}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--novel)}
+.body h3{margin:0 0 8px;font-size:16px;font-weight:600}
+.ln{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ln .no{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:2px}
+.ln .calls{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.call{border:1px solid var(--line);border-left:3px solid var(--t);border-radius:5px;background:var(--surface);font-family:var(--mono);font-size:11.5px;padding:1px 7px;cursor:pointer}
+.call:hover{border-color:var(--t)}
+.call.nov{background:var(--novel-fill);color:var(--novel)}
+.call.seen::after{content:" ✓";color:var(--muted)}
+
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.tw{overflow-x:auto}
+footer{padding:28px 0 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:760px){.concept,.beats,.notes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="intro">
+  <div class="eyebrow">Proofmap · 30 Dec 2026 · storyboard</div>
+  <h1>Five ways to read a proof without dragging it around</h1>
+  <p class="lede">Each frame below is a working mock on the real ETH digest: 35 statements, 45 dependency edges, 53 claims inside the proofs. Click things. Fifteen ideas came from five separate agents (information visualization, math exposition, narrative and cartography, developer tools, a skeptical reader with ten minutes); these are the five that survived.</p>
+  <nav class="toc" aria-label="Frames">
+    <a href="#concept">The concept</a><a href="#pipeline">1 Reduction pipeline</a><a href="#log">2 Proof log</a><a href="#map">3 One-screen map</a><a href="#dial">4 Depth dial</a><a href="#step">5 Step-through</a><a href="#rest">The other ten</a>
+  </nav>
+</header>
+
+<section id="concept">
+  <div class="head">
+    <div class="eyebrow">Before any picture</div>
+    <h2>Why the graph makes you drag</h2>
+    <p class="lede">The Map's unit is a card about 190 px wide. Thirty-five of them in a layered layout will never fit a viewport, so the reader pans. Three things fix that, and every frame below uses at least two of them.</p>
+  </div>
+  <div class="concept">
+    <div><b>Shrink the unit</b><span>A statement becomes one row or one chip. The text moves to a detail strip that follows the selection. All 35 then fit on one screen.</span></div>
+    <div><b>Pick an order</b><span>A proof has a reading order even though its graph is two-dimensional. Lay it along one axis and the only motion left is a scroll or an arrow key.</span></div>
+    <div><b>Separate what carries the theorem</b><span>All five agents found the same thing in the data: only 13 of the 35 statements sit under the main theorem. The Map draws the rest at equal weight.</span></div>
+  </div>
+  <div class="shape" id="shape" role="img" aria-label="Of 35 statements: 13 carry the main theorem, 1 is the theorem, 5 are corollaries, 14 belong to a second route, 2 are unconnected"></div>
+  <div class="shape-key">
+    <span><i style="background:var(--reduce)"></i>Reduction, 6</span>
+    <span><i style="background:var(--parity)"></i>Parity indicators, 3</span>
+    <span><i style="background:var(--tensor)"></i>Tensor engine, 4</span>
+    <span><i style="background:var(--ink)"></i>Main theorem and its 5 corollaries</span>
+    <span><i style="background:var(--muted);opacity:.5"></i>Second, weaker route the main theorem never cites, 14</span>
+    <span><i style="background:var(--line)"></i>Cited by no statement, 2</span>
+  </div>
+  <p class="lede">The three thread names are mine, read off the dependency closure. Two of the five nodes classified novel (<span class="id">def-layout</span>, <span class="id">def-overview-measurement-structure</span>) are off the main route, so today's landing path lists steps the headline result does not use.</p>
+</section>
+
+<section id="pipeline">
+  <div class="head">
+    <div class="eyebrow">Frame 1 · from the math exposition agent</div>
+    <h2>Reduction pipeline</h2>
+    <p class="lede">One blackboard line. The problem changes shape left to right; each arrow is a lemma the main theorem cites, and the lemmas that arrow needs hang beneath it.</p>
+  </div>
+  <div class="stage">
+    <div class="stage-bar"><b>thm-main</b> Count the satisfying assignments of a k-CNF in subexponential time</div>
+    <div class="stage-body"><div class="pipe" id="pipe"></div><div class="fold" id="pipefold"></div></div>
+    <div class="detail" id="d-pipe"></div>
+  </div>
+  <div class="beats">
+    <div><b>Land.</b> The whole argument is four arrows. Two of them hold the new ideas and are tinted.</div>
+    <div><b>Click an arrow's lemma</b>, or press right. The strip below shows what it says and why the proof needs it.</div>
+    <div><b>Go down</b> into the helper stack only if you doubt that arrow. The second route and the corollaries stay folded.</div>
+  </div>
+  <dl class="notes">
+    <div><dt>Shows</dt><dd>The proof is a pipeline, and where in it the new work sits. This is the picture a seminar speaker draws first.</dd></div>
+    <div><dt>Loses</dt><dd>Sharing across stages becomes a badge. A proof by cases or induction has no pipeline and falls back to unordered columns.</dd></div>
+    <div><dt>Build</dt><dd>Stages and helper stacks come from existing dependencies. The object labels between arrows are hand-drafted here and need one small model call per paper, about the cost of the summary step.</dd></div>
+  </dl>
+</section>
+
+<section id="log">
+  <div class="head">
+    <div class="eyebrow">Frame 2 · proposed independently by three agents</div>
+    <h2>Proof log</h2>
+    <p class="lede">The graph flattened like <span class="id">git log --graph</span>: one row per statement in dependency order, banded by thread, with arcs in the gutter for the selected row. The ledger of what you must believe comes from the skeptical reader.</p>
+  </div>
+  <div class="stage">
+    <div class="stage-bar"><b>13 of 35 statements carry the theorem</b> 2 new ideas beneath it · 32 of 53 claims <span style="flex:1"></span><button class="btn" id="alt-toggle" aria-pressed="false">Show the second route</button></div>
+    <div class="stage-body"><div class="log" id="logv"></div></div>
+    <div class="detail" id="d-log"></div>
+  </div>
+  <div class="beats">
+    <div><b>Land.</b> Every statement the theorem rests on is visible, in an order you could read them in.</div>
+    <div><b>Move with j and k</b> (click here). Indigo arcs run to what the row uses, grey arcs to what uses it. Unrelated rows fade.</div>
+    <div><b>Read the bars.</b> A long bar means much rests on that row: a mistake in the lift-height lemma would take 12 statements with it.</div>
+  </div>
+  <dl class="notes">
+    <div><dt>Shows</dt><dd>Reading order, the three threads, how much rests on each statement, and that nearly half the paper is a separate block.</dd></div>
+    <div><dt>Loses</dt><dd>Breadth. You cannot see that sparsification and the parity lemmas are independent until you select one. Long arcs are hard to follow without focus.</dd></div>
+    <div><dt>Build</dt><dd>No new data and no model call. Topological sort, closure partition, SVG arcs. Thread names fall back to section titles. At 150 nodes, fold runs of routine rows.</dd></div>
+  </dl>
+</section>
+
+<section id="map">
+  <div class="head">
+    <div class="eyebrow">Frame 3 · cartography and infovis agents, merged</div>
+    <h2>One-screen map</h2>
+    <p class="lede">Still the graph, with the cards shrunk to one-line chips so nothing is off screen. Columns are dependency depth, lanes are threads, and the second route sits below as its own dimmed network.</p>
+  </div>
+  <div class="stage">
+    <div class="stage-bar"><b>All 35 statements</b> leaves on the left, the theorem on the right <span style="flex:1"></span><button class="btn" id="map-clear">Clear selection</button></div>
+    <div class="stage-body"><div class="map" id="mapv"></div></div>
+    <div class="detail" id="d-map"></div>
+  </div>
+  <div class="beats">
+    <div><b>Land.</b> Three threads run left to right and meet only at the sparse-query lemma and the theorem.</div>
+    <div><b>Click a chip.</b> Everything it rests on and everything resting on it lights up, including links into the other route.</div>
+    <div><b>Click the second route's last chip.</b> It reuses the reduction and parity lanes and skips the tensor engine entirely.</div>
+  </div>
+  <dl class="notes">
+    <div><dt>Shows</dt><dd>Parallelism, the critical path, and the two routes sharing nine statements. It keeps the spatial memory people like about the Map.</dd></div>
+    <div><dt>Loses</dt><dd>Statement text until you select. Depth as a column slightly misleads: the tensor contraction theorem is shallow and is the hard part.</dd></div>
+    <div><dt>Build</dt><dd>Smallest change of the five. No new data. A fixed lane layout replaces dagre and d3-zoom goes away. Past roughly 8 lanes or 12 chips a column it needs routine stacks.</dd></div>
+  </dl>
+</section>
+
+<section id="dial">
+  <div class="head">
+    <div class="eyebrow">Frame 4 · math exposition and skeptical reader, merged</div>
+    <h2>Depth dial</h2>
+    <p class="lede">The proof as a document you can read at four depths. At every depth it is a complete argument: the theorem, then the steps of its proof, then the lemmas each step cites, then theirs.</p>
+  </div>
+  <div class="stage">
+    <div class="stage-bar"><b>Depth</b>
+      <button class="btn dbtn" data-d="0" aria-pressed="false">0 Claim</button>
+      <button class="btn dbtn" data-d="1" aria-pressed="true">1 Five steps</button>
+      <button class="btn dbtn" data-d="2" aria-pressed="false">2 Lemmas</button>
+      <button class="btn dbtn" data-d="3" aria-pressed="false">3 Everything</button>
+    </div>
+    <div class="stage-body"><div class="dial" id="dialv"></div></div>
+  </div>
+  <div class="beats">
+    <div><b>Land at depth 1.</b> Five numbered steps, each naming the lemma it calls. That is the whole proof at one resolution.</div>
+    <div><b>Press 2.</b> Each cited lemma unfolds in place with the steps of its own proof.</div>
+    <div><b>Press 3.</b> A lemma met a second time points back to where it was first shown.</div>
+  </div>
+  <dl class="notes">
+    <div><dt>Shows</dt><dd>What understanding at depth 1 means, and where inside a proof each lemma is used. It is the only frame that works unchanged on a phone.</dd></div>
+    <div><dt>Loses</dt><dd>The overall picture. It is a tree, so shared lemmas need back references. It sits close to the Lens outline, though rooted at the theorem and ordered by proof step.</dd></div>
+    <div><dt>Build</dt><dd>No new data: claims already carry their citations (42 of 53 do). Scales best of the five, since depth 1 stays short at any size.</dd></div>
+  </dl>
+</section>
+
+<section id="step">
+  <div class="head">
+    <div class="eyebrow">Frame 5 · from the developer tools agent</div>
+    <h2>Step-through</h2>
+    <p class="lede">Read the proof the way you step through a program. The current statement's proof steps are the source lines, each cited lemma is a call you can step into, and the stack remembers how you got there.</p>
+  </div>
+  <div class="stage">
+    <div class="stage-bar"><button class="btn" id="step-out">Step out</button><button class="btn" id="step-next">Run to next new idea</button><button class="btn" id="step-reset">Restart</button></div>
+    <div class="stage-body"><div class="dbg"><div class="side" id="dbg-side"></div><div class="body" id="dbg-body"></div></div></div>
+  </div>
+  <div class="beats">
+    <div><b>Land in the main theorem.</b> Five lines. Each shows the lemmas it calls.</div>
+    <div><b>Click a call</b> to step in. The stack grows, the visited bar fills, and the new frame shows that lemma's own lines.</div>
+    <div><b>Step out</b>, or run to the next new idea. Ticks mark the lemmas you have already been inside.</div>
+  </div>
+  <dl class="notes">
+    <div><dt>Shows</dt><dd>Where in a proof a lemma is used and why at that point. It gives the 53 claims a job; today they are a toggle on the Map.</dd></div>
+    <div><dt>Loses</dt><dd>Any overview, so it needs frame 2 or 3 beside it. 24 of the 35 statements have no claims and become thin frames.</dd></div>
+    <div><dt>Build</dt><dd>No new data and no model call. One frame on screen at any paper size; long papers lean on the progress bar and the jump button.</dd></div>
+  </dl>
+</section>
+
+<section id="rest">
+  <div class="head">
+    <div class="eyebrow">Scoring</div>
+    <h2>The other ten, and where they went</h2>
+    <p class="lede">Ideas were scored on four things: does it remove the dragging, does it stay true to the dependency graph, does it hold at 150 statements, and can it be built from the digest as it is.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Idea</th><th>Lens</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>Proof spine (rows with arcs)</td><td>Infovis</td><td>Merged into frame 2.</td></tr>
+      <tr><td>Believe list (audit ledger)</td><td>Skeptical reader</td><td>Merged into frame 2: the header count and the load-bearing bars.</td></tr>
+      <tr><td>Depth lanes</td><td>Infovis</td><td>Merged into frame 3: depth columns and the dimmed second route.</td></tr>
+      <tr><td>Zoom ladder</td><td>Skeptical reader</td><td>Merged into frame 4.</td></tr>
+      <tr><td>Scroll assembly</td><td>Narrative</td><td>Sixth place. A guided tour where a pinned diagram builds as prose scrolls. Good for a first visit, slow for a return one, and it needs chapter copy from a model. It can be layered on frame 3 later.</td></tr>
+      <tr><td>Parameter ledger</td><td>Math exposition</td><td>The view an expert wants most: which parameter is chosen where. Needs a new extraction pass and checking, since a wrong cell is worse than a missing one.</td></tr>
+      <tr><td>Proof flame, Twin icicles</td><td>Developer tools, infovis</td><td>Dropped. Drawing a shared lemma once per use overstates its size, and subtree count is a weak stand-in for difficulty.</td></tr>
+      <tr><td>Knockout grid</td><td>Skeptical reader</td><td>Dropped as a view. All five corollary columns are identical. Its one good signal lives on as the bars in frame 2.</td></tr>
+      <tr><td>Six-panel storyboard</td><td>Narrative</td><td>Dropped. It is the Tree with boxes around it, and it breaks past six panels.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lede"><b style="color:var(--ink)">My pick.</b> Build frame 3 as the default graph, because it answers the complaint with the least change, and put frame 1 on the paper overview in place of the dotted shape thumbnail. Frame 2 is the strongest single view if only one ships, and the best for auditing.</p>
+</section>
+
+<footer>Data: the ETH digest served by the local Proofmap API on 30 Dec 2026. Statement text and classifications are the digest's own; thread names and the pipeline's object labels are hand-written for this storyboard.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+const D = {"nodes": [{"id": "lem-sparse-checks", "name": "Sparse parity checks force large supports", "kind": "lemma", "cls": "routine", "grp": "reduce", "deps": [], "plain": "For $m\\le Bn$, one can deterministically build a binary matrix $A^{(0)}$ with $m$ columns, at most $3n$ rows, and at most $D_0=320000B^2\\mu^3$ ones per row, such that every nonzero $z$ with $A^{(0)}z=0 \\pmod 2$ has support size at least $m/P$, where $P=20000B^2\\mu^2$ and $\\mu=\\lfloor\\log_2 m\\rfloor+1$.", "why": "This supplies the initial sparse parity checks that exclude every small violation set, since all nonzero kernel vectors are heavy.", "claims": [{"name": "Bipartite Cayley graph on shifts", "cites": [], "plain": "With $d_G=\\min(m,D_0)$ and $q_G=2^{\\ell_G}$ the least power of two with $q_Gd_G\\ge m$, any choice of shifts $s_1,\\ldots,s_{d_G}\\in\\{0,1\\}^{\\ell_G}$ gives a $d_G$-regular bipartite graph on two copies of $\\{0,1\\}^{\\ell_G}$, joining $u$ to $u\\oplus s_j$ for each $j$, with $q_Gd_G\\in[m,2m)$ edges."}, {"name": "Small-bias shifts exist and can be found", "cites": [], "plain": "There are shifts $s_1,\\ldots,s_{d_G}\\in\\{0,1\\}^{\\ell_G}$ such that every nonzero $b$ has $|\\sum_{j=1}^{d_G}(-1)^{b\\cdot s_j}|\\le\\varepsilon d_G$ with $\\varepsilon=1/(200B\\mu)$, and a deterministic exhaustive search over shift tuples finds such a tuple in $\\exp(O(d_G\\log(m+2)))$ time."}, {"name": "Expander mixing bound from small bias", "cites": [], "plain": "For any set $U$ of left vertices and any set $V$ of right vertices of $G$, the number of edges between them (with multiplicity) is at most $\\frac{d_G|U||V|}{q_G}+\\varepsilon d_G\\sqrt{|U||V|}$."}, {"name": "Existence of local code with large distance", "cites": [], "plain": "For $c_G=\\lceil d_G/(8B)\\rceil$ and $\\delta=1/(100B\\mu)$, there is a binary $c_G\\times d_G$ matrix $A_{\\mathrm{loc}}$ whose nonzero kernel words mod 2 all have weight at least $\\delta d_G$."}, {"name": "Tanner code nonzero words have large weight", "cites": [], "plain": "Any nonzero edge word that satisfies every vertex check of the Tanner code, with local code $\\ker A_{\\mathrm{loc}}$ at each vertex on both sides, has weight $h'$ at least $\\delta(\\delta-\\varepsilon)q_Gd_G=\\frac{q_Gd_G}{20000B^2\\mu^2}\\ge m/P$."}, {"name": "Shortened Tanner code has few sparse rows", "cites": [], "plain": "The shortened matrix $A^{(0)}$, with $m$ columns and all vertex checks restricted to the retained edge coordinates, has every row with at most $d_G\\le D_0$ nonzero entries and at most $2q_Gc_G\\le 3n$ rows."}]}, {"id": "lem-greedy-hashes", "name": "Greedy appended rows give exact count", "kind": "lemma", "cls": "routine", "grp": "reduce", "deps": ["lem-sparse-checks"], "plain": "Starting from the sparse parity-check matrix $A^{(0)}$ of Lemma 6.1, a deterministic procedure appends $3n$ rows with list length $P$ to get a matrix $A$ with $N(A)=\\#F$, using at most $3n(2m)^P$ common-zero counts.", "why": "Lemma 6.1 gives sparse checks that rule out all small violation sets, and this lemma adds a few more equations, chosen greedily by counting common zeros, so that the count $N(A)$ matches $\\#F$ exactly.", "claims": []}, {"id": "lem-spar-branch", "name": "Sparsification branching rule is sound", "kind": "lemma", "cls": "routine", "grp": "reduce", "deps": [], "plain": "The branching rule's children partition the parent's satisfying assignments, and every new clause has width less than $c$.", "why": "This lemma is the local correctness and bookkeeping step for the sparsification tree: the partition property keeps satisfying assignments exactly accounted for, while the insertion counts and subset property let later lemmas bound path length, width-$j$ insertions, and variable occurrences at leaves.", "claims": []}, {"id": "lem-spar-marked-degree", "name": "Marked clauses containing a set are few", "kind": "lemma", "cls": "routine", "grp": "reduce", "deps": [], "plain": "At every node of the sparsification tree, for $1\\le i<j<k$ and any literal set $S$ of size $i$, fewer than $2\\theta_{j-i}$ of the still-present marked clauses of width $j$ contain $S$.", "why": "This is a degree bound on marked clauses: no small literal set lies in too many of them, with the threshold $\\theta_{j-i}$ depending only on how many extra literals the clause has beyond $S$.", "claims": []}, {"id": "lem-spar-insertion-bound", "name": "Width-j insertions are linearly bounded", "kind": "lemma", "cls": "routine", "grp": "reduce", "deps": ["lem-spar-branch", "lem-spar-marked-degree"], "plain": "Along any root-to-node path or path prefix in the sparsification tree, the total number $T_j$ of width-$j$ clause insertions is at most $4(3M)^{j-1}n$, for each $1\\le j<k$.", "why": "This turns the local marked-degree bound (Lemma A.2) and the branching bookkeeping (Lemma A.1) into a global count of insertions per width, with a bound linear in $n$. Summing these bounds over $j$ gives the path-length bound $Cn$ and the cap on $B$-choices that the main sparsification lemma needs.", "claims": []}, {"id": "lem-sparsify", "name": "Sparsification into bounded-occurrence k-CNF leaves", "kind": "lemma", "cls": "routine", "grp": "reduce", "deps": ["lem-spar-branch", "lem-spar-insertion-bound", "lem-spar-marked-degree"], "plain": "Given a $k$-CNF and a rational $0<\\sigma\\le1$, a deterministic algorithm builds a tree of $k$-CNFs on the same variables with $\\operatorname{poly}_k(n,\\sigma^{-1})2^{\\sigma n}$ nodes and polynomial depth.", "why": "This lemma reduces counting for a general $k$-CNF to counting for formulas with bounded variable occurrence, at a cost of only $2^{\\sigma n}$ branches. It assembles the branching rule (Lemma A.1) and the insertion bounds (Lemmas A.2, A.3) into path-length and B-choice bounds.", "claims": [{"name": "Branching rule with disjoint children", "cites": [], "plain": "For a nonempty proper subset $H$ of a width-$c$ clause that meets the violation condition, with $H\\cup P_1,\\ldots,H\\cup P_z$ the width-$c$ clauses of $F$ containing $H$ and $j=c-|H|$, each $P_a$ has width $j$ and $z\\ge\\theta_j$."}, {"name": "Path length and B-choice bounds", "cites": ["lem-spar-branch", "lem-spar-insertion-bound"], "plain": "Every root-to-node path in the sparsification tree has length at most $Cn$ with $C=4\\sum_{j=0}^{k-2}(3M)^j$, and it takes the $B$-child at most $\\Gamma n/M$ times, where $\\Gamma=4\\sum_{j=0}^{k-2}3^j=2(3^{k-1}-1)$."}, {"name": "Tree size via B-choice positions", "cites": [], "plain": "For $M\\ge\\Gamma$, the sparsification tree has at most $(Cn+1)\\sum_{a\\le\\lfloor\\Gamma n/M\\rfloor}\\binom{Cn}{a}$ nodes, which is at most $(Cn+1)^2\\,2^{(\\Gamma n/M)\\log_2(4CM)}$."}, {"name": "Choosing M keeps tree within 2^{sigma n}", "cites": [], "plain": "Searching powers of two $M\\ge\\Gamma$ in increasing order and stopping at the first one with $\\Gamma h\\le\\sigma M$, where $h=\\lceil\\log_2(4CM)\\rceil$, gives $M=O_k(\\sigma^{-1}\\log(2/\\sigma))$."}, {"name": "Leaf occurrence bound and count partition", "cites": ["lem-spar-branch"], "plain": "In every leaf of the sparsification tree, each variable occurs at most $B=2\\sum_{j=0}^{k-1}M^j\\le 4M^{k-1}=O_k([\\sigma^{-1}\\log(2/\\sigma)]^{k-1})$ times."}, {"name": "Per-node and parameter-search cost", "cites": [], "plain": "Each tree node is processed (computing the counts $\\deg_c(H)$, choosing a branch, normalizing the children) in $\\poly_k(n,\\log(2/\\sigma))$ bit operations and space, and the numerical parameters are found in $\\poly_k(L_\\sigma)$ bit operations and space."}]}, {"id": "lem-rational-lift-height", "name": "Lifted indicator coefficients have small height", "kind": "lemma", "cls": "routine", "grp": "parity", "deps": [], "plain": "Writing $e_j(Y)=a_j+b_jY$ for $0\\le j<\\ell$, the coefficients $a_j$ and $b_j$ are integers with absolute value at most $2^{C\\ell^2}$ for an absolute constant $C$. They can be computed by successively dividing $p_\\ell$ by $h$ using $\\poly(\\ell)$ bit operations and bits of working space.", "why": "This gives the integrality and the explicit size bound on the coefficients of the degree-at-most-one polynomials $e_j$, which the construction in the rational idempotent lemma needs.", "claims": []}, {"id": "lem-rational-idempotent", "name": "Parity indicator as linear-coefficient h-expansion", "kind": "lemma", "cls": "routine", "grp": "parity", "deps": ["lem-rational-lift-height"], "plain": "For every $\\ell\\ge1$ one can construct integer polynomials $e_0,\\ldots,e_{\\ell-1}$, each of degree at most one, such that $p_\\ell(Y)=\\sum_{j<\\ell}e_j(Y)h(Y)^j$, where $p_\\ell(y)\\equiv\\mathbb 1_{\\{2\\mid y\\}}\\pmod{2^\\ell}$ for all integers $y$.", "why": "This rewrites the mod-$2^\\ell$ parity indicator $p_\\ell$ as a sum of powers of $h$ with only degree-at-most-one coefficients, which is the form later lemmas use when they substitute integers $y_i$ and treat the powers of $h(y_i)$ as a polynomial in an auxiliary variable $V$.", "claims": []}, {"id": "lem-total-order", "name": "Truncated product extracts parity indicators with linear degree", "kind": "lemma", "cls": "routine", "grp": "parity", "deps": ["lem-rational-idempotent"], "plain": "For integers $y_i$, the product of the $B_i(V)$ truncated mod $V^\\ell$, after applying $\\mathcal S_\\ell$ (the operation that sums the retained coefficients of $V^s$), is congruent mod $2^\\ell$ to the product of the indicators that each $y_i$ is even.", "why": "This combines the per-factor expansion of the parity indicator from Lemma 5.1 into a product over many tests.", "claims": []}, {"id": "lem-tensor-integrality", "name": "Integral local coordinates for tensor entries", "kind": "lemma", "cls": "routine", "grp": "tensor", "deps": [], "plain": "For every $t\\in S$, the entries of $W(t+\\alpha z)$ lie in $\\mathcal O[z]$ and $F(t+\\alpha z)$ lies in $\\mathcal A[z]$. Given the $e$ coordinates of $\\zeta$ modulo $2^p$, each entry $W_{xy}(t+\\alpha\\zeta)\\bmod 2^p$ can be computed with polynomially many bit operations in $s,p$.", "why": "This lemma says the deformed tensor entries stay integral, so the Cauchy deformation can be carried out in the ring $\\mathcal A[z]$ with arithmetic modulo $2^p$.", "claims": []}, {"id": "lem-tapered-hermite", "name": "Tapered Hermite recovery of F(0)", "kind": "lemma", "cls": "routine", "grp": "tensor", "deps": [], "plain": "A polynomial $F$ of degree at most $M(2L-1)$ over $\\mathcal K[V]/(V^\\ell)$ with $F(0)\\in\\mathcal A$ and $F(t+\\alpha z)\\in\\mathcal A[z]$ for all $t\\in S$ has its value $F(0)$ modulo $2^p$ recoverable in polynomial time and space.", "why": "This lemma lets the tensor contraction algorithm recover a value from evaluations at the points of $S$ with 2-adic precision that depends on the 2-adic valuation of each point, instead of a uniform precision.", "claims": [{"name": "Tapered multiplicities permit Hermite recovery of F(0)", "cites": [], "plain": "The multiplicities $q_t$ sum over $t\\ne0$ to at least $Lhu\\ge 3ML>M(2L-1)$, each $q_t\\le 4M$, and Hermite interpolation with these multiplicities expresses $F(0)$ as $\\sum_{t:q_t>0}E_t(0)\\,\\bigl([F(t+\\alpha z)/E_t(t+\\alpha z)]_{<q_t}\\bigr)(-t/\\alpha)$."}, {"name": "Division by E_t loses no precision", "cites": [], "plain": "For each $t$ with $q_t>0$, every factor of $E_t(t+\\alpha z)$ is a power of $1+\\alpha z/(t-q)$, which is integral with constant term one, so the truncated reciprocal of $E_t(t+\\alpha z)$ at order $q_t$ is integral."}, {"name": "Two-adic loss of E_t(0) is at most 6Dh", "cites": [], "plain": "For $t\\in S\\setminus\\{0\\}$ with $i=v_2(t)$ and $D=D_t=L/2^i$, the 2-adic valuation of $E_t(0)$ equals $\\sum_{q\\ne0,t}q_q\\,(v_2(q)-v_2(t-q))$, which can be rewritten as $D\\sum_{j=1}^{a-i}\\frac{j}{2^j}(q(i+j)-q(i))$ and is at least $-6Dh$."}, {"name": "Stated precisions recover F(0) mod 2^p", "cites": [], "plain": "Reducing each quotient coefficient of $F(t+\\alpha z)$ modulo $2^{p_t}$, with $p_t=p+8hD_t+8M(a+1)$, changes the reconstructed sum for $F(0)$ only by an element of $2^p\\mathcal A$. So the sum is integral and agrees with $F(0)$ modulo $2^p$."}, {"name": "Recovery runs in polynomial time", "cites": [], "plain": "The recombination formula for $F(0)$ can be evaluated with exact rational arithmetic: the multipliers $E_t(0)(-t/\\alpha)^j$ for $j<q_t$ have polynomial bit length, there are polynomially many, and a common denominator of polynomial size exists, so $F(0)$ modulo $2^p$ is computed in polynomial time and space."}]}, {"id": "thm-tensor-contraction", "name": "Subexponential Boolean tensor network contraction", "kind": "theorem", "cls": "novel", "grp": "tensor", "deps": ["lem-tapered-hermite", "lem-tensor-integrality"], "plain": "A bipartite tensor network with at most $Cs$ edges, maximum degree at most $\\lceil s^{9/10}\\rceil$, and entries in $(\\mathbb Z/2^{P_0}\\mathbb Z)[V]/(V^\\ell)$ can be contracted deterministically in $(s+\\mathcal L)^{O(1)}2^{O(s/\\sqrt{\\log s})}$ bit operations and polynomial space.", "why": "This is the main computational engine of the paper's appendix: the counting results (the sparse polynomial system lemma and the fixed-density bound for the main theorem) are reduced to it by encoding the instance as a bipartite network with low degree.", "claims": [{"name": "Recursive contraction algorithm is correct", "cites": ["lem-tapered-hermite", "lem-tensor-integrality"], "plain": "Run on the original entries embedded into $\\mathcal A_{P_0}$, the recursive algorithm returns, at every call (active or leaf), the contraction of the tensor network assigned to that call."}, {"name": "Total number of recursive calls", "cites": ["lem-tapered-hermite", "lem-tensor-packets"], "plain": "The recursive contraction algorithm makes at most $\\exp(O_C(s/\\sqrt\\lambda))$ calls in total, since an active call at depth $d$ has at most $s^{O(1)}\\exp(O_C((s/\\sqrt\\lambda)(\\sqrt2/8)^d))$ children."}, {"name": "Leaf cost and total running time bound", "cites": [], "plain": "Each leaf of the recursion is computed by direct summation over at most $2^H$ assignments and costs a polynomial in $s+\\mathcal L$ times $\\exp(O_{C,A}(s/\\sqrt\\lambda))$."}, {"name": "Depth-first traversal gives polynomial space", "cites": ["lem-tapered-hermite"], "plain": "The recursive contraction algorithm can be run as a depth-first traversal using only $(s+\\mathcal L)^{O(1)}$ bits of space, because the recursion has $O_C(\\log\\lambda)$ levels, each call stores polynomially sized data, and the entry routines use polynomial space."}]}, {"id": "lem-tensor-sparse-query", "name": "Counting zeros of sparse polynomial systems", "kind": "lemma", "cls": "novel", "grp": "tensor", "deps": ["lem-rational-idempotent", "lem-total-order", "thm-tensor-contraction"], "plain": "For $a\\le cn$ polynomials over $\\mathbb F_2$ in $n\\ge20$ Boolean variables, each given as at most $\\lceil\\log_2 n\\rceil^c$ monomials of degree at most $k$, the number of common zeros can be computed deterministically in $n^{O_{k,c}(1)}2^{O_{k,c}(n\\log\\log n/\\sqrt{\\log n})}$ bit operations and polynomial space.", "why": "This is the subexponential counting engine for sparse systems with linearly many equations, which the main counting results call as a query.", "claims": [{"name": "Branch on high-incidence variables", "cites": [], "plain": "Fixing the at most $n/\\sqrt{\\lambda}$ variables that lie in more than $D_*$ scopes, in all $2^{n/\\sqrt{\\lambda}}$ possible ways at most, splits the count of common zeros into branch counts."}, {"name": "Multilinear incidence polynomial with linear degree", "cites": ["lem-rational-idempotent", "lem-total-order"], "plain": "The product $F(z,V)=\\prod_i\\overline B_i(z_i,V)$ over $\\mathcal B[z]$ is multilinear in the incidence indeterminates $z_{iv}$, and each incidence monomial has degree at most $K=k(a+2(\\ell-1))=O_{k,c}(n)$."}, {"name": "Indexing monomials with few wires", "cites": [], "plain": "For each array $(d_{gh})$ with $0\\le d_{gh}\\le N_{gh}$ and $\\sum_{g,h}d_{gh}\\le K$, the selected-incidence subsets can be indexed in lexicographic order by Boolean wires, decodable in polynomial time and space, with the number of wires $M\\le J^2+\\log_2\\binom{N+K}{K}=O_{k,c}(n\\nu)$."}, {"name": "Network contractions sum to branch polynomial", "cites": [], "plain": "The element of $\\mathcal B$ inside $\\mathcal S_\\ell$ in the branch residue formula equals the sum, over the arrays indexing the monomials of $F$, of the contractions of the corresponding bipartite networks."}, {"name": "Test-group entries by subset inversion", "cites": ["lem-rational-idempotent"], "plain": "Each coefficient $[z_{i,S_i}]\\overline B_i(z_i,V)$ equals the alternating sum $\\sum_{T\\subseteq S_i}(-1)^{|S_i|-|T|}B_i(\\mathbf1_T,V)$ in $\\mathcal B$."}, {"name": "Contraction cost gives total running time", "cites": ["thm-tensor-contraction"], "plain": "Applying the tensor contraction theorem with $s=n\\nu$, root precision $n+1$ and truncation order $n+1$ makes each contraction cost $n^{O_{k,c}(1)}2^{O(n\\nu/\\sqrt\\lambda)}$ bit operations in polynomial space."}]}, {"id": "thm-main", "name": "Subexponential deterministic k-CNF model counting", "kind": "theorem", "cls": "novel", "grp": "main", "deps": ["lem-greedy-hashes", "lem-sparse-checks", "lem-sparsify", "lem-tensor-sparse-query", "thm-tensor-contraction"], "plain": "For each fixed $k\\ge2$, a deterministic algorithm counts the satisfying assignments $\\#F$ of a $k$-CNF on $n\\ge20$ variables with $m$ clauses in $(n+m)^{O_k(1)}2^{O_k(n\\log\\log n/\\sqrt{\\log n})}$ time and polynomial space. If $m\\le Dn$ for a fixed $D$, the time improves to $(n+m)^{O_{k,D}(1)}2^{O_{k,D}(n/\\sqrt{\\log n})}$.", "why": "This is the paper's main theorem, refuting the Exponential Time Hypothesis by giving a $2^{o(n)}$ algorithm for $k$-CNF counting. The fixed-density case follows by encoding the formula as a bipartite tensor network and applying the contraction theorem.", "claims": [{"name": "Clause network as bipartite tensor network", "cites": [], "plain": "A $k$-CNF with $n$ variables and $m$ clauses can be converted in polynomial time into a bipartite Boolean tensor network with $O_k(n+m)$ vertices and edges, maximum degree at most $\\max\\{k,3\\}$, and $k$-bounded local tables, whose contraction equals the number of satisfying assignments over the variables that occur in $F$ (after dropping tautologies); an empty clause gives $\\#F=0$."}, {"name": "Fixed-density counting via tensor contraction", "cites": ["thm-tensor-contraction"], "plain": "Contracting the clause network over $\\mathbb Z/2^{n+1}\\mathbb Z$ (with $P_0=n+1$, $\\ell=1$), and multiplying by $2^u$ for $u$ unused variables, gives $\\#F$ in time $s^{O_k(1)}2^{O_k(s/\\sqrt{\\log s})}$ and polynomial space, where $s=n+m$."}, {"name": "Sparsify with sigma about 1/sqrt(log n)", "cites": ["lem-sparsify"], "plain": "For $n\\ge20$, taking $\\sigma=1/\\lceil\\sqrt{\\lambda}\\rceil$ with $\\lambda=\\lceil\\log_2 n\\rceil$ in the sparsification lemma gives a polynomial-depth tree with $n^{O_k(1)}2^{O(n/\\sqrt{\\lambda})}$ nodes."}, {"name": "Leaf counts via parity rows and queries", "cites": ["lem-greedy-hashes", "lem-sparse-checks", "lem-tensor-sparse-query"], "plain": "For each nontrivial leaf $G$ of the sparsification tree, its model count is obtained by building sparse parity checks, greedily appending rows with counting queries, and making a final query for $N(A)$, which equals the leaf count."}, {"name": "Arbitrary-density time and space accounting", "cites": [], "plain": "The counting procedure for a $k$-CNF with arbitrary clause density runs in $(n+m)^{O_k(1)}2^{O_k(n\\log\\log n/\\sqrt{\\log n})}$ bit operations and uses $(n+m)^{O_k(1)}$ bits of space."}]}, {"id": "cor-max-sat-approximation", "name": "Randomized approximate Max-k-SAT in subexponential time", "kind": "corollary", "cls": "routine", "grp": "cor", "deps": ["thm-main"], "plain": "For fixed $k\\ge2$ and $\\varepsilon>0$, a randomized algorithm finds, with probability $1-2^{-\\Omega(n)}$, an assignment satisfying at least $\\operatorname{OPT}(F)-\\varepsilon m$ clauses of a $k$-CNF $F$, in time $(n+m)^{O_{k,\\varepsilon}(1)}2^{O_{k,\\varepsilon}(\\rho(n))}$ and polynomial space.", "why": "This applies the main subexponential counting algorithm to Max-$k$-SAT, showing that additive $\\varepsilon m$ approximation is also possible in subexponential time. The counting theorem supplies the engine, and the randomized approximation inherits its time and polynomial space bounds.", "claims": []}, {"id": "cor-graph-counting", "name": "Subexponential counting for graph problems", "kind": "corollary", "cls": "routine", "grp": "cor", "deps": ["thm-main"], "plain": "Independent sets and, for each fixed $q\\ge2$, proper $q$-colorings of a graph with $v$ vertices and $e$ edges can be counted deterministically in $2^{o(v)}$ time and $\\poly_q(v,e)$ space. Perfect matchings can be counted deterministically in $2^{o(v+e)}$ time and $\\poly(v,e)$ space.", "why": "This corollary applies the main theorem's subexponential $k$-CNF counting algorithm to standard graph counting problems.", "claims": []}, {"id": "cor-quantitative-circuits", "name": "Superlinear circuit lower bound for E^NP", "kind": "corollary", "cls": "routine", "grp": "cor", "deps": ["thm-main"], "plain": "There is a language $L\\in\\mathrm E^{\\mathrm{NP}}$ and a constant $c>0$ such that, for infinitely many $n$, every fan-in-two circuit (arbitrary binary gates, unrestricted fan-out) computing $L$ on $\\{0,1\\}^n$ needs more than $c\\,n\\sqrt{\\log n}$ noninput gates.", "why": "This is the paper's quantitative circuit-lower-bound application of the fast 3-SAT algorithm from Theorem 1.1 at linear clause density.", "claims": [{"name": "Hard unary language yields succinct 3-CNF", "cites": [], "plain": "For large $n$, the local reduction of [JMV13] with $r=2$, applied to the machine for a unary language $H\\in\\mathrm{NTIME}(2^n)\\setminus\\mathrm{NTIME}(2^{n/2})$ on input $1^n$ with $T=2^n n^{O(1)}$, gives in polynomial time a decoder mapping each $q$-bit clause index, with $q=n+O(\\log n)$, to three variable labels and signs."}, {"name": "Clause decoder has linear-size circuit", "cites": [], "plain": "For all large $n$, the clause decoder of $\\varphi_n$, which maps a clause index in $\\{0,1\\}^q$ to its three variable labels and signs, is computed by a fan-in-two circuit with $O(n)$ gates, and this circuit can be built in time polynomial in $n$."}, {"name": "Witness language lies in E^NP", "cites": [], "plain": "The witness language $W$, where $W(i)$ is bit $i$ of the lexicographically first satisfying assignment of $\\varphi_n$ (with variable labels padded to $dn$ bits, and $W(i)=0$ if $\\varphi_n$ is unsatisfiable), is decidable in $\\mathrm E^{\\mathrm{NP}}$."}, {"name": "Fast 3-SAT at linear clause density", "cites": ["thm-main"], "plain": "There are fixed constants $A,b>0$ such that 3-SAT on formulas with $V$ variables and at most $5V$ clauses can be decided in time $V^b 2^{AV/a(V)}$, where $a(t)=\\sqrt{\\log_2 t}$, by checking whether the model count from the constant-density case of the main theorem is positive."}, {"name": "Small witness circuits give nondeterministic algorithm for H", "cites": [], "plain": "Let $\\eta<1/(12A)$ be a positive rational and $s_n=\\lfloor\\eta n\\lfloor a(n)\\rfloor\\rfloor$."}, {"name": "Test-circuit runtime contradicts time hierarchy", "cites": [], "plain": "If $C_W(dn)\\le s_n$ for all large $n$, then $H$ can be decided nondeterministically in time $2^{n/2}$ for all large $n$, contradicting the choice of $H$; hence $C_W(dn)>s_n$ for infinitely many $n$."}]}, {"id": "cor-consequence-circuits", "name": "Linear-size circuit lower bound for E^NP", "kind": "corollary", "cls": "routine", "grp": "cor", "deps": ["thm-main"], "plain": "The class $\\mathrm E^{\\mathrm{NP}}$ is not contained in $\\mathrm{SIZE}(O(n))$: some language in $\\mathrm E^{\\mathrm{NP}}$ cannot be decided by Boolean circuits of linear size.", "why": "This is a consequence of the main theorem's subexponential $k$-CNF counting algorithm, placed in the appendix on circuit lower bounds.", "claims": []}, {"id": "cor-consequence-local-inversion", "name": "Fast inversion of local Boolean maps", "kind": "corollary", "cls": "routine", "grp": "cor", "deps": ["thm-main"], "plain": "For a Boolean map $G$ with output locality bounded by a fixed $d$ and a target $\\vec{b}$, one can count the preimages $|G^{-1}(\\vec{b})|$ exactly and find a preimage if one exists, in time $(n+m)^{O_d(1)}2^{O_d(\\rho(n))}$ and polynomial space $(n+m)^{O_d(1)}$, for $n\\ge20$.", "why": "Each output bit of $G$ depends on at most $d$ input bits, so the equation $G(x)=\\vec{b}$ is a $d$-CNF constraint system, and the main counting theorem applies with $\\rho(n)$ as its savings term.", "claims": []}, {"id": "def-layout", "name": "Layout of partitions, measurements, and polynomial rows", "kind": "definition", "cls": "novel", "grp": "alt", "deps": [], "plain": "A layout is the data: for each of $Q$ points $t$, a partition of $[n]$ into $r$ parts of size at most $2n/r$; for each factor $f$, a group assignment $\\sigma_f\\in[r]^Q$; for each $t,g$, an integer measurement matrix $C_{t,g}$ with row weights at most $D$ and total row count at most $2\\tau n$ over $g$; and for each $f$ and $v\\in I_f$, a rational polynomial row $\\vec P_{f,v}(T)$ of degree at most $R$ with $\\vec P_{f,v}(0)=\\delta_v$.", "why": "This definition fixes the interface that the counting propositions assume: it says what a design must supply, so the counting routines can be stated for any design meeting these conditions.", "claims": []}, {"id": "lem-measurement-separation", "name": "Separating sums by fixing measurements", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": [], "plain": "Given a partition $[n]=S_1\\sqcup\\cdots\\sqcup S_r$ and integer matrices $C_g$ (with $c=\\sum_g c_g$ rows in total, row absolute sums at most $D$), suppose each $A_g$ is invariant under shifts by $\\ker C_h$ for $h\\ne g$.", "why": "It replaces a sum over $2^n$ assignments by $(2D+1)^c$ measurement tuples, each contributing a product of sums over the individual parts $S_g$, so the cost is governed by $\\sum_g 2^{|S_g|}$ rather than $2^n$.", "claims": [{"name": "Sum factors over fixed measurement tuples", "cites": [], "plain": "Grouping Boolean assignments by their measurement tuple $\\vec y=(C_gx_{S_g})_g$, the sum over each group factors as a product of per-part sums $\\Sigma_g(\\vec y)$, so $Z_E=\\sum_{\\vec y\\in\\mathcal Y}\\prod_g\\Sigma_g(\\vec y)$, with the product taken as zero if any $\\mathcal X_g(y_g)$ is empty."}, {"name": "Tuple-by-tuple algorithm computes Z_E", "cites": [], "plain": "The algorithm that loops over measurement tuples $\\vec y\\in\\mathcal Y$, skips tuples where some $\\mathcal X_g(y_g)$ is empty, computes $p=\\prod_g\\Sigma_g(\\vec y)$ by scanning each $\\{0,1\\}^{S_g}$, and accumulates $Z\\leftarrow Z+p$, ends with $Z=Z_E$."}, {"name": "Enumeration count and space bound", "cites": [], "plain": "The tuple-by-tuple algorithm examines at most $2(2D+1)^c\\sum_g 2^{|S_g|}$ Boolean vectors, using at most one $A_g$ evaluation and polynomial bit work per vector."}]}, {"id": "lem-boolean-differences", "name": "Boolean sum via fixed substitutions", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": [], "plain": "For polynomials $p_x$ of degree at most $q$ over a commutative ring, the sum $\\sum_{x\\in\\{0,1\\}^n} p_x(x)$ equals a signed sum over sets $E\\subseteq[n]$ with $|E|\\le q$ and $U\\subseteq E$ of the values $p_x(\\mathbf1_U)$, with $x$ ranging over Boolean vectors that have $x_i=1$ on $E$.", "why": "It rewrites a sum where each polynomial is evaluated at its own index $x$ as a sum of evaluations at fixed Boolean points $\\mathbf1_U$, with only sets $E$ of size at most $q$ appearing.", "claims": []}, {"id": "prop-general-count", "name": "General counting routine and its cost", "kind": "proposition", "cls": "routine", "grp": "alt", "deps": ["def-layout", "lem-boolean-differences", "lem-measurement-separation"], "plain": "Over a commutative $\\mathbb Q$-algebra $\\mathcal A$, if the factor product obeys the degree bound and the layout satisfies Definition 3.1, then $Z$ can be computed by examining at most $2Qr\\,C_q(2D+1)^{2\\tau n}2^{2n/r}$ Boolean vectors, evaluating at most $|\\mathcal F|$ factors in $\\mathcal A[z]/(z^J)$ per vector.", "why": "This packages the three exponential costs into one bound.", "claims": []}, {"id": "lem-swaps-matrix", "name": "Swap matrix with few rows fixes M_0", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": [], "plain": "There is a matrix $C^{\\mathcal B}$ with entries in $\\{0,1,-1\\}$, indexed by $[c_{\\mathcal B}]\\times\\mathcal B$, whose number of rows satisfies $c_{\\mathcal B}\\le D\\Pr[W\\notin\\mathcal I]$ for $W\\sim\\operatorname{Bin}(Q,\\frac{r-1}{2r})$. Every vector $\\xi$ in the kernel of $C^{\\mathcal B}$ satisfies $M_0\\xi=\\xi$.", "why": "This lemma turns the condition that $M_0$ fixes a vector into a small set of linear constraints with $0,\\pm1$ coefficients. The row count is bounded by a binomial tail probability, so the constraints stay few.", "claims": []}, {"id": "lem-swaps-support", "name": "Nonzero entries of M_0 have few differing coordinates", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": [], "plain": "If the entry $M_0[u,y]$ is nonzero for $u,y\\in\\mathcal B$, then the tuples $a_y$ and $d_u$ disagree in at most $R-1$ of the $Q$ coordinates $s\\in[Q]$.", "why": "This is a support (sparsity) property of $M_0$: nonzero entries occur only between index pairs that are close, differing in fewer than $R$ coordinates. Later results such as the layout lemma can use this locality to control where nonzero entries of $M_0$ can lie.", "claims": []}, {"id": "lem-swaps-forms", "name": "Polynomial rows vanish on off-block vectors", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": ["lem-swaps-matrix"], "plain": "The polynomial rows $\\vec{P}_u$ have degree at most $R-1$ and satisfy $\\vec{P}_u(0)=\\delta_u$. For $g\\ne d_u(t)$, any $\\xi$ supported on the columns $S^{\\mathcal B}_{t,g}$ with $C^{\\mathcal B}_{t,g}\\xi=0$ satisfies $\\langle \\vec{P}_u(t),\\widetilde\\xi\\rangle=0$.", "why": "This gives the structural properties of the rows that the later steps rely on: low degree, the correct value at $0$, and the fact that at point $t$ a row sees only the block $d_u(t)$ plus the constraint values from $C^{\\mathcal B}$.", "claims": []}, {"id": "lem-incidence-labels", "name": "Deterministic balanced incidence labeling", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": [], "plain": "Under $n\\le M\\le bn$, $2(b+w)D^2\\le M$ and $2Qr^2\\le n$ with $D=r^{2Q}$, one can deterministically assign labels $a_v,d_f\\in[r]^Q$ (with $d_f(t)=1$ for empty-scope factors) so that each label pair $u$ occurs on at most $2M/D$ incidences $(f,v)$, and each coordinate value $g\\in[r]$ at each coordinate $t\\in[Q]$ is taken by at most $2n/r$ variables.", "why": "This is the balancing step that splits variables and factors into groups so that incidences spread nearly evenly across the $D$ label pairs and each variable coordinate stays evenly distributed.", "claims": [{"name": "Expected collision and imbalance potentials", "cites": [], "plain": "If all $a_v$ and the $d_f$ for nonempty $I_f$ are chosen independently and uniformly from $[r]^Q$, with $d_f$ fixed to one for empty $I_f$, then the label-collision potential $\\Phi=\\sum_{u\\in\\mathcal B}(c_u-M/D)^2$ has $\\mathbb E\\Phi\\le M(b+w)$."}, {"name": "Conditional expectations yield balanced labels", "cites": [], "plain": "The labels $a_v$ and $d_f$ (nonempty $I_f$) can be fixed one at a time deterministically so that $\\frac{\\Phi}{M(b+w)}+\\frac{\\Xi}{Qn}\\le 2$."}, {"name": "Conditional expectations are efficiently computable", "cites": [], "plain": "The conditional expectations of the potentials $\\Phi$ and $\\Xi$ given any partial fixing of the labels $a_v$ and $d_f$ can be computed exactly as small rational numbers in time polynomial in $n,M,|\\mathcal F|,D,Q,r,b,w$."}]}, {"id": "lem-row-coefficients", "name": "Row coefficients are bounded and constructible", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": ["lem-swaps-matrix"], "plain": "With $d_{\\mathrm{den}}=(R-1)!Q!$, the scaled rows $d_{\\mathrm{den}}\\vec{P}_u(T)$ (and $d_{\\mathrm{den}}\\vec{P}_{f,v}(T)$) have integer polynomial entries whose coefficients have absolute sum at most $2^{O(Q\\log Q)}$ in each row.", "why": "This lemma clears denominators with a single factor $d_{\\mathrm{den}}$ and shows the resulting integer coefficients stay of size $2^{O(Q\\log Q)}$, so the rows can be used as bounded-weight integer constraints in the completed construction.", "claims": []}, {"id": "lem-incidence-parameters", "name": "Explicit parameter choice satisfies layout hypotheses", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": [], "plain": "For fixed $\\beta$ and large $n$, with $\\lambda=\\lceil\\log_2 n\\rceil$, $\\nu=\\lceil\\log_2\\lambda\\rceil$, $b,w\\le\\lambda^\\beta$ and $n\\le M\\le bn$, the explicit choices $r$, $Q$, $R$, $\\tau$, $\\epsilon$, $D=r^{2Q}$ and an interval of $R$ integers meet every numerical hypothesis of the layout lemma.", "why": "This lemma turns the layout lemma's abstract parameter requirements into concrete values with a cost of order $\\nu^2/\\sqrt\\lambda$, which the sparse-polynomial counting results use directly.", "claims": [{"name": "Parameter orders and balance inequalities", "cites": [], "plain": "For large $n$, the parameters have sizes $r=\\Theta(\\sqrt\\lambda/\\nu^2)$, $Q=\\Theta(\\lambda/\\nu)$ and $R=\\Theta_\\beta(\\sqrt\\lambda)$, so $r\\ge2$, $R\\ge32$ and $6R\\le Q$."}, {"name": "Interpolation interval captures binomial mass", "cites": [], "plain": "With $\\mu=\\frac{Q(r-1)}{2r}$, the interval $\\mathcal I$ of $R$ consecutive integers starting at $A_0=\\lfloor\\mu-\\frac{R-1}{2}\\rfloor$ lies inside $\\{0,\\ldots,Q\\}$ for large $n$."}, {"name": "Three cost terms are balanced", "cites": [], "plain": "For large $n$, $R/Q=O_\\beta(\\nu/\\sqrt\\lambda)$, $\\log(2Q/R)=O(\\nu)$ and $\\tau\\log(2D+1)=O(1/r)$. Together with $1/r=O(\\nu^2/\\sqrt\\lambda)$, the sum $\\frac RQ\\log\\frac{2Q}{R}+\\tau\\log(2D+1)+\\frac1r$ is $O_\\beta(\\nu^2/\\sqrt\\lambda)$."}, {"name": "Parameters computable and checkable in polylog time", "cites": [], "plain": "From $n,M,b,w$, the parameters $\\lambda,\\nu,r,Q,R,\\tau,\\epsilon,D$ and the endpoints of $\\mathcal I$ can be computed exactly, and the layout lemma's numerical hypotheses, $R\\ge32$, $6R\\le Q$ and the binomial tail bound can be verified exactly, using $\\poly_\\beta(\\log n)$ bit operations; all these checks pass for all sufficiently large $n$."}]}, {"id": "lem-layout", "name": "Layout data is efficiently constructible", "kind": "lemma", "cls": "routine", "grp": "alt", "deps": ["lem-incidence-labels", "lem-row-coefficients", "lem-swaps-forms", "lem-swaps-matrix", "lem-swaps-support"], "plain": "Given scopes $I_f\\subseteq[n]$ of size at most $w$, each variable in at most $b$ scopes, with $n\\le M\\le bn$, together with the stated inequalities on $D=r^{2Q}$, $Q$, $r$ and a binomial tail bound for an interval $\\mathcal I$ of length $R$, all the data of the layout definition can be built deterministically in time polynomial in $n,M,|\\mathcal F|,D,Q,r,b,w$.", "why": "This lemma assembles the earlier pieces into the completed construction: balanced labels from the incidence-labeling lemma, the swap matrix $C^{\\mathcal B}$ and support structure of $M_0$, and the bounded row coefficients from the row-coefficients lemma.", "claims": []}, {"id": "prop-count", "name": "Cost of counting solutions via factor evaluation", "kind": "proposition", "cls": "routine", "grp": "alt", "deps": ["def-layout", "lem-rational-idempotent", "lem-row-coefficients", "lem-total-order", "prop-general-count"], "plain": "Given degree-at-most-$k$ polynomial equations on $n$ variables and a design satisfying the layout definition for their factors, the count $N(\\mathcal P)$ can be computed deterministically in $\\poly(n,m_{\\mathrm{test}},\\ell,D,Q,R,J,r,k,S)\\,C_q(2D+1)^{2\\tau n}2^{2n/r}$ bit operations and polynomial working space, for any $\\ell$ with $2^\\ell>2^n$.", "why": "This specializes the general counting routine to the concrete problem of counting common zeros.", "claims": []}, {"id": "thm-overview-sparse-polynomials", "name": "Counting zeros of sparse polynomials faster", "kind": "theorem", "cls": "routine", "grp": "alt", "deps": ["lem-incidence-labels", "lem-incidence-parameters", "lem-layout", "prop-count"], "plain": "For fixed $k\\ge2$ and $c\\ge1$, given at most $cn$ polynomials over $\\mathbb F_2$ in $n\\ge20$ variables, each with at most $(\\log n)^c$ monomials of degree at most $k$, the number of common zeros in $\\{0,1\\}^n$ can be computed deterministically in $2^{O_{k,c}(n(\\log\\log n)^2/\\sqrt{\\log n})}$ bit operations and $n^{O_{k,c}(1)}$ space.", "why": "This is the counting engine behind the faster $\\#k$-SAT algorithm, giving a $2^{o(n)}$ bound for sparse low-degree systems.", "claims": [{"name": "Branch on high-incidence variables", "cites": [], "plain": "Let $S$ be the set of variables appearing in more than $b_0=\\lceil M/n\\rceil\\lceil\\sqrt\\lambda\\rceil$ scopes, where $M=\\sum_{f\\in\\mathcal F}|I_f|$ and $\\lambda=\\lceil\\log_2 n\\rceil$."}, {"name": "Per-branch parameters satisfy layout hypotheses", "cites": ["lem-incidence-parameters", "lem-layout"], "plain": "For large $n$, on each branch with $n'\\ge n/2$ free variables, if $r\\ge2$ and $Q>R$, the explicit choices of $r$, $Q$, $R$, $\\tau$, $\\epsilon$ and $D=r^{2Q}$ (in terms of $\\lambda'=\\lceil\\log_2 n'\\rceil$) meet the hypotheses of the incidence-parameters lemma, so the layout lemma supplies the needed rows and measurement matrices."}, {"name": "Per-branch cost and total exponent", "cites": ["prop-count", "prop-general-count"], "plain": "For large $n$, on every branch the precision can stay at $\\ell=n+1$ and the parameters $d_H$, $J$, $\\ell$, $m_{\\mathrm{test}}$ are polynomial in $n'$ and $R$, so the counting cost has exponent $O_{k,c}(n(\\log\\log n)^2/\\sqrt{\\log n})$."}, {"name": "Numerical checks with exhaustive fallback", "cites": ["lem-incidence-labels", "lem-incidence-parameters"], "plain": "All numerical conditions needed by the construction can be checked exactly with integer arithmetic."}, {"name": "Polynomial space by sequential branches", "cites": ["prop-count"], "plain": "Running the branches one at a time and adding each branch's count to an accumulator $Z$ (starting at $0$) needs only $n^{O_{k,c}(1)}$ bits of space overall, and the final $Z$ equals $N(\\mathcal P)$."}]}, {"id": "prop-interpolation-bound", "name": "Running time of the interpolation counting algorithm", "kind": "proposition", "cls": "routine", "grp": "alt", "deps": ["lem-greedy-hashes", "lem-sparsify", "thm-overview-sparse-polynomials"], "plain": "For fixed $k\\ge2$, the interpolation algorithm counts satisfying assignments of a $k$-CNF with $n\\ge20$ declared variables and $m$ clauses using $(n+m)^{O_k(1)}2^{O_k(\\rho(n))}$ bit operations and $(n+m)^{O_k(1)}$ bits of space.", "why": "This is the cost accounting for the general-formula algorithm.", "claims": []}, {"id": "lem-tensor-packets", "name": "Tensor network edges packed into packets", "kind": "lemma", "cls": "routine", "grp": "orphan", "deps": [], "plain": "Under the tensor-packing conditions, vertices on each side are labeled by elements of $[r]^a$, and the edges can be embedded deterministically into at most $3M/L$ packets of $L$ slots.", "why": "This lemma gives the network a regular, packet-based layout whose slot numbers encode the orientation of each coordinate, so the later recursive contraction can handle many edges at once.", "claims": []}, {"id": "def-overview-measurement-structure", "name": "Measurement design separating clause dependence", "kind": "definition", "cls": "novel", "grp": "orphan", "deps": [], "plain": "An $(r,\\tau,D)$-design at $t$ splits the variables into $r$ groups of size at most $2n/r$, assigns each clause $e$ to one group $\\sigma_e(t)$, and gives each group an integer measurement matrix $C_g$ with at most $2\\tau n$ rows in total and row coefficient sums at most $D$.", "why": "This definition packages the structure needed to separate the sum by fixing measurements: once the measurement values $\\vec{y}$ are fixed, each clause's linear forms depend on only one group's variables plus known constants.", "claims": []}], "macros": {"\\ge": "\\geqslant", "\\le": "\\leqslant", "\\Bin": "\\operatorname{Bin}", "\\Prob": "\\mathbb P", "\\poly": "\\operatorname{poly}"}};
+const N = new Map(D.nodes.map(n => [n.id, n]));
+const users = new Map(D.nodes.map(n => [n.id, []]));
+for (const n of D.nodes) for (const d of n.deps) users.get(d).push(n.id);
+const walk = (id, next) => { const s = new Set(), st = [...next(id)]; while (st.length) { const x = st.pop(); if (!s.has(x)) { s.add(x); st.push(...next(x)); } } return s; };
+const below = id => walk(id, i => N.get(i).deps);
+const above = id => walk(id, i => users.get(i));
+const short = id => id.replace(/^(lem|thm|prop|cor|def)-/, '');
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const math = e => { try { renderMathInElement(e, { delimiters: [{ left: '$', right: '$', display: false }], macros: { ...D.macros }, throwOnError: false }); } catch (_) {} };
+const KIND = { theorem: 'thm', lemma: 'lem', proposition: 'prop', corollary: 'cor', definition: 'def' };
+function detail(target, id, hint) {
+  const box = document.getElementById(target);
+  if (!id) { box.innerHTML = `<span class="why">${hint}</span>`; return; }
+  const n = N.get(id);
+  box.innerHTML = `<div class="dh"><b>${esc(n.name)}</b><span class="id">${n.id}</span>${n.cls === 'novel' ? '<span class="tag nov">novel</span>' : '<span class="tag">routine</span>'}<span class="id">uses ${n.deps.length} · used by ${users.get(id).length}</span></div><div>${esc(n.plain)}</div><div class="why">${esc(n.why)}</div>`;
+  math(box);
+}
+
+/* concept: shape bar */
+(() => {
+  const parts = [['reduce', 6, 'var(--reduce)', '6'], ['parity', 3, 'var(--parity)', '3'], ['tensor', 4, 'var(--tensor)', '4'], ['main', 6, 'var(--ink)', '1 + 5'], ['alt', 14, 'var(--muted)', '14'], ['orphan', 2, 'var(--line)', '2']];
+  const bar = document.getElementById('shape');
+  for (const [k, n, c, label] of parts) {
+    const d = el('div', '', label);
+    d.style.cssText = `flex:${n};background:${c};${k === 'alt' ? 'opacity:.5;' : ''}${k === 'orphan' ? '' : 'color:var(--bg);'}`;
+    bar.append(d);
+  }
+})();
+
+/* 1 pipeline */
+(() => {
+  const STAGES = [
+    { t: 'reduce', verb: 'Sparsify', from: ['k-CNF formula F', 'n variables, m clauses, any density'], cite: ['lem-sparsify'], help: ['lem-spar-insertion-bound', 'lem-spar-branch', 'lem-spar-marked-degree'] },
+    { t: 'reduce', verb: 'Add parity rows', from: ['Sparse leaves', 'A tree of formulas where each variable sits in few clauses'], cite: ['lem-sparse-checks', 'lem-greedy-hashes'], help: [] },
+    { t: 'tensor', verb: 'Count zeros', from: ['Sparse polynomial systems', 'One per leaf, with rows added so the count stays exact'], cite: ['lem-tensor-sparse-query'], help: ['lem-total-order', 'lem-rational-idempotent', 'lem-rational-lift-height'] },
+    { t: 'tensor', verb: 'Contract', from: ['Tensor networks', 'Bipartite and low degree, one per branch'], cite: ['thm-tensor-contraction'], help: ['lem-tapered-hermite', 'lem-tensor-integrality'] }
+  ];
+  const pipe = document.getElementById('pipe');
+  const chip = (id, help) => { const n = N.get(id); const b = el('button', `chip t-${n.grp}${n.cls === 'novel' ? ' nov' : ''}${help ? ' help' : ''}`, `${n.cls === 'novel' ? '★ ' : ''}${esc(n.name)}`); b.dataset.id = id; return b; };
+  STAGES.forEach((s, i) => {
+    const col = el('div', `pstage t-${s.t}`);
+    col.append(el('div', 'obj', `<b>${s.from[0]}</b><span>${s.from[1]}</span>`));
+    const a = el('div', 'arrow', s.verb); a.dataset.n = i + 1; col.append(a);
+    s.cite.forEach(id => col.append(chip(id)));
+    s.help.forEach(id => col.append(chip(id, true)));
+    pipe.append(col);
+  });
+  const end = el('div', 'pstage'); end.style.paddingRight = 0;
+  end.append(el('div', 'obj', '<b>#F</b><span>The exact count, in 2<sup>o(n)</sup> time</span>'));
+  pipe.append(end);
+  const fold = document.getElementById('pipefold');
+  fold.append(el('span', '', 'Follows from it:'));
+  D.nodes.filter(n => n.grp === 'cor').forEach(n => { const b = el('button', 'mini', short(n.id)); b.dataset.id = n.id; fold.append(b); });
+  fold.append(el('span', '', 'Also in the paper, not cited by the theorem: a second, weaker route of 14 statements'));
+  const b = el('button', 'mini', 'prop-interpolation-bound'); b.dataset.id = 'prop-interpolation-bound'; fold.append(b);
+  const root = pipe.parentElement;
+  const pick = id => { root.querySelectorAll('.sel').forEach(e => e.classList.remove('sel')); root.querySelectorAll(`[data-id="${id}"]`).forEach(e => e.classList.add('sel')); detail('d-pipe', id); };
+  root.addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t) pick(t.dataset.id); });
+  pick('lem-tensor-sparse-query');
+})();
+
+/* 2 log */
+(() => {
+  const BANDS = [['reduce', 'Reduction'], ['parity', 'Parity indicators'], ['tensor', 'Tensor engine'], ['main', 'The theorem'], ['cor', 'Follows from it'], ['alt', 'Second route, not cited by the theorem'], ['orphan', 'Cited by no statement']];
+  const host = document.getElementById('logv'); let sel = 'lem-rational-idempotent', showAlt = false;
+  function draw() {
+    host.innerHTML = '';
+    host.append(el('div', 'loghead', '<span></span><span>Statement</span><span>Rests on it</span><span>Claims</span>'));
+    const lit = new Set([sel, ...N.get(sel).deps, ...users.get(sel)]);
+    for (const [g, label] of BANDS) {
+      const rows = D.nodes.filter(n => n.grp === g);
+      const b = el('div', `band t-${g}`, `${label} · ${rows.length}`); host.append(b);
+      if (g === 'alt' && !showAlt) { b.innerHTML = `${label} · 14 folded`; continue; }
+      for (const n of rows) {
+        const up = above(n.id).size;
+        const r = el('button', `row t-${g}${n.id === sel ? ' sel' : ''}${lit.has(n.id) ? '' : ' dim'}`,
+          `<span class="k">${KIND[n.kind]}</span><span class="nm">${n.cls === 'novel' ? '<span class="star">★ </span>' : ''}${esc(n.name)}</span><span class="bar" title="${up} statements rest on this"><i style="width:${Math.round(up / 12 * 100)}%"></i></span><span class="n">${n.claims.length ? '·'.repeat(n.claims.length) : ''}</span>`);
+        r.dataset.id = n.id; host.append(r);
+      }
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); host.prepend(svg);
+    const y = id => { const r = host.querySelector(`.row[data-id="${id}"]`); return r ? r.offsetTop + r.offsetHeight / 2 : null; };
+    const arc = (a, b, strong, color) => {
+      const ya = y(a), yb = y(b); if (ya == null || yb == null) return;
+      const w = Math.min(84, 14 + Math.abs(yb - ya) * 0.22), x = 92;
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', `M${x},${ya} C${x - w},${ya} ${x - w},${yb} ${x},${yb}`);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', color); p.setAttribute('stroke-width', strong ? 1.8 : 1); p.setAttribute('opacity', strong ? 1 : .16);
+      svg.append(p);
+      if (strong) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', yb); c.setAttribute('r', 3); c.setAttribute('fill', color); svg.append(c); }
+    };
+    for (const n of D.nodes) for (const d of n.deps) if (n.id !== sel && d !== sel) arc(d, n.id, false, 'var(--muted)');
+    for (const d of N.get(sel).deps) arc(sel, d, true, 'var(--novel)');
+    for (const u of users.get(sel)) arc(sel, u, true, 'var(--muted)');
+    detail('d-log', sel);
+  }
+  host.addEventListener('click', e => { const r = e.target.closest('.row'); if (r) { sel = r.dataset.id; draw(); host.querySelector('.row.sel')?.focus({ preventScroll: true }); } });
+  host.addEventListener('keydown', e => {
+    const d = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+    const rows = [...host.querySelectorAll('.row')], i = rows.findIndex(r => r.dataset.id === sel) + d;
+    if (rows[i]) { e.preventDefault(); sel = rows[i].dataset.id; draw(); host.querySelector('.row.sel')?.focus({ preventScroll: true }); }
+  });
+  const tg = document.getElementById('alt-toggle');
+  tg.addEventListener('click', () => { showAlt = !showAlt; tg.setAttribute('aria-pressed', showAlt); tg.textContent = showAlt ? 'Fold the second route' : 'Show the second route'; if (!showAlt && N.get(sel).grp === 'alt') sel = 'thm-main'; draw(); });
+  draw(); addEventListener('resize', draw); document.fonts?.ready.then(draw);
+})();
+
+/* 3 map */
+(() => {
+  const W = 134, H = 24, PITCH = 156, X0 = 10, RH = 29, MW = 936;
+  const LANES = [
+    { g: 'reduce', label: 'Reduction', cols: [['lem-sparse-checks', 'lem-spar-branch', 'lem-spar-marked-degree'], ['lem-greedy-hashes', 'lem-spar-insertion-bound'], ['lem-sparsify']] },
+    { g: 'parity', label: 'Parity indicators', cols: [['lem-rational-lift-height'], ['lem-rational-idempotent'], ['lem-total-order']] },
+    { g: 'tensor', label: 'Tensor engine', cols: [['lem-tapered-hermite', 'lem-tensor-integrality'], ['thm-tensor-contraction'], [], ['lem-tensor-sparse-query']] },
+    { g: 'alt', label: 'Second route · not cited by the theorem', gap: 26, cols: [['lem-swaps-matrix', 'lem-swaps-support', 'lem-incidence-labels', 'lem-incidence-parameters', 'def-layout', 'lem-measurement-separation', 'lem-boolean-differences'], ['lem-swaps-forms', 'lem-row-coefficients', 'prop-general-count'], ['lem-layout'], ['prop-count'], ['thm-overview-sparse-polynomials'], ['prop-interpolation-bound']] }
+  ];
+  const host = document.getElementById('mapv'), pos = new Map(); let y = 0, mainBottom = 0;
+  const lanesHtml = [];
+  for (const L of LANES) {
+    y += L.gap || 0;
+    const rows = Math.max(...L.cols.map(c => c.length)), h = rows * RH + 26;
+    lanesHtml.push(`<div class="lane t-${L.g}" style="top:${y}px;height:${h}px;${L.g === 'alt' ? 'right:0' : `right:${MW - (X0 + 3 * PITCH + W + 10)}px`}"><span>${L.label}</span></div>`);
+    L.cols.forEach((c, ci) => c.forEach((id, i) => pos.set(id, { x: X0 + ci * PITCH, y: y + 22 + (rows - c.length) * RH / 2 + i * RH })));
+    y += h + 6; if (L.g === 'tensor') mainBottom = y - 6;
+  }
+  pos.set('thm-main', { x: X0 + 4 * PITCH + 4, y: mainBottom / 2 - 20, big: true });
+  const cors = D.nodes.filter(n => n.grp === 'cor');
+  cors.forEach((n, i) => pos.set(n.id, { x: X0 + 5 * PITCH + 8, y: mainBottom / 2 - cors.length * RH / 2 + i * RH + 2 }));
+  D.nodes.filter(n => n.grp === 'orphan').forEach((n, i) => pos.set(n.id, { x: X0 + i * 230, y: y + 22, wide: true }));
+  host.style.height = `${y + 54}px`;
+  host.innerHTML = lanesHtml.join('') + `<div class="lane t-orphan" style="top:${y}px;height:50px;background:none"><span>Cited by no statement</span></div><svg></svg>`;
+  const svg = host.querySelector('svg'), paths = [];
+  for (const n of D.nodes) for (const d of n.deps) {
+    const a = pos.get(d), b = pos.get(n.id); if (!a || !b) continue;
+    const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + (b.big ? 20 : H / 2), m = Math.max(24, (x2 - x1) / 2);
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', `M${x1},${y1} C${x1 + m},${y1} ${x2 - m},${y2} ${x2},${y2}`); p.setAttribute('fill', 'none');
+    const cross = (N.get(d).grp === 'alt') !== (n.grp === 'alt');
+    paths.push({ p, from: d, to: n.id, cross }); svg.append(p);
+  }
+  for (const n of D.nodes) {
+    const q = pos.get(n.id);
+    const b = el('button', `mc t-${n.grp}${n.cls === 'novel' ? ' nov' : ''}${q.big ? ' big' : ''}`, (n.cls === 'novel' ? '★ ' : '') + (q.big ? n.id : short(n.id)));
+    b.style.left = q.x + 'px'; b.style.top = q.y + 'px'; if (q.wide) b.style.width = '220px'; b.title = n.name; b.dataset.id = n.id; host.append(b);
+  }
+  function paint(sel) {
+    const lit = sel ? new Set([sel, ...below(sel), ...above(sel)]) : null;
+    host.querySelectorAll('.mc').forEach(c => { c.classList.toggle('dim', !!lit && !lit.has(c.dataset.id)); c.classList.toggle('sel', c.dataset.id === sel); });
+    for (const e of paths) {
+      const on = lit && lit.has(e.from) && lit.has(e.to);
+      e.p.setAttribute('stroke', on ? 'var(--novel)' : 'var(--muted)');
+      e.p.setAttribute('stroke-width', on ? 1.7 : 1);
+      e.p.setAttribute('stroke-dasharray', e.cross ? '4 3' : '');
+      e.p.setAttribute('opacity', on ? 1 : (lit || e.cross ? (e.cross ? 0 : .12) : .45));
+    }
+    detail('d-map', sel, 'Nothing selected. Click any chip to light up what it rests on and what rests on it.');
+  }
+  host.addEventListener('click', e => { const c = e.target.closest('.mc'); if (c) paint(c.dataset.id); });
+  document.getElementById('map-clear').addEventListener('click', () => paint(null));
+  paint('lem-tensor-sparse-query');
+})();
+
+/* 4 dial */
+(() => {
+  const host = document.getElementById('dialv');
+  function draw(depth) {
+    const seen = new Set(); host.innerHTML = '';
+    const stmt = (id, level, into) => {
+      const n = N.get(id), again = seen.has(id);
+      const line = el('div', `dl st t-${n.grp}${level === 0 ? ' top' : ''}`, `${level ? '<span class="bul"></span>' : ''}<span>${n.cls === 'novel' && level ? '<span style="color:var(--novel)">★ </span>' : ''}${esc(n.name)} <span class="cite">${n.id}</span>${again ? ' <span class="seen">shown above ↑</span>' : ''}</span>`);
+      into.append(line);
+      if (again || level >= depth) return;
+      seen.add(id);
+      const steps = n.claims.length ? n.claims : (n.deps.length ? [{ name: null, cites: n.deps }] : []);
+      if (!steps.length) return;
+      const kids = el('div', 'dkids'); into.append(kids);
+      steps.forEach((s, i) => {
+        if (s.name) {
+          const cites = level + 1 >= depth ? s.cites.map(short).join(' · ') : '';
+          kids.append(el('div', 'dl', `<span class="num">${i + 1}.</span><span>${esc(s.name)}${cites ? ` <span class="cite">→ ${cites}</span>` : ''}</span>`));
+        }
+        if (level + 1 < depth) { const sub = s.name ? el('div', 'dkids') : kids; if (s.name && s.cites.length) kids.append(sub); s.cites.forEach(c => stmt(c, level + 1, sub)); }
+      });
+    };
+    if (depth === 0) { const n = N.get('thm-main'); host.append(el('div', 'dl top', esc(n.name))); const p = el('div', '', esc(n.plain)); host.append(p); math(p); return; }
+    stmt('thm-main', 0, host);
+  }
+  document.querySelectorAll('.dbtn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.dbtn').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(+b.dataset.d); }));
+  draw(1);
+})();
+
+/* 5 step-through */
+(() => {
+  const side = document.getElementById('dbg-side'), body = document.getElementById('dbg-body');
+  const route = ['thm-main', ...below('thm-main')]; let stack, visited;
+  const NOVEL = ['thm-main', 'lem-tensor-sparse-query', 'thm-tensor-contraction'];
+  function draw() {
+    const cur = N.get(stack[stack.length - 1]); visited.add(cur.id);
+    const done = route.filter(i => visited.has(i)).length;
+    side.innerHTML = `<div><h3>Call stack</h3>${stack.map((id, i) => `<button class="frame${i === stack.length - 1 ? ' cur' : ''}" data-pop="${i}">${'  '.repeat(i)}${i ? '↳ ' : ''}${short(id)}</button>`).join('')}</div>
+      <div><h3>New ideas on this route</h3>${NOVEL.map(id => `<button class="frame" data-jump="${id}">${visited.has(id) ? '●' : '○'} ${short(id)}</button>`).join('')}</div>
+      <div><h3>Visited ${done} of ${route.length}</h3><div class="prog"><i style="width:${done / route.length * 100}%"></i></div></div>`;
+    const steps = cur.claims.length ? cur.claims : cur.deps.length ? [{ name: 'Proved directly from', cites: cur.deps, plain: '' }] : [];
+    const call = id => { const n = N.get(id); return `<button class="call t-${n.grp}${n.cls === 'novel' ? ' nov' : ''}${visited.has(id) ? ' seen' : ''}" data-in="${id}">↳ ${n.cls === 'novel' ? '★ ' : ''}${short(id)}</button>`; };
+    body.innerHTML = `<h3>${esc(cur.name)} <span class="id">${cur.id}</span></h3><div class="why" style="color:var(--muted);font-size:14px;margin-bottom:8px">${esc(cur.plain)}</div>` +
+      (steps.length ? steps.map((s, i) => `<div class="ln"><span class="no">${i + 1}</span><div><div>${esc(s.name)}</div>${s.plain ? `<div style="color:var(--muted);font-size:13px">${esc(s.plain)}</div>` : ''}${s.cites.length ? `<div class="calls">${s.cites.map(call).join('')}</div>` : ''}</div></div>`).join('')
+        : '<div class="ln"><span class="no">·</span><div style="color:var(--muted)">A leaf: its proof cites no other statement in the paper. Step out to continue.</div></div>');
+    math(body);
+  }
+  const reset = () => { stack = ['thm-main']; visited = new Set(); draw(); };
+  body.addEventListener('click', e => { const c = e.target.closest('[data-in]'); if (c) { stack.push(c.dataset.in); draw(); } });
+  side.addEventListener('click', e => {
+    const p = e.target.closest('[data-pop]'), j = e.target.closest('[data-jump]');
+    if (p) { stack = stack.slice(0, +p.dataset.pop + 1); draw(); }
+    if (j) { stack = j.dataset.jump === 'thm-main' ? ['thm-main'] : j.dataset.jump === 'thm-tensor-contraction' ? ['thm-main', 'thm-tensor-contraction'] : ['thm-main', j.dataset.jump]; draw(); }
+  });
+  document.getElementById('step-out').addEventListener('click', () => { if (stack.length > 1) { stack.pop(); draw(); } });
+  document.getElementById('step-reset').addEventListener('click', reset);
+  document.getElementById('step-next').addEventListener('click', () => { const next = NOVEL.find(i => !visited.has(i)); if (next) { stack = ['thm-main', next]; draw(); } });
+  reset();
+})();
+</script>
+</body>
+</html>

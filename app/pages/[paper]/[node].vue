@@ -102,10 +102,10 @@ const breadcrumb = computed<BreadcrumbItem[]>(() => {
   return items
 })
 
-// Overview · Tree · Graph · Paper live in PaperNavbar; a bare node link is the tree view, so old deep links work.
+// Overview · Tree · Proof · Graph · Paper live in PaperNavbar; a bare node link is the tree view, so old deep links work.
 const view = computed({
-  get: () => route.query.view === 'graph' ? 'graph' : route.query.view === 'paper' ? 'paper' : 'tree',
-  set: (v: string | number) => setQuery('view', v === 'graph' || v === 'paper' ? String(v) : undefined)
+  get: () => route.query.view === 'graph' ? 'graph' : route.query.view === 'paper' ? 'paper' : route.query.view === 'proof' ? 'proof' : 'tree',
+  set: (v: string | number) => setQuery('view', v === 'graph' || v === 'paper' || v === 'proof' ? String(v) : undefined)
 })
 const activeTab = computed<PaperTab>(() => view.value)
 
@@ -152,7 +152,7 @@ const mounted = ref(false)
 onMounted(() => {
   mounted.value = true
 })
-const COMFORT: Record<PaperTab, number> = { overview: 0, tree: 560, graph: 600, paper: 600 }
+const COMFORT: Record<PaperTab, number> = { overview: 0, strategy: 0, tree: 560, proof: 560, graph: 600, paper: 600 }
 // The sidebar persists {size (rem), collapsed} in this cookie; the server writes the fitted state into it before the
 // sidebar renders, so SSR matches what the client picks. The last viewport width lives in a cookie for that guess.
 const sidebarStore = useCookie<{ size: number, collapsed: boolean }>('digest-dashboard-sidebar-tree', { default: () => ({ size: 20, collapsed: false }) })
@@ -485,6 +485,7 @@ watch(() => [digest.value, selectedId.value] as const, ([d, id]) => {
               :slug="paperSlug"
               :title="digest?.title ?? paperSlug"
               :family="catalog?.family"
+              :manuscript-id="catalog?.manuscript.dir"
               :active="activeTab"
               :node-id="selectedId"
               :crumbs="breadcrumb"
@@ -630,6 +631,37 @@ watch(() => [digest.value, selectedId.value] as const, ([d, id]) => {
                 @select="select"
               />
               <!-- Below lg the node card panel is hidden; a strip names the selection and opens it. -->
+              <div
+                v-if="node"
+                class="flex shrink-0 items-center gap-2 border-t border-default px-4 py-2 lg:hidden"
+              >
+                <UIcon
+                  :name="KIND_ICON[node.kind]"
+                  class="size-4 shrink-0 text-muted"
+                />
+                <span class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted">{{ node.name }}</span>
+                <UButton
+                  label="Open"
+                  trailing-icon="i-lucide-arrow-right"
+                  color="neutral"
+                  variant="outline"
+                  size="xs"
+                  @click="view = 'tree'"
+                />
+              </div>
+            </div>
+            <!-- Proof view: the dependency graph as one list in reading order; no canvas to pan. -->
+            <div
+              v-else-if="view === 'proof' && digest"
+              class="flex h-full min-h-0 flex-col"
+            >
+              <GraphProofLog
+                :nodes="digest.nodes"
+                :selected-id="selectedId"
+                :root-id="digest.root_ids[0]"
+                class="min-h-0 flex-1"
+                @select="select"
+              />
               <div
                 v-if="node"
                 class="flex shrink-0 items-center gap-2 border-t border-default px-4 py-2 lg:hidden"

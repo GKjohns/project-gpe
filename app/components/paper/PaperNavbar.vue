@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // The paper's top bar on the overview, the explorer and the friction page: Papers › family › paper › extra crumbs,
-// and the Overview · Tree · Graph · Paper switcher. Tree/Graph/Paper are the explorer's ?view values (tree = none),
+// and the Overview · Strategy · Tree · Proof · Graph · Paper switcher. Strategy (papers that have one) is
+// `/<slug>?view=strategy`; Tree/Proof/Graph/Paper are the explorer's ?view values (tree = none),
 // so old deep links keep working.
 import type { BreadcrumbItem, TabsItem } from '@nuxt/ui'
+import { hasStrategy } from '#shared/strategies'
 
-export type PaperTab = 'overview' | 'tree' | 'graph' | 'paper'
+export type PaperTab = 'overview' | 'strategy' | 'tree' | 'proof' | 'graph' | 'paper'
 
 const props = withDefaults(defineProps<{
   slug: string
@@ -15,11 +17,13 @@ const props = withDefaults(defineProps<{
   /** Where Tree/Graph/Paper land: the selected node, else the main theorem. */
   nodeId?: string
   crumbs?: BreadcrumbItem[]
+  /** The openai/math manuscript directory; decides whether the Strategy tab shows. */
+  manuscriptId?: string | null
   /** Logo in the leading slot (pages with no sidebar). */
   logo?: boolean
   /** Tab label visibility, as a container query on the bar (`/nav`): the explorer's bar carries more buttons. */
   labelClass?: string
-}>(), { family: null, active: null, nodeId: undefined, crumbs: () => [], logo: false, labelClass: 'hidden @min-[41rem]/nav:inline' })
+}>(), { family: null, active: null, nodeId: undefined, manuscriptId: null, crumbs: () => [], logo: false, labelClass: 'hidden @min-[41rem]/nav:inline' })
 
 const route = useRoute()
 
@@ -47,18 +51,25 @@ const items = computed<BreadcrumbItem[]>(() => {
   return list
 })
 
-const tabs: TabsItem[] = [
+const tabs = computed<TabsItem[]>(() => [
   { label: 'Overview', value: 'overview', icon: 'i-lucide-layout-panel-top' },
+  ...(hasStrategy(props.manuscriptId) ? [{ label: 'Strategy', value: 'strategy', icon: 'i-lucide-route' }] : []),
   { label: 'Tree', value: 'tree', icon: 'i-lucide-list-tree' },
+  { label: 'Proof', value: 'proof', icon: 'i-lucide-list-ordered' },
   { label: 'Graph', value: 'graph', icon: 'i-lucide-git-fork' },
   { label: 'Paper', value: 'paper', icon: 'i-lucide-book-open-text' }
-]
+])
+const lastStrategy = useLastStrategy(props.slug)
 
 const tab = computed({
   get: () => props.active ?? undefined,
   set: (v: string | number | undefined) => {
     if (v === 'overview') {
       navigateTo(`/${props.slug}`)
+      return
+    }
+    if (v === 'strategy') {
+      navigateTo({ path: `/${props.slug}`, query: lastStrategy.value ?? { view: 'strategy' } })
       return
     }
     const path = `/${props.slug}/${props.nodeId ?? ''}`
