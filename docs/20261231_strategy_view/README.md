@@ -1,5 +1,7 @@
 # Strategy view, pilot on the unit-distance paper
 
+**Status:** Shipped Dec 31, 2026 to https://proofmap.ink (merge `38269f8`), with the new landing page and the `get_strategy` agent tool. Production smoke test passed.
+
 Run `npm run dev -- --port 3121` and open `/unit-distance?view=strategy`.
 
 Content is in `shared/strategies/unit-distance.ts`, layout in `shared/strategyLayout.ts`, UI in `app/components/strategy/`.
