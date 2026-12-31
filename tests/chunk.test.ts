@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chunkLatex, stripComment } from '../server/pipeline/latex/chunk'
+import { chunkLatex, parseMacros, stripComment } from '../server/pipeline/latex/chunk'
 import { detectMainFile } from '../server/pipeline/sources/main'
 import { ensureEthFixture, readFixtureDir } from './fixtures/fetch-fixtures'
 
@@ -118,5 +118,12 @@ describe('chunker: a section titled "Proof of Lemma \\ref{x}" is x\'s proof (Spr
     expect(st('lem:a').proof).toMatchObject({ startLine: 8, endLine: 12 })
     expect(st('lem:c').proof?.startLine).toBe(11)
     expect(s.refs.map(r => `${r.fromLabel}>${r.toLabel}`).sort()).toEqual(['lem:a>lem:c', 'lem:b>lem:a', 'lem:c>lem:b'])
+  })
+})
+
+describe('parseMacros', () => {
+  it('ignores the plain-text stand-ins a paper sets for PDF bookmarks', () => {
+    expect(parseMacros('\\newcommand{\\Z}{\\mathbb Z}\n\\pdfstringdefDisableCommands{\\def\\Z{Z}\\def\\ge{>=}}\n\\def\\eps{\\varepsilon}'))
+      .toEqual({ '\\Z': '\\mathbb Z', '\\eps': '\\varepsilon' })
   })
 })
