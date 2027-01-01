@@ -1,16 +1,11 @@
 <script setup lang="ts">
-// Inline citation chip for `[[node-id]]` in chat; selecting keeps the query, so it drives Node and Graph view alike.
+// Inline citation chip for `[[node-id]]` in chat.
 const props = defineProps<{ id: string }>()
 
 const ctx = injectDigest()
-const chat = injectPaperChat()
-const { select, selectedId } = useSelection()
+const openCited = injectOpenCited()
+const { selectedId } = useSelection()
 const node = computed(() => ctx?.index.value.byId.get(props.id))
-
-function open() {
-  select(props.id)
-  chat?.onCite()
-}
 </script>
 
 <template>
@@ -24,9 +19,9 @@ function open() {
       size="xs"
       color="neutral"
       :variant="selectedId === node.id ? 'soft' : 'outline'"
-      class="mx-0.5 inline-flex max-w-full align-middle"
+      class="mx-0.5 inline-flex max-w-[calc(100%-0.25rem)] align-middle"
       :data-node-link="node.id"
-      @click="open"
+      @click="openCited?.(node.id)"
     >
       <span class="font-mono text-[10px] text-dimmed uppercase">{{ KIND_SHORT[node.kind] }}</span>
       <span class="truncate">{{ node.name }}</span>

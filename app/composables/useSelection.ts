@@ -1,6 +1,9 @@
 import type { LocationQuery, RouteLocationRaw } from 'vue-router'
 
-/** Selected node id ↔ `/[paper]/[node]`. Query (`view`, the reader's place) is carried across selections. */
+/**
+ * Selected node id ↔ `/[paper]/[node]`. Query (`view`, the reader's place) is carried across selections; Overview's and
+ * Strategy's means nothing there, so from those a statement opens on its own page.
+ */
 export function useSelection() {
   const route = useRoute()
   const router = useRouter()
@@ -9,7 +12,7 @@ export function useSelection() {
   // The Proof and Paper views' node card can be closed; any selection (even of the current node) brings it back.
   const cardClosed = useState('node-card-closed', () => false)
 
-  function linkTo(id: string, query: LocationQuery = route.query): RouteLocationRaw {
+  function linkTo(id: string, query: LocationQuery = route.params.node ? route.query : {}): RouteLocationRaw {
     return { path: `/${paperSlug.value}/${id}`, query }
   }
 

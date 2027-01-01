@@ -49,10 +49,10 @@ export function chatErrorMessage(error: Error | undefined): string {
     return error.message.length <= 160 && !error.message.includes('\n') ? error.message : fallback
   }
   if (body?.statusCode === 404) {
-    return 'This paper has no digest to chat with yet.'
+    return 'This paper can\'t take questions yet.'
   }
-  // The public chat's limits (server/utils/chatLimits.ts): the route's own sentence, never anything raw.
-  if (body?.statusCode === 429) {
+  // Too many questions, or one too long (server/utils/chatLimits.ts): the route's own sentence, never anything raw.
+  if (body?.statusCode === 429 || body?.statusCode === 413) {
     return body.statusMessage && body.statusMessage.length <= 160 ? body.statusMessage : fallback
   }
   return fallback

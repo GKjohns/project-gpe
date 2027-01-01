@@ -77,7 +77,7 @@ function baseRow(name: string, part: ToolPartLike): ToolRow {
     return {
       icon,
       text: `${running ? 'Collecting' : 'Collected'} ${dir} ${str(input.id)}`,
-      suffix: err ?? (out ? `${out.total} node${out.total === 1 ? '' : 's'}` : undefined),
+      suffix: err ?? (out ? `${out.total} statement${out.total === 1 ? '' : 's'}` : undefined),
       state,
       details: out?.levels.map(l => `${l.depth}: ${l.nodes.map(x => x.id).join(', ')}`) ?? []
     }

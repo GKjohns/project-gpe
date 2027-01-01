@@ -63,49 +63,13 @@ watch([selectedId, view], () => {
   }
 })
 
-// --- chat ------------------------------------------------------------------
-// One conversation per paper. On Proof and Paper at xl it is the right panel; anywhere else it is a slideover.
+// The chat swaps with the statement card on Proof and Paper.
 const mounted = ref(false)
 onMounted(() => {
   mounted.value = true
 })
-const breakpoints = useBreakpoints(breakpointsTailwind)
-const isLg = breakpoints.greaterOrEqual('lg')
-const isXl = breakpoints.greaterOrEqual('xl')
-const chatOpen = ref(false)
-const chatInline = computed(() => view.value !== 'node' && isXl.value)
-const chatSlideover = computed({
-  get: () => chatOpen.value && !chatInline.value,
-  set: (v: boolean) => {
-    chatOpen.value = v
-  }
-})
-const chat = createPaperChat(paperSlug, {
-  open: () => {
-    chatOpen.value = true
-  },
-  // A slideover covers the page; a citation click closes it so the statement is visible (the thread stays).
-  onCite: () => {
-    if (!chatInline.value) {
-      chatOpen.value = false
-    }
-  }
-})
-providePaperChat(chat)
-function clearChat() {
-  chat.stop()
-  chat.messages.value = []
-}
-// ?ask=<text> (the overview's Ask, the family page's Ask box): open the chat with the question prefilled.
-// Never sent automatically: a shared link shouldn't spend a model call.
-onMounted(() => {
-  const ask = route.query.ask
-  if (ask !== undefined) {
-    chatOpen.value = true
-    chat.input.value = String(Array.isArray(ask) ? ask[0] ?? '' : ask ?? '')
-    setQuery('ask', undefined)
-  }
-})
+const isLg = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg')
+const { docked, open: chatOpen } = usePaperChat(paperSlug.value, () => view.value === 'node' ? null : 'xl')
 
 // --- right panel -------------------------------------------------------------
 // Proof and Paper share a splitter with the statement card (from lg) or the chat (from xl). Widths are px in a
@@ -120,8 +84,12 @@ const side = computed<'node' | 'chat' | null>(() => {
   if (view.value === 'node') {
     return null
   }
-  if (chatOpen.value && chatInline.value) {
+  if (docked.value) {
     return 'chat'
+  }
+  // Arriving with the chat open: hold the column for it, or the splitter gives it the card's width.
+  if (!mounted.value && chatOpen.value) {
+    return null
   }
   // Before mount the breakpoint is CSS-only (`hidden lg:flex`), so SSR and hydration agree.
   return node.value && !cardClosed.value && (!mounted.value || isLg.value) ? 'node' : null
@@ -148,7 +116,7 @@ function onSplitLayout(layout: number[]) {
 // Unknown node id in the URL: fall back to the main theorem.
 watch(() => [digest.value, selectedId.value] as const, ([d, id]) => {
   if (d && id && !index.value.byId.has(id) && d.root_ids[0]) {
-    toast.add({ title: `No node "${id}" in this paper`, color: 'warning', icon: 'i-lucide-circle-alert' })
+    toast.add({ title: `No statement "${id}" in this paper`, color: 'warning', icon: 'i-lucide-circle-alert' })
     select(d.root_ids[0], { replace: true })
   }
 }, { immediate: import.meta.client })
@@ -160,8 +128,6 @@ watch(() => [digest.value, selectedId.value] as const, ([d, id]) => {
     :active="view === 'node' ? null : view"
     :node-id="selectedId"
     :fill="view !== 'node'"
-    :chat-open="chatOpen"
-    @ask="chatOpen = !chatOpen"
   >
     <NodePage
       v-if="view === 'node' && node"
@@ -245,48 +211,12 @@ watch(() => [digest.value, selectedId.value] as const, ([d, id]) => {
 
       <template #side-chat>
         <aside
-          class="flex h-full w-full flex-col ps-5 pt-3 xl:ps-7"
+          class="flex h-full w-full flex-col ps-5 pe-1 pt-3 pb-4 xl:ps-7"
           aria-label="Ask about this paper"
         >
-          <div class="flex shrink-0 items-center justify-between gap-3 border-b border-default pb-1.5">
-            <p class="text-sm font-medium text-muted">
-              Ask about this paper
-            </p>
-            <div class="flex items-center gap-1">
-              <UButton
-                v-if="chat.messages.value.length"
-                icon="i-lucide-rotate-ccw"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                aria-label="New conversation"
-                @click="clearChat"
-              />
-              <UButton
-                icon="i-lucide-x"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                aria-label="Close chat"
-                @click="chatOpen = false"
-              />
-            </div>
-          </div>
-          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 pe-1">
-            <ChatPanel />
-          </div>
+          <ChatPanel />
         </aside>
       </template>
     </USplitter>
-
-    <USlideover
-      v-model:open="chatSlideover"
-      title="Ask about this paper"
-      side="right"
-    >
-      <template #body>
-        <ChatPanel />
-      </template>
-    </USlideover>
   </PaperShell>
 </template>

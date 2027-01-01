@@ -5,7 +5,7 @@ import { toolRow } from '../app/utils/chatToolRows'
 import { chunkLatex } from '../server/pipeline/latex/chunk'
 import { toyDigest } from '../server/fixtures/toy-digest'
 import { equationLines, serializeDigest } from '../server/utils/chat'
-import { buildChatSources, depClosure, normalizeForSearch, readNode, resolveFigure, searchPaper, traceDeps, viewFigure } from '../server/utils/chatTools'
+import { buildChatSources, CHAT_TOOL_CALLS, chatTools, depClosure, normalizeForSearch, readNode, resolveFigure, searchPaper, traceDeps, viewFigure } from '../server/utils/chatTools'
 
 // The toy LaTeX fixture (main.tex \input's sections/prelim.tex) with a hand-built digest over its three statements.
 const dir = new URL('./fixtures/latex/toy/', import.meta.url)
@@ -175,5 +175,25 @@ describe('view_figure', () => {
   it('renders as "Viewed Figure 2"', () => {
     expect(toolRow('view_figure', { state: 'output-available', input: { ref: 'fig-2' }, output: viewFigure(d, 'fig-2') })).toMatchObject({ text: 'Viewed Figure 2', suffix: 'p. 3', state: 'done' })
     expect(toolRow('view_figure', { state: 'input-available', input: { ref: '2' } }).text).toBe('Viewing Figure 2')
+  })
+})
+
+describe('the tool set', () => {
+  const opts = { toolCallId: 't', messages: [], context: {} } as never
+
+  it('adds the notes to read_node only when the digest was too long for the instructions', async () => {
+    const claim = toyDigest.nodes.find(n => n.parent_id)!
+    expect(await chatTools(toyDigest, async () => null).read_node.execute!({ id: claim.id }, opts)).not.toHaveProperty('why')
+    const long = { ...toyDigest, nodes: toyDigest.nodes.map(n => n.id === claim.id ? n : { ...n, explanation: 'x'.repeat(60_000) }) }
+    expect(await chatTools(long, async () => null).read_node.execute!({ id: claim.id }, opts)).toMatchObject({ plain: claim.statement_plain, why: claim.explanation })
+  })
+
+  it('stops after CHAT_TOOL_CALLS calls in one question', async () => {
+    const tools = chatTools(toyDigest, async () => null)
+    const call = () => tools.trace.execute!({ from: 'def-sparse', to: 'thm-main' }, opts)
+    for (let i = 0; i < CHAT_TOOL_CALLS; i++) {
+      await call()
+    }
+    await expect(call()).rejects.toThrow(/No more lookups/)
   })
 })
