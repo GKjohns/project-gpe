@@ -6,6 +6,8 @@
    component or token before adding anything here. @nuxt/fonts fetches Geist. */
 @theme {
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  /* The landing headline only. */
+  --font-hero: 'Jost', 'Futura', ui-sans-serif, sans-serif;
 }
 
 :root {

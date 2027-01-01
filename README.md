@@ -346,8 +346,9 @@ app/
                     [node]: statement, proof list, reader), login;
                     admin/ (operator: papers table, papers/new, papers/[slug]/run, corpus; admin.vue guards them)
   layouts/          default (public: header, page, footer), admin (operator sidebar). A paper's pages use PaperShell instead
-  components/       site/ (SiteHeader, SiteFooter, PaperRow, PaperSearch), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
+  components/       site/ (SiteHeader, SiteFooter, PaperRow, PaperSearch), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, landing/ (Trefoil), node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
   composables/      useDigest (and usePreview), useSelection, useStrategyView, usePaperChat
+  lib/              trefoil (the landing's 3D knot, three.js)
   types/            database.types.ts (generated from Supabase)
 server/
   api/              papers, runs (retry/cancel/review/agent events), corpus, chat, inngest, v1/ (agent API + catalog),

@@ -26,37 +26,40 @@ const search = useTemplateRef<{ search: (word: string) => void }>('search')
 
 <template>
   <UContainer>
-    <section class="mx-auto flex max-w-2xl flex-col items-center py-16 text-center sm:py-24">
-      <h1 class="text-4xl font-semibold tracking-tight text-balance text-highlighted sm:text-5xl">
-        Look up a <span class="whitespace-nowrap">machine-written</span> proof
-      </h1>
-      <p class="mt-4 text-base text-pretty text-muted sm:text-lg">
-        OpenAI's math papers, one statement at a time: what each says in plain English, what it rests on, and where it is in the source.
-      </p>
-      <SitePaperSearch
-        ref="search"
-        :papers="papers"
-        class="mt-8"
-      />
-      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
-        <UButton
-          v-for="word in SUGGESTIONS"
-          :key="word"
-          :label="word"
-          color="neutral"
-          variant="soft"
-          size="xs"
-          @click="search?.search(word)"
+    <section class="grid items-center gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:py-10">
+      <div>
+        <h1 class="font-hero text-5xl/[1.02] font-medium tracking-tight text-highlighted sm:text-6xl/[1.02] xl:text-7xl/[1.02]">
+          Look up a <span class="whitespace-nowrap">machine-written</span> proof
+        </h1>
+        <p class="mt-5 max-w-lg text-base text-pretty text-muted sm:text-lg">
+          OpenAI's math papers, one statement at a time: what each says in plain English, what it rests on, and where it is in the source.
+        </p>
+        <SitePaperSearch
+          ref="search"
+          :papers="papers"
+          class="mt-8 max-w-xl"
         />
-        <UButton
-          to="/unit-distance?view=strategy"
-          label="See how one proof works"
-          trailing-icon="i-lucide-arrow-right"
-          color="neutral"
-          variant="link"
-          size="xs"
-        />
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <UButton
+            v-for="word in SUGGESTIONS"
+            :key="word"
+            :label="word"
+            color="neutral"
+            variant="soft"
+            size="xs"
+            @click="search?.search(word)"
+          />
+          <UButton
+            to="/unit-distance?view=strategy"
+            label="See how one proof works"
+            trailing-icon="i-lucide-arrow-right"
+            color="neutral"
+            variant="link"
+            size="xs"
+          />
+        </div>
       </div>
+      <LandingTrefoil class="mx-auto w-full max-w-md lg:max-w-none" />
     </section>
 
     <div class="grid gap-x-16 gap-y-12 border-t border-default py-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
