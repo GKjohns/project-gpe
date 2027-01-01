@@ -57,7 +57,7 @@ export function resolveNodeId(digest: PaperDigest, raw: string): ProofNode {
   }
   const tokens = slugifyLabel(q).split('-').filter(t => t.length > 2)
   const near = digest.nodes.filter(n => tokens.some(t => n.id.includes(t))).slice(0, 6).map(n => n.id)
-  throw new Error(`No node "${q}" in this digest.${near.length ? ` Close ids: ${near.join(', ')}.` : ''}`)
+  throw new Error(`No node "${q}" in these notes.${near.length ? ` Close ids: ${near.join(', ')}.` : ''}`)
 }
 
 // --- spans (statement, proof, claim) ---
@@ -203,7 +203,7 @@ export function readNode(digest: PaperDigest, rawId: string, src: ChatSources | 
   const all = src ? nodeSpans(digest, src) : undefined
   const spans = all?.get(n.id)
   if (!src) {
-    proofNote = 'The LaTeX source is not stored for this paper; only the digest\'s statement is available.'
+    proofNote = 'The LaTeX source is not stored for this paper; only the statement is available.'
   } else if (!spans) {
     proofNote = `Could not locate ${n.id} in the stored sources.`
   } else {
@@ -276,7 +276,7 @@ function sectionSpan(digest: PaperDigest, src: ChatSources, raw: string): { sect
   const section = ordered.find(s => s.id === q) ?? ordered.find(s => s.id.toLowerCase() === q.toLowerCase())
   if (!section) {
     const near = ordered.filter(s => s.id.startsWith(q.split('.')[0] ?? q) || s.title.toLowerCase().includes(q.toLowerCase())).slice(0, 8).map(s => s.id)
-    throw new Error(`No section "${q}" in this digest.${near.length ? ` Close ids: ${near.join(', ')}.` : ` Section ids: ${ordered.slice(0, 12).map(s => s.id).join(', ')}${ordered.length > 12 ? ', …' : ''}.`}`)
+    throw new Error(`No section "${q}" in these notes.${near.length ? ` Close ids: ${near.join(', ')}.` : ` Section ids: ${ordered.slice(0, 12).map(s => s.id).join(', ')}${ordered.length > 12 ? ', …' : ''}.`}`)
   }
   const lines = src.files.get(section.file)
   if (!lines) {
@@ -293,7 +293,7 @@ function sectionSpan(digest: PaperDigest, src: ChatSources, raw: string): { sect
  */
 export function readSource(digest: PaperDigest, src: ChatSources | null, args: ReadSourceArgs): ReadSourceOutput {
   if (!src) {
-    throw new Error('The LaTeX source is not stored for this paper; read_node returns the digest\'s statements.')
+    throw new Error('The LaTeX source is not stored for this paper; read_node returns the statements.')
   }
   let span: Span
   if (args.section) {
@@ -389,7 +389,7 @@ export function searchPaper(digest: PaperDigest, src: ChatSources | null, query:
         }
       }
     }
-    return { query: q, scope: 'digest', total, hits, note: 'The LaTeX source is not stored for this paper; searched the digest\'s statements only.' }
+    return { query: q, scope: 'digest', total, hits, note: 'The LaTeX source is not stored for this paper; searched the statements only.' }
   }
 
   const spans: { id: string, part: 'statement' | 'proof' | 'claim', span: Span }[] = []
@@ -583,7 +583,7 @@ export function resolveFigure(digest: PaperDigest, raw: string): PaperFigure {
     return hit
   }
   const list = figs.map(f => `${f.number ? `Figure ${f.number}` : f.id} (${f.label ?? f.id})`).join(', ')
-  throw new Error(`No figure "${q}" in this digest.${list ? ` Figures: ${list}.` : ' This paper has no figures.'}`)
+  throw new Error(`No figure "${q}" in these notes.${list ? ` Figures: ${list}.` : ' This paper has no figures.'}`)
 }
 
 export function viewFigure(digest: PaperDigest, raw: string, image = false): ViewFigureOutput {
@@ -637,7 +637,7 @@ export function chatTools(digest: PaperDigest, getSources: () => Promise<ChatSou
   return {
     read_node: tool({
       description: 'Read one node: its verbatim LaTeX statement, the proof (or claim span) text from the paper\'s source with line numbers, its headline/role, what it uses and is used by, and the equations it references. Use it to quote a proof or check an exact step.',
-      inputSchema: z.object({ id: z.string().describe('Node id from the digest, e.g. lem-greedy-hashes (a LaTeX label like lem:greedy-hashes also works)') }),
+      inputSchema: z.object({ id: z.string().describe('Node id from the notes, e.g. lem-greedy-hashes (a LaTeX label like lem:greedy-hashes also works)') }),
       execute: async ({ id }) => {
         count()
         return { ...(long ? nodeNotes(digest, id) : {}), ...readNode(digest, id, await getSources()) }
@@ -676,7 +676,7 @@ export function chatTools(digest: PaperDigest, getSources: () => Promise<ChatSou
     }),
     view_figure: tool({
       description: 'View one figure: its LaTeX caption, the full description, the data summary for charts, page, section and the nodes it supports, plus the figure image when one was rendered. Use it for "what does Figure N show" or to check a detail the one-line summary leaves out.',
-      inputSchema: z.object({ ref: z.string().describe('The figure\'s cite key from the digest (e.g. fig:intervals), "Figure 2", or just 2') }),
+      inputSchema: z.object({ ref: z.string().describe('The figure\'s cite key from the notes (e.g. fig:intervals), "Figure 2", or just 2') }),
       execute: async ({ ref }, { toolCallId }) => {
         count()
         const fig = resolveFigure(digest, ref)
