@@ -349,10 +349,10 @@ const json = (value: unknown): CallToolResult => ({ content: [{ type: 'text', te
 const fail = (err: unknown): CallToolResult => ({ isError: true, content: [{ type: 'text', text: (err as Error).message }] })
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
 
-const INSTRUCTIONS = `Proof maps of math papers: every definition, lemma and theorem, plus the major claims inside long proofs, with plain-English explanations and dependency edges. Start with list_papers, then get_overview for a paper's main results and sections. For "how does the proof work", call get_strategy on a paper with has_strategy. get_node gives one node's explanation and direct edges; read_node gives its verbatim LaTeX statement and proof. Use trace for "how does X lead to Y" (the edges on a node are only direct uses), ancestors for everything a node rests on or supports, search_paper to find where something is defined or used. When the text you need is outside any node (a search hit without a node, a section with 0 nodes, a proof's second environment), read_source reads a file line range or a whole section in one call. Node ids look like lem-greedy-hashes; LaTeX labels (lem:greedy-hashes) also work. Every node has a url you can give the user.`
+const INSTRUCTIONS = `OpenAI's AI-written math papers, explained. Every theorem and lemma is put in plain English and linked to the original, with its dependency edges; definitions and the major claims inside long proofs are included. Start with list_papers, then get_overview for a paper's main results and sections. For "how does the proof work", call get_strategy on a paper with has_strategy. get_node gives one node's explanation and direct edges; read_node gives its verbatim LaTeX statement and proof. Use trace for "how does X lead to Y" (the edges on a node are only direct uses), ancestors for everything a node rests on or supports, search_paper to find where something is defined or used. When the text you need is outside any node (a search hit without a node, a section with 0 nodes, a proof's second environment), read_source reads a file line range or a whole section in one call. Node ids look like lem-greedy-hashes; LaTeX labels (lem:greedy-hashes) also work. Every node has a url you can give the user.`
 
 export function createDigestMcpServer(deps: McpDeps) {
-  const server = new McpServer({ name: 'proofmap', title: 'Proofmap: proof maps', version: '1.0.0' }, { instructions: INSTRUCTIONS })
+  const server = new McpServer({ name: 'proofmap', title: 'Proofmap: AI-written math papers, explained', version: '1.0.0' }, { instructions: INSTRUCTIONS })
   // Per server instance (one per request): a digest loaded once serves every tool in the call.
   const digests = new Map<string, Promise<PaperDigest | null>>()
 
@@ -424,10 +424,11 @@ export function agentGuide(papers: (McpPaperRow & { url: string })[], appUrl: st
     ['MCP endpoint (POST JSON-RPC; GET explains)', `${appUrl}/api/mcp`]
   ].map(([label, url]) => `- ${label}: [${url}](${url})`).join('\n')
   const perPaper = papers.map(p => `- \`${p.slug}\`: [${api}/papers/${p.slug}/get_overview](${api}/papers/${p.slug}/get_overview)`).join('\n')
-  return `# Proofmap: proof maps of OpenAI's openai/math papers (${scale})
+  return `# Proofmap: AI-written math papers, explained (${scale})
 
-[openai/math](https://github.com/openai/math) is a large collection of machine-written math manuscripts, grouped into result
-families. Proofmap turns a selection of them into browsable proof maps, and only those are listed here: every definition, lemma and theorem, plus the major claims inside long proofs, each with a
+[openai/math](https://github.com/openai/math) is OpenAI's collection of machine-written math manuscripts, grouped into
+result families. Proofmap explains a selection of them, and only those are listed here. Every theorem and lemma is put in
+plain English and linked to the original, as are definitions and the major claims inside long proofs. Each one has a
 plain-English statement, an explanation of why it is in the paper, a standard/routine/novel classification, and the
 dependency edges between them. This page tells an agent how to read them. Everything is read-only,
 needs no key, and returns JSON.

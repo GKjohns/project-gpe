@@ -253,7 +253,9 @@ export const renderStage: StageFn = async (ctx) => {
     await patchProgress(ctx.runId, { render_sandbox: sb.name })
     await sb.writeFiles([
       ...text.map(f => ({ path: `${SRC}/${f.path}`, content: f.content })),
-      ...assets.map(f => ({ path: `${SRC}/${f.path}`, content: Buffer.from(f.data!) })),
+      // Not a PDF named like the main file: that is an upstream build output (openai/math's nested papers keep paper.pdf
+      // beside paper.tex), and if our compile failed it would be read back as our own.
+      ...assets.filter(f => f.path !== skeleton.mainFile.replace(/\.tex$/i, '.pdf')).map(f => ({ path: `${SRC}/${f.path}`, content: Buffer.from(f.data!) })),
       { path: `${RENDER_DIR}/render_figures.py`, content: RENDER_PY }
     ])
 

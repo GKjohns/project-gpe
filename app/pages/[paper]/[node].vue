@@ -33,17 +33,24 @@ if (error.value || !digest.value) {
 }
 
 const node = computed(() => index.value.byId.get(selectedId.value))
+// The statement page has nothing to show for an unknown id; Proof and Paper still do.
+if (!node.value && !['proof', 'paper'].includes(String(route.query.view))) {
+  throw createError({ statusCode: 404, statusMessage: 'Statement not found', fatal: true })
+}
 
 // A node's link preview leads with its plain-English statement; the bare paper falls back to its headline.
-const seoTitle = computed(() => node.value ? `${node.value.name} · ${digest.value?.title}` : (digest.value?.title ?? 'Paper'))
+// The page title is the statement's name alone (with the paper's it overruns a search result); link previews carry both.
+const paperTitle = computed(() => plainMath(digest.value?.title ?? 'Paper'))
+const seoTitle = computed(() => node.value ? plainMath(node.value.name) : paperTitle.value)
+const shareTitle = computed(() => `${node.value ? `${seoTitle.value} · ` : ''}${paperTitle.value} · Proofmap`)
 const seoDescription = computed(() => metaDescription(node.value?.statement_plain || digest.value?.summary?.headline || '') || undefined)
 useSeoMeta({
   title: seoTitle,
   description: seoDescription,
-  ogTitle: () => `${seoTitle.value} · Proofmap`,
+  ogTitle: shareTitle,
   ogDescription: seoDescription,
   ogType: 'article',
-  twitterTitle: () => `${seoTitle.value} · Proofmap`,
+  twitterTitle: shareTitle,
   twitterDescription: seoDescription
 })
 

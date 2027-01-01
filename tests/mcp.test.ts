@@ -87,7 +87,7 @@ describe('agent api tools', () => {
   it('the guide counts what it lists and documents its endpoints', () => {
     const row = { slug: 'eth', title: 'ETH', authors: [], source: 'x', nodes: 9, family: { number: 378, code: '378', title: 'ETH', discipline: 'Theoretical computer science' }, url: `${APP}/eth` }
     const md = agentGuide([row], APP, { families: 1 })
-    expect(md.split('\n')[0]).toBe('# Proofmap: proof maps of OpenAI\'s openai/math papers (1 paper, 1 result family)')
+    expect(md.split('\n')[0]).toBe('# Proofmap: AI-written math papers, explained (1 paper, 1 result family)')
     expect(md).toContain(`[${APP}/api/v1/papers/eth/get_overview](${APP}/api/v1/papers/eth/get_overview)`)
     expect(md).toContain(`${APP}/api/v1/families/378`)
     expect(md).toContain('`eth`: ETH, 9 nodes, family 378 (Theoretical computer science).')

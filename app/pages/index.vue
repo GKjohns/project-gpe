@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Landing: search first, then every paper by subject.
+// Landing: search beside the newest papers, then every paper by subject.
 import type { PublicPaperItem } from '#shared/api'
 
 useSeoMeta({ title: 'Proofmap' })
@@ -26,13 +26,13 @@ const search = useTemplateRef<{ search: (word: string) => void }>('search')
 
 <template>
   <UContainer>
-    <section class="grid items-center gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:py-10">
+    <section class="grid items-center gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:py-12">
       <div>
         <h1 class="font-hero text-5xl/[1.02] font-medium tracking-tight text-highlighted sm:text-6xl/[1.02] xl:text-7xl/[1.02]">
-          Look up a <span class="whitespace-nowrap">machine-written</span> proof
+          AI-written math papers, explained
         </h1>
         <p class="mt-5 max-w-lg text-base text-pretty text-muted sm:text-lg">
-          OpenAI's math papers, one statement at a time: what each says in plain English, what it rests on, and where it is in the source.
+          Every theorem and lemma in OpenAI's papers, put in plain English and linked to the original.
         </p>
         <SitePaperSearch
           ref="search"
@@ -59,7 +59,7 @@ const search = useTemplateRef<{ search: (word: string) => void }>('search')
           />
         </div>
       </div>
-      <LandingTrefoil class="mx-auto w-full max-w-md lg:max-w-none" />
+      <LandingNewPapers :papers="papers" />
     </section>
 
     <div class="grid gap-x-16 gap-y-12 border-t border-default py-12 lg:grid-cols-[minmax(0,1fr)_16rem]">

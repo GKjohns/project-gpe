@@ -20,13 +20,13 @@ watch(() => route.query.focus, f => f && box.value?.inputRef?.focus())
 
 const subjects = computed(() => papersBySubject(matchPapers(papers.value ?? [], search.value)))
 
-const description = 'OpenAI\'s machine-written math papers, by subject. Each one comes with its strategy, every statement in plain English, and the typeset paper.'
+const description = 'Browse OpenAI\'s machine-written math papers by subject. Each one has its theorems and lemmas in plain English, linked to the typeset paper.'
 useSeoMeta({
-  title: 'Papers',
+  title: 'OpenAI\'s math papers by subject',
   description,
-  ogTitle: 'Papers · Proofmap',
+  ogTitle: 'OpenAI\'s math papers by subject · Proofmap',
   ogDescription: description,
-  twitterTitle: 'Papers · Proofmap',
+  twitterTitle: 'OpenAI\'s math papers by subject · Proofmap',
   twitterDescription: description
 })
 </script>

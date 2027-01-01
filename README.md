@@ -1,7 +1,7 @@
 # Proofmap
 
-Proofmap is a public reading site for a selection of papers from [openai/math](https://github.com/openai/math). Each one
-has its strategy in one figure, a page for every statement with a plain-English version and what it rests on, the typeset
+Proofmap explains AI-written math papers: a selection from [openai/math](https://github.com/openai/math), with every theorem
+and lemma put in plain English and linked to the original. Each paper has its strategy in one figure, a page for every statement with a plain-English version and what it rests on, the typeset
 paper, and a chat that answers with links into the map. Only finished papers are public (below). Behind `/admin` sits the
 operator tool that makes the digests: point it at a paper's LaTeX (and, later, the Lean that formalizes it) and watch it run.
 
@@ -74,6 +74,9 @@ functions, with output capped by paging and `READ_NODE_CHARS`. Rate limiting is 
 **Catalog** (`server/catalog/`): every openai/math result family (373) and manuscript (721), built from the repo's own
 index (`CONTENTS.md`, `overview.tex`, `lean/formalization.yaml`, `README.md`) at a pinned commit, with zero model calls.
 A family cell in `CONTENTS.md` may start with an empty anchor (`<a name="family-379"></a>`); the parser skips it.
+A manuscript's key (`manuscripts.dir`, `papers.manuscript_dir`) is its path under `preprints/` without the PDF: usually one
+directory with its LaTeX in `build/`, but a series can nest (`The-arithmetic-tensor-curve-December-30-2026/VII`, LaTeX
+beside the PDF).
 `npm run catalog:sync` (dev server up; `-- --payload.force=true` writes even when the index fails validation,
 `-- --payload.json=true`) or
 `POST /api/admin/catalog/sync` (operator) upserts `families`, `manuscripts` and `catalog_meta`, never deletes, and links
@@ -346,9 +349,9 @@ app/
                     [node]: statement, proof list, reader), login;
                     admin/ (operator: papers table, papers/new, papers/[slug]/run, corpus; admin.vue guards them)
   layouts/          default (public: header, page, footer), admin (operator sidebar). A paper's pages use PaperShell instead
-  components/       site/ (SiteHeader, SiteFooter, PaperRow, PaperSearch), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, landing/ (Trefoil), node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
+  components/       site/ (SiteHeader, SiteFooter, PaperRow, PaperSearch), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, landing/ (NewPapers: the newest papers' tiles), node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
   composables/      useDigest (and usePreview), useSelection, useStrategyView, usePaperChat
-  lib/              trefoil (the landing's 3D knot, three.js)
+  lib/              figures/ (a wire figure per new paper, three.js; the tiles are listed in utils/newPapers.ts)
   types/            database.types.ts (generated from Supabase)
 server/
   api/              papers, runs (retry/cancel/review/agent events), corpus, chat, inngest, v1/ (agent API + catalog),

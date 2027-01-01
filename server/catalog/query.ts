@@ -10,6 +10,9 @@ export const LIMIT_MAX = 400
 
 const REPO = 'https://github.com/openai/math'
 
+/** The LaTeX directory the GitHub fetch stage consumes: `<dir>/build`, except that a manuscript nested in a series keeps paper.tex beside its PDF. */
+export const sourceUrl = (dir: string) => `${REPO}/tree/main/preprints/${dir}${dir.includes('/') ? '' : '/build'}`
+
 export interface Catalog {
   families: FamilyRow[] // CONTENTS.md order
   members: Map<number, ManuscriptRow[]>
@@ -56,8 +59,7 @@ function manuscriptItem(c: Catalog, m: ManuscriptRow): ManuscriptItem {
     abstract: m.abstract,
     ...(m.publishedOn ? { publishedOn: m.publishedOn } : {}),
     pdfUrl: `${REPO}/blob/main/preprints/${m.dir}/${m.pdfFile}`,
-    // The URL shape the GitHub fetch stage consumes (corpus/manifest.json).
-    sourceUrl: `${REPO}/tree/main/preprints/${m.dir}/build`,
+    sourceUrl: sourceUrl(m.dir),
     readmeUrl: `${REPO}/tree/main/preprints/${m.dir}`,
     hasLean: m.hasLean,
     digest: c.digests.get(m.dir)!

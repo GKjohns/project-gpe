@@ -101,15 +101,21 @@ const manuscriptInsert = (r: ManuscriptRow): DbInsert<'manuscripts'> => ({
   has_lean: r.hasLean
 })
 
+/** The dirs a source ref could name, deepest first: `…/preprints/a/b/build` → a/b/build, a/b, a. */
+function refDirs(ref: string): string[] {
+  const parts = /\/preprints\/([^?#]+)/.exec(ref)?.[1]?.split('/').filter(Boolean) ?? []
+  return parts.map((_, i) => parts.slice(0, parts.length - i).join('/'))
+}
+
 /** The catalogued manuscript dir a source ref (`…/preprints/<dir>/…`) names, or null. Set at paper creation, so a paper
  * made after the last sync is linked to its family without waiting for the next one. */
 export async function manuscriptDirFor(ref: string): Promise<string | null> {
-  const dir = /\/preprints\/([^/]+)/.exec(ref)?.[1]
-  if (!dir) {
+  const dirs = refDirs(ref)
+  if (!dirs.length) {
     return null
   }
-  const row = must(await useSupabase().from('manuscripts').select('dir').eq('dir', dir).maybeSingle())
-  return row?.dir ?? null
+  const known = new Set(must(await useSupabase().from('manuscripts').select('dir').in('dir', dirs)).map(r => r.dir))
+  return dirs.find(d => known.has(d)) ?? null
 }
 
 /** Sets papers.manuscript_dir from source_ref (`…/preprints/<dir>/…`) where it is unset and the dir is catalogued. */
@@ -122,8 +128,8 @@ export async function linkPapers(): Promise<string[]> {
   const dirs = new Set(dirRows.map(r => r.dir))
   const linked: string[] = []
   for (const r of rows) {
-    const dir = /\/preprints\/([^/]+)/.exec(r.source_ref)?.[1]
-    if (dir && dirs.has(dir)) {
+    const dir = refDirs(r.source_ref).find(d => dirs.has(d))
+    if (dir) {
       // Conditional on still-unset, so a concurrent link or manual set isn't overwritten.
       must(await supa.from('papers').update({ manuscript_dir: dir }).eq('id', r.id).is('manuscript_dir', null))
       linked.push(r.slug)
