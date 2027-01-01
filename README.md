@@ -215,6 +215,7 @@ the agent-trace claim and the stats readout are RPCs, list pages read the `paper
 - Node ≥ 22.19, npm
 - Supabase (Postgres + Storage via `@nuxtjs/supabase`), Vercel AI SDK 7 through the AI Gateway, Inngest, Vercel Sandbox + Claude Agent SDK
 - TeX Live 2025 (in the render sandbox), PDF.js (`pdfjs-dist`) for the reader
+- Vercel Web Analytics (`@vercel/analytics`); `app/plugins/analytics.client.ts` strips query strings and skips operator pages
 
 ## Dev
 
