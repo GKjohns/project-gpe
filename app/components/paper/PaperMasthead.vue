@@ -6,19 +6,21 @@ import type { BreadcrumbItem, NavigationMenuItem } from '@nuxt/ui'
 import type { PaperTab } from './PaperShell.vue'
 import { hasStrategy } from '#shared/strategies'
 
-const props = defineProps<{
+// Vue reads an absent Boolean prop as false; `chatOpen` needs to stay undefined where no chat is wired.
+const props = withDefaults(defineProps<{
   slug: string
   active: PaperTab | null
   /** Where Proof and Paper land: the selected statement, else the main theorem. */
   nodeId: string
-  /** Set where the chat opens in place; elsewhere Ask leads to the proof with the chat open. */
+  /** Set where the chat opens in place; elsewhere Ask says it's coming. */
   chatOpen?: boolean
   /** The view fills the window, so phones get a one-line title. */
   fill?: boolean
-}>()
+}>(), { chatOpen: undefined })
 defineEmits<{ ask: [] }>()
 
 const route = useRoute()
+const toast = useToast()
 const { digest, catalog } = useDigestContext()
 const lastStrategy = useLastStrategy(props.slug)
 
@@ -107,12 +109,12 @@ const crumbs = computed<BreadcrumbItem[]>(() => family.value
         </UButton>
         <UButton
           v-else
-          :to="{ path: nodePath, query: { view: 'proof', ask: '' } }"
           aria-label="Ask about this paper"
           icon="i-lucide-message-circle"
           color="neutral"
           variant="ghost"
           data-ask
+          @click="toast.add({ title: 'Coming soon', description: 'Chat isn\'t ready on this page yet.', icon: 'i-lucide-message-circle' })"
         >
           Ask<span class="-ms-0.5 max-sm:hidden">about this paper</span>
         </UButton>

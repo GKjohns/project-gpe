@@ -5,14 +5,14 @@ export type PaperTab = 'overview' | 'strategy' | 'proof' | 'paper'
 <script setup lang="ts">
 // Every page of a paper: the masthead over one view, at the same width and place. `fill` views (Strategy, Proof,
 // Paper) take the window and scroll inside it; the rest scroll as a page and end in the colophon.
-defineProps<{
+withDefaults(defineProps<{
   slug: string
   active: PaperTab | null
   nodeId: string
   /** `lg` fills from lg up and scrolls as a page below it. */
   fill?: boolean | 'lg'
   chatOpen?: boolean
-}>()
+}>(), { chatOpen: undefined })
 defineEmits<{ ask: [] }>()
 </script>
 
