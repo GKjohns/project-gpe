@@ -1,0 +1,1394 @@
+{
+ "slug": "newtonian-explosions",
+ "manuscriptId": "Sharp-phase-volume-thresholds-for-Newtonian-explosion-and-superhyperbolic-escape-December-29-2026",
+ "generated_at": "2027-01-01T07:08:47.383Z",
+ "nodes": [
+  {
+   "id": "1-threshold",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "1.1"
+  },
+  {
+   "id": "1-a",
+   "kind": "theorem",
+   "classification": "routine"
+  },
+  {
+   "id": "1-b",
+   "kind": "theorem",
+   "classification": "routine"
+  },
+  {
+   "id": "2-dichotomy",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "2.1"
+  },
+  {
+   "id": "2-anglemode",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "2.2"
+  },
+  {
+   "id": "2-transfer",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "2.3"
+  },
+  {
+   "id": "2-projection",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "2.4"
+  },
+  {
+   "id": "2-collisions",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "2.5"
+  },
+  {
+   "id": "2-normal",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "2.6"
+  },
+  {
+   "id": "res-lemmak",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "4.1"
+  },
+  {
+   "id": "j-single",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "5.1"
+  },
+  {
+   "id": "b-layout",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.1"
+  },
+  {
+   "id": "b-transfer",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "6.2"
+  },
+  {
+   "id": "b-matching",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "6.3"
+  },
+  {
+   "id": "i-installation",
+   "kind": "lemma",
+   "classification": "routine"
+  },
+  {
+   "id": "res-lemmar",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "8.1"
+  },
+  {
+   "id": "t-lemma",
+   "kind": "lemma",
+   "classification": "routine"
+  },
+  {
+   "id": "j-matching",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "10.1"
+  },
+  {
+   "id": "l-link",
+   "kind": "definition",
+   "classification": "routine",
+   "number": "11.1"
+  },
+  {
+   "id": "l-straight",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "11.2"
+  },
+  {
+   "id": "l-flux",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "11.3"
+  },
+  {
+   "id": "o-transfer",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "12.1"
+  },
+  {
+   "id": "o-limit",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "12.2"
+  },
+  {
+   "id": "q-miss",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "13.1"
+  },
+  {
+   "id": "q-physical",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "13.2"
+  },
+  {
+   "id": "q-program",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "13.3"
+  },
+  {
+   "id": "q-escape",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "13.4"
+  },
+  {
+   "id": "q-projections",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "13.5"
+  },
+  {
+   "id": "thm-volume",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "14.1"
+  },
+  {
+   "id": "x-variation",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "14.2"
+  },
+  {
+   "id": "flux-binary",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "14.3"
+  },
+  {
+   "id": "spatial-roots",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "15.1"
+  },
+  {
+   "id": "lem-impact",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "16.1"
+  },
+  {
+   "id": "res-theoremx",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "17.1"
+  },
+  {
+   "id": "x-returns",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "17.2"
+  },
+  {
+   "id": "x-delay",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "17.3"
+  },
+  {
+   "id": "sa-s",
+   "kind": "theorem",
+   "classification": "novel",
+   "number": "18.1"
+  },
+  {
+   "id": "sa-kinetic",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "18.2"
+  },
+  {
+   "id": "sa-third",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "18.3"
+  },
+  {
+   "id": "sb-flux",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "19.1"
+  },
+  {
+   "id": "sc-criterion",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "20.1"
+  },
+  {
+   "id": "sd-free",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "21.1"
+  },
+  {
+   "id": "se-persist",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "22.1"
+  },
+  {
+   "id": "za-two-ends",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "23.1"
+  },
+  {
+   "id": "zb-compact",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "24.1"
+  },
+  {
+   "id": "zb-coherent",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "24.2"
+  },
+  {
+   "id": "res-lemmazc",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "25.1"
+  },
+  {
+   "id": "zd-law",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "26.1"
+  },
+  {
+   "id": "zd-stop",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "26.2"
+  },
+  {
+   "id": "zd-marginals",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "26.3"
+  },
+  {
+   "id": "zd-projections",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "26.4"
+  },
+  {
+   "id": "m-theorem",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "27.1"
+  },
+  {
+   "id": "m-basis",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "27.2"
+  },
+  {
+   "id": "schedule-power",
+   "kind": "corollary",
+   "classification": "routine",
+   "number": "28.1"
+  },
+  {
+   "id": "schedule-table",
+   "kind": "proposition",
+   "classification": "routine",
+   "number": "28.2"
+  },
+  {
+   "id": "wn-duration",
+   "kind": "theorem",
+   "classification": "routine",
+   "number": "29.1"
+  },
+  {
+   "id": "9-dilate",
+   "kind": "lemma",
+   "classification": "routine",
+   "number": "29.2"
+  },
+  {
+   "id": "claim-2-dichotomy-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-dichotomy-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-dichotomy-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-dichotomy-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-collisions-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-collisions-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-collisions-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-collisions-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-normal-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-normal-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-normal-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-2-normal-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-single-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-single-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-single-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-single-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-single-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-single-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmar-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmar-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmar-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmar-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmar-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmar-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-l-straight-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-l-straight-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-l-straight-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-l-straight-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-l-straight-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-miss-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-miss-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-miss-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-miss-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-program-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-program-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-program-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-program-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-escape-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-escape-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-escape-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-projections-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-projections-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-projections-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-q-projections-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-impact-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-impact-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-impact-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-lem-impact-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-x-delay-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-x-delay-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-x-delay-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-x-delay-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-x-delay-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-kinetic-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-kinetic-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-kinetic-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-kinetic-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-kinetic-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-third-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-third-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-third-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sc-criterion-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sc-criterion-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sc-criterion-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sc-criterion-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sc-criterion-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sc-criterion-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-zd-stop-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-zd-stop-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-zd-stop-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-zd-stop-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-basis-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-basis-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-basis-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-basis-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-basis-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-theorem-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-theorem-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-theorem-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-theorem-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-theorem-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-theorem-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-m-theorem-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-6",
+   "kind": "claim",
+   "classification": "standard"
+  },
+  {
+   "id": "claim-res-lemmak-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmak-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-b-layout-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-b-layout-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-b-layout-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-b-layout-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-b-layout-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-b-layout-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-b-layout-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-b-layout-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-matching-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-matching-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-matching-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-matching-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-j-matching-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-o-transfer-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-o-transfer-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-o-transfer-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-o-transfer-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-o-transfer-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-o-transfer-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-o-transfer-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-o-transfer-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-11",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-12",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-13",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-14",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-thm-volume-15",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-11",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-theoremx-12",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sa-s-11",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sd-free-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sd-free-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sd-free-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sd-free-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sd-free-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sd-free-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sd-free-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-sd-free-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-se-persist-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-se-persist-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-se-persist-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-se-persist-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-se-persist-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-se-persist-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-6",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-7",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-8",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-9",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-10",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-11",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-12",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-13",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-za-two-ends-14",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmazc-1",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmazc-2",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmazc-3",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmazc-4",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmazc-5",
+   "kind": "claim",
+   "classification": "routine"
+  },
+  {
+   "id": "claim-res-lemmazc-6",
+   "kind": "claim",
+   "classification": "routine"
+  }
+ ],
+ "equations": [
+  "10.1",
+  "10.2",
+  "10.3",
+  "10.4",
+  "10.5",
+  "10.6",
+  "10.7",
+  "11.1",
+  "11.2",
+  "11.3",
+  "11.4",
+  "11.5",
+  "12.1",
+  "12.2",
+  "12.3",
+  "12.4",
+  "12.5",
+  "13.1",
+  "13.2",
+  "13.3",
+  "13.4",
+  "13.5",
+  "13.6",
+  "14.1",
+  "14.2",
+  "14.3",
+  "15.1",
+  "15.2",
+  "15.3",
+  "15.4",
+  "15.5",
+  "15.6",
+  "15.7",
+  "16.1",
+  "16.10",
+  "16.2",
+  "16.3",
+  "16.4",
+  "16.5",
+  "16.6",
+  "16.7",
+  "16.8",
+  "16.9",
+  "17.1",
+  "17.10",
+  "17.11",
+  "17.12",
+  "17.13",
+  "17.14",
+  "17.2",
+  "17.3",
+  "17.4",
+  "17.5",
+  "17.6",
+  "17.7",
+  "17.8",
+  "17.9",
+  "18.1",
+  "18.2",
+  "18.3",
+  "18.4",
+  "19.1",
+  "19.2",
+  "19.3",
+  "19.4",
+  "19.5",
+  "2.1",
+  "2.2",
+  "2.3",
+  "2.4",
+  "2.5",
+  "2.6",
+  "2.7",
+  "2.8",
+  "20.1",
+  "21.1",
+  "21.2",
+  "21.3",
+  "21.4",
+  "21.5",
+  "21.6",
+  "21.7",
+  "22.1",
+  "22.2",
+  "22.3",
+  "23.1",
+  "24.1",
+  "24.2",
+  "24.3",
+  "24.4",
+  "26.1",
+  "26.2",
+  "26.3",
+  "26.4",
+  "26.5",
+  "26.6",
+  "26.7",
+  "26.8",
+  "27.1",
+  "27.2",
+  "27.3",
+  "27.4",
+  "27.5",
+  "27.6",
+  "27.7",
+  "27.8",
+  "27.9",
+  "28.1",
+  "29.1",
+  "29.2",
+  "3.1",
+  "4.1",
+  "4.2",
+  "5.1",
+  "5.2",
+  "5.3",
+  "6.1",
+  "6.2",
+  "6.3",
+  "6.4",
+  "8.1",
+  "8.2"
+ ]
+}
