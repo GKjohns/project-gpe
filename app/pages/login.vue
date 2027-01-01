@@ -36,79 +36,70 @@ async function signOut() {
 </script>
 
 <template>
-  <UContainer class="py-16 sm:py-24">
-    <div class="max-w-md">
-      <h1 class="font-serif text-4xl/11 tracking-tight text-highlighted">
-        Operator sign-in
-      </h1>
-      <p class="mt-4 text-base/7 text-pretty text-toned">
-        Only the people who run Proofmap need this. Every paper here is open to read without an account.
-      </p>
-
-      <div class="mt-8 border-t border-inverted pt-6">
-        <template v-if="auth === 'open'">
-          <p class="text-toned">
-            Operator auth is off. This dev server has no OPERATOR_TOKEN, so every control is already open.
-          </p>
-          <NuxtLink
-            :to="next"
-            class="mt-4 inline-block text-link"
-          >Continue</NuxtLink>
-        </template>
-        <p
-          v-else-if="auth === 'closed'"
-          class="text-toned"
-        >
-          Sign-in is not configured. This deployment has no OPERATOR_TOKEN, so operator controls are disabled.
+  <UContainer class="flex justify-center py-16 sm:py-24">
+    <UPageCard
+      title="Operator sign-in"
+      description="Only the people who run Proofmap need this. Every paper here is open to read without an account."
+      class="w-full max-w-md"
+    >
+      <template v-if="auth === 'open'">
+        <p class="text-sm">
+          Operator auth is off. This dev server has no OPERATOR_TOKEN, so every control is already open.
         </p>
-        <template v-else-if="operator">
-          <p class="text-toned">
-            You are signed in as the operator.
-          </p>
-          <div class="mt-4 flex gap-7">
-            <NuxtLink
-              :to="next"
-              class="text-link"
-            >Continue</NuxtLink>
-            <button
-              type="button"
-              class="text-link"
-              @click="signOut"
-            >
-              Sign out
-            </button>
-          </div>
-        </template>
-        <form
-          v-else
-          class="flex flex-col items-start gap-5"
-          @submit.prevent="signIn"
-        >
-          <UFormField
-            label="Operator token"
-            :error="error || undefined"
-            class="w-full"
-          >
-            <UInput
-              v-model="token"
-              type="password"
-              autocomplete="current-password"
-              size="lg"
-              class="w-full"
-              autofocus
-            />
-          </UFormField>
+        <UButton
+          :to="next"
+          label="Continue"
+          block
+        />
+      </template>
+      <p
+        v-else-if="auth === 'closed'"
+        class="text-sm"
+      >
+        Sign-in is not configured. This deployment has no OPERATOR_TOKEN, so operator controls are disabled.
+      </p>
+      <template v-else-if="operator">
+        <p class="text-sm">
+          You are signed in as the operator.
+        </p>
+        <div class="flex gap-2">
           <UButton
-            type="submit"
-            label="Sign in"
-            size="lg"
-            color="neutral"
-            class="rounded-none"
-            :loading="submitting"
-            :disabled="!token"
+            :to="next"
+            label="Continue"
           />
-        </form>
-      </div>
-    </div>
+          <UButton
+            label="Sign out"
+            color="neutral"
+            variant="outline"
+            @click="signOut"
+          />
+        </div>
+      </template>
+      <form
+        v-else
+        class="flex flex-col gap-4"
+        @submit.prevent="signIn"
+      >
+        <UFormField
+          label="Operator token"
+          :error="error || undefined"
+        >
+          <UInput
+            v-model="token"
+            type="password"
+            autocomplete="current-password"
+            class="w-full"
+            autofocus
+          />
+        </UFormField>
+        <UButton
+          type="submit"
+          label="Sign in"
+          block
+          :loading="submitting"
+          :disabled="!token"
+        />
+      </form>
+    </UPageCard>
   </UContainer>
 </template>

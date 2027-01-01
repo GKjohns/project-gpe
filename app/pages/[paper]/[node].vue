@@ -208,7 +208,7 @@ watch(() => [digest.value, selectedId.value] as const, ([d, id]) => {
           aria-label="Selected statement"
         >
           <div class="mb-4 flex items-center justify-between gap-3 border-b border-default pb-1.5">
-            <p class="eyebrow">
+            <p class="text-sm font-medium text-muted">
               Selected
             </p>
             <div class="flex items-center gap-2">
@@ -242,7 +242,7 @@ watch(() => [digest.value, selectedId.value] as const, ([d, id]) => {
           aria-label="Ask about this paper"
         >
           <div class="flex shrink-0 items-center justify-between gap-3 border-b border-default pb-1.5">
-            <p class="eyebrow">
+            <p class="text-sm font-medium text-muted">
               Ask about this paper
             </p>
             <div class="flex items-center gap-1">

@@ -74,51 +74,51 @@ useSeoMeta({
   >
     <div
       v-if="digest && main"
-      class="flex flex-1 max-lg:flex-col lg:gap-7"
+      class="flex flex-1 max-lg:flex-col lg:gap-12"
     >
       <div class="min-w-0 flex-1 pb-12">
         <section
           class="border-b border-default py-6 lg:py-8"
           data-proves
         >
-          <h2 class="eyebrow mb-3">
+          <h2 class="mb-2 text-sm font-semibold text-highlighted">
             What this paper proves
             <span
               v-if="proves.fallback"
-              class="font-normal tracking-normal normal-case"
+              class="font-normal text-muted"
             >, {{ catalog?.manuscript.abstract ? 'from the abstract' : 'the main theorem in plain English' }}</span>
           </h2>
           <NodeMathText
             :text="proves.text"
-            class="max-w-3xl font-serif text-xl/[1.5] text-highlighted sm:text-2xl/[1.45]"
+            class="max-w-3xl text-base/7 text-default"
           />
         </section>
 
         <section class="border-b border-default py-6 lg:py-8">
-          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
-            <h2 class="eyebrow">
+          <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 class="text-sm font-semibold text-highlighted">
               Main theorem
             </h2>
-            <span class="text-[13px] text-ref-pencil">
+            <span class="text-sm text-muted">
               {{ nodeTitle(main, lookup) }}<template v-if="main.paper_ref.page">, page {{ main.paper_ref.page }}</template>
             </span>
           </div>
           <NuxtLink
             :to="`/${slug}/${main.id}`"
-            class="text-lg font-semibold text-highlighted underline-offset-4 hover:text-primary hover:underline"
+            class="font-medium text-highlighted underline-offset-4 hover:underline"
             data-main-theorem
           >{{ main.name }}</NuxtLink>
           <NodeMathText
             :text="main.statement_plain"
-            class="mt-2 block max-w-3xl text-base/7 text-toned"
+            class="mt-1 block max-w-3xl text-sm/6 text-muted"
           />
-          <div class="mt-4 max-w-3xl overflow-x-auto overflow-y-hidden border-s border-line-pencil ps-4 text-[15px]/6 text-highlighted">
+          <div class="mt-4 max-w-3xl overflow-x-auto overflow-y-hidden rounded-md bg-muted px-4 py-3 text-sm/6 text-highlighted">
             <NodeMathText :text="main.statement_paper" />
           </div>
         </section>
 
         <section class="pt-6 lg:pt-8">
-          <h2 class="eyebrow">
+          <h2 class="text-sm font-semibold text-highlighted">
             What is new in it
           </h2>
           <ul
@@ -136,19 +136,19 @@ useSeoMeta({
                 data-novel
               >
                 <span class="min-w-0">
-                  <span class="block font-medium text-pretty text-highlighted underline-offset-4 group-hover:text-primary group-hover:underline">{{ n.name }}</span>
+                  <span class="block font-medium text-pretty text-highlighted underline-offset-4 group-hover:underline">{{ n.name }}</span>
                   <NodeMathText
                     :text="n.headline ?? n.statement_plain"
-                    class="mt-1 block max-w-3xl text-[15px]/6 text-toned"
+                    class="mt-1 block max-w-3xl text-sm/6 text-muted"
                   />
                 </span>
-                <span class="text-sm/6 text-ref-pencil md:text-right">{{ nodeShortRef(n, lookup) === n.name ? capitalize(n.kind) : nodeShortRef(n, lookup) }}</span>
+                <span class="text-sm/6 text-muted md:text-right">{{ nodeShortRef(n, lookup) === n.name ? capitalize(n.kind) : nodeShortRef(n, lookup) }}</span>
               </NuxtLink>
             </li>
           </ul>
           <p
             v-else
-            class="mt-3 text-[15px]/6 text-toned"
+            class="mt-3 text-sm/6 text-muted"
           >
             The map marks no step besides the main theorem as new.
           </p>
@@ -156,35 +156,19 @@ useSeoMeta({
       </div>
 
       <aside
-        class="shrink-0 border-default py-6 max-lg:border-t lg:w-72 lg:border-s lg:ps-5 lg:py-8 xl:w-[404px] xl:ps-7"
+        class="shrink-0 space-y-3 py-6 lg:w-72 lg:py-8 xl:w-88"
         aria-label="Ways to read this paper"
       >
-        <p class="eyebrow border-b border-default pb-2.5">
-          Ways in
-        </p>
-        <ul>
-          <li
-            v-for="w in ways"
-            :key="w.label"
-            class="border-b border-default"
-          >
-            <NuxtLink
-              :to="w.to"
-              class="group block py-4"
-              data-door
-            >
-              <span class="flex items-center justify-between gap-3 font-serif text-2xl/[1.2] text-highlighted group-hover:text-primary">
-                {{ w.label }}
-                <UIcon
-                  name="i-lucide-arrow-right"
-                  class="size-5 shrink-0 text-primary"
-                />
-              </span>
-              <span class="mt-1.5 block text-[15px]/6 text-toned">{{ w.about }}</span>
-            </NuxtLink>
-          </li>
-        </ul>
-        <p class="mt-4 text-[13px]/5 text-muted">
+        <UPageCard
+          v-for="w in ways"
+          :key="w.label"
+          :to="w.to"
+          :title="w.label"
+          :description="w.about"
+          :ui="{ container: 'p-4 sm:p-4' }"
+          data-door
+        />
+        <p class="text-xs/5 text-muted">
           The plain-English text is model-written and not machine-checked. The paper is the source of truth.
         </p>
       </aside>

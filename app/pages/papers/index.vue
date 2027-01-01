@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Every paper on the site, grouped by subject. `/papers#<discipline>` opens at a subject; `?focus=1` starts in the
-// search box (the site bar's link).
+// search box.
 import type { PublicPaperItem } from '#shared/api'
 
 const route = useRoute()
@@ -15,17 +15,10 @@ const loading = computed(() => status.value === 'idle' || status.value === 'pend
 
 const search = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const box = useTemplateRef<{ inputRef: HTMLInputElement | null }>('box')
-// The bar's link works from this page too, where nothing remounts.
+// A link here from this same page remounts nothing.
 watch(() => route.query.focus, f => f && box.value?.inputRef?.focus())
 
-const subjects = computed(() => {
-  const words = search.value.toLowerCase().split(/\s+/).filter(Boolean)
-  return papersBySubject((papers.value ?? []).filter((p) => {
-    const text = [p.title, p.headline, p.family?.title, p.family?.discipline].join(' ')
-    const hay = `${text} ${plainMath(text)}`.toLowerCase()
-    return words.every(w => hay.includes(w))
-  }))
-})
+const subjects = computed(() => papersBySubject(matchPapers(papers.value ?? [], search.value)))
 
 const description = 'OpenAI\'s machine-written math papers, by subject. Each one comes with its strategy, every statement in plain English, and the typeset paper.'
 useSeoMeta({
@@ -42,10 +35,10 @@ useSeoMeta({
   <UContainer class="pb-14">
     <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6 pt-10 pb-8 lg:pt-14">
       <div>
-        <h1 class="font-serif text-4xl/11 tracking-tight text-highlighted sm:text-5xl/14">
+        <h1 class="text-3xl font-semibold tracking-tight text-highlighted">
           Papers
         </h1>
-        <p class="mt-3 max-w-xl text-base/7 text-pretty text-toned">
+        <p class="mt-2 max-w-xl text-pretty text-muted">
           <template v-if="papers?.length">
             {{ papers.length }} {{ papers.length === 1 ? 'paper' : 'papers' }} from OpenAI's math collection, by subject.
           </template>
@@ -66,7 +59,7 @@ useSeoMeta({
 
     <div
       v-if="loading && !papers"
-      class="space-y-5 border-t border-inverted pt-5"
+      class="space-y-5 border-t border-default pt-5"
     >
       <USkeleton
         v-for="n in 6"
@@ -76,13 +69,13 @@ useSeoMeta({
     </div>
     <p
       v-else-if="error"
-      class="border-t border-inverted py-8 text-toned"
+      class="border-t border-default py-8 text-muted"
     >
       The list of papers did not load. Reload the page to try again.
     </p>
     <p
       v-else-if="!subjects.length"
-      class="border-t border-inverted py-8 text-toned"
+      class="border-t border-default py-8 text-muted"
     >
       No paper matches “{{ search.trim() }}”. <button
         type="button"
@@ -97,9 +90,9 @@ useSeoMeta({
       v-for="s in subjects"
       :id="s.slug"
       :key="s.slug"
-      class="grid scroll-mt-(--ui-header-height) gap-x-12 border-t border-inverted lg:grid-cols-[14rem_minmax(0,1fr)]"
+      class="grid scroll-mt-14 gap-x-12 border-t border-default lg:grid-cols-[14rem_minmax(0,1fr)]"
     >
-      <h2 class="pt-5 font-serif text-xl/7 tracking-tight text-balance text-highlighted">
+      <h2 class="pt-4 text-lg/6 font-semibold text-balance text-highlighted">
         {{ s.name }}
       </h2>
       <ul class="[&>li:last-child]:border-b-0">

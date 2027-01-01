@@ -187,16 +187,12 @@ useEventListener('keydown', (e: KeyboardEvent) => {
         :items="tools"
         :content="{ align: 'end' }"
       >
-        <button
-          type="button"
-          class="flex cursor-pointer items-center gap-1.5 underline-offset-4 hover:underline max-lg:py-3"
-        >
-          Reading tools
-          <UIcon
-            name="i-lucide-chevron-down"
-            class="size-4"
-          />
-        </button>
+        <UButton
+          label="Reading tools"
+          trailing-icon="i-lucide-chevron-down"
+          color="neutral"
+          variant="ghost"
+        />
       </UDropdownMenu>
     </template>
 
@@ -244,7 +240,7 @@ useEventListener('keydown', (e: KeyboardEvent) => {
                     v-for="(s, i) in trace.stops"
                     :key="i"
                     type="button"
-                    class="size-6 cursor-pointer rounded-full border border-line-pencil text-[13px] max-lg:size-11"
+                    class="size-6 cursor-pointer rounded-full border border-accented text-xs max-lg:size-11"
                     :class="selected === s.moveId ? 'bg-inverted text-inverted' : 'text-highlighted hover:border-primary'"
                     :aria-label="`Stop ${i + 1}: ${plainMath(s.note)}`"
                     :aria-pressed="selected === s.moveId"
@@ -299,7 +295,7 @@ useEventListener('keydown', (e: KeyboardEvent) => {
         </aside>
       </div>
 
-      <footer class="flex min-h-8 shrink-0 items-center justify-between gap-4 border-t border-default py-1 text-[13px] text-muted">
+      <footer class="flex min-h-8 shrink-0 items-center justify-between gap-4 border-t border-default py-1 text-xs text-muted">
         <button
           v-if="open"
           type="button"

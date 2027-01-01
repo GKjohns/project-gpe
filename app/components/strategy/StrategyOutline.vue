@@ -55,10 +55,10 @@ const name = (id: string) => {
         />
         <div
           v-if="row.move.detail && view.open.value === row.move.id"
-          class="mt-2 mb-3 rounded-sm border border-line-pencil/60 px-3 pt-1 pb-3"
+          class="mt-2 mb-3 rounded-sm border border-default px-3 pt-1 pb-3"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="px-1.5 text-[13px] text-muted">Inside {{ row.move.ref }}</span>
+            <span class="px-1.5 text-xs text-muted">Inside {{ row.move.ref }}</span>
             <UButton
               label="Collapse"
               icon="i-lucide-minus"
@@ -88,7 +88,7 @@ const name = (id: string) => {
         <section
           v-for="(b, n) in row.branches"
           :key="b.transition.id"
-          class="border-s border-line-pencil ps-3"
+          class="border-s border-accented ps-3"
         >
           <button
             type="button"
@@ -98,10 +98,10 @@ const name = (id: string) => {
             :data-step="b.transition.id"
             @click="view.select(b.transition.id, $event)"
           >
-            <span class="shrink-0 text-[13px]/6 font-semibold text-ref-pencil">Case {{ n + 1 }}</span>
+            <span class="shrink-0 text-xs/6 font-semibold text-muted">Case {{ n + 1 }}</span>
             <StrategyInline
               :text="b.transition.label"
-              class="text-[15px]/6"
+              class="text-sm/6"
             />
           </button>
           <StrategyOutline

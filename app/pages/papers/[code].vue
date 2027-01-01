@@ -43,21 +43,18 @@ useSeoMeta({
 <template>
   <UContainer class="pb-6">
     <!-- eslint-disable vue/no-v-html -- inlineMathHtml escapes the prose; only KaTeX markup is raw. -->
-    <header class="border-b border-default pt-2.5 pb-6 lg:pb-8">
-      <p class="eyebrow">
-        <NuxtLink
-          :to="`/papers#${f.disciplineSlug}`"
-          class="underline-offset-4 hover:underline"
-        >{{ f.discipline }}</NuxtLink>
-        <span class="px-2">/</span>Family {{ f.code }}
-      </p>
+    <header class="border-b border-default pt-8 pb-8">
+      <UBreadcrumb
+        :items="[{ label: f.discipline, to: `/papers#${f.disciplineSlug}` }, { label: `Family ${f.code}` }]"
+        :ui="{ link: 'font-normal' }"
+      />
       <h1
-        class="mt-1 max-w-5xl font-serif text-[26px]/8 tracking-tight text-pretty text-highlighted lg:text-3xl/9"
+        class="mt-2 max-w-4xl text-3xl font-semibold tracking-tight text-pretty text-highlighted"
         v-html="inlineMathHtml(indexProse(f.title))"
       />
       <NodeMathText
         :text="indexProse(f.description)"
-        class="mt-4 block max-w-3xl text-base/7 text-toned"
+        class="mt-3 block max-w-3xl text-base/7 text-muted"
       />
     </header>
 
@@ -68,37 +65,31 @@ useSeoMeta({
       data-manuscript
     >
       <div class="min-w-0">
-        <h2 class="max-w-3xl font-serif text-2xl/8 tracking-tight text-pretty">
+        <h2 class="max-w-3xl text-lg font-semibold text-pretty">
           <NuxtLink
             :to="`/${m.digest.slug}`"
-            class="text-highlighted underline-offset-4 hover:text-primary hover:underline"
+            class="text-highlighted underline-offset-4 hover:underline"
           ><span v-html="inlineMathHtml(m.title)" /></NuxtLink>
         </h2>
-        <p class="mt-1 text-sm/6 text-ref-pencil">
+        <p class="mt-1 text-sm/6 text-muted">
           {{ facts(m) }}
         </p>
-        <h3 class="eyebrow mt-6 mb-2">
+        <h3 class="mt-6 mb-1 text-sm font-semibold text-highlighted">
           Abstract
         </h3>
         <NodeMathText
           :text="indexProse(m.abstract)"
-          class="block max-w-3xl text-base/7 text-toned"
+          class="block max-w-3xl text-sm/6"
         />
       </div>
-      <ul class="self-start border-t border-default text-[15px]/6 text-highlighted">
-        <li class="border-b border-default">
-          <NuxtLink
-            :to="`/${m.digest.slug}`"
-            class="group flex items-center justify-between gap-3 py-3 font-serif text-2xl/[1.2] hover:text-primary"
-          >
-            Open the paper
-            <UIcon
-              name="i-lucide-arrow-right"
-              class="size-5 shrink-0 text-primary"
-            />
-          </NuxtLink>
-        </li>
-        <li
+      <div class="flex flex-col items-start gap-1 self-start">
+        <UButton
+          :to="`/${m.digest.slug}`"
+          label="Open the paper"
+          trailing-icon="i-lucide-arrow-right"
+          class="mb-2"
+        />
+        <UButton
           v-for="l in [
             { label: 'PDF on GitHub', to: m.pdfUrl },
             { label: 'LaTeX source', to: m.sourceUrl },
@@ -106,21 +97,15 @@ useSeoMeta({
             ...(f.reasoningTrace ? [{ label: 'OpenAI\'s reasoning trace (PDF)', to: f.reasoningTrace }] : [])
           ]"
           :key="l.label"
-          class="border-b border-default"
-        >
-          <NuxtLink
-            :to="l.to"
-            target="_blank"
-            class="flex items-center justify-between gap-3 py-2.5 underline-offset-4 hover:text-primary hover:underline"
-          >
-            {{ l.label }}
-            <UIcon
-              name="i-lucide-arrow-up-right"
-              class="size-4 shrink-0 text-ref-pencil"
-            />
-          </NuxtLink>
-        </li>
-      </ul>
+          :to="l.to"
+          :label="l.label"
+          target="_blank"
+          trailing-icon="i-lucide-arrow-up-right"
+          color="neutral"
+          variant="link"
+          class="px-0"
+        />
+      </div>
     </section>
   </UContainer>
 </template>

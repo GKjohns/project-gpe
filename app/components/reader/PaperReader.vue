@@ -518,7 +518,7 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
         icon="i-lucide-info"
         title="Showing arXiv's PDF"
         description="The source did not compile here, so statements are located by page rather than boxed; the tree still jumps to them."
-        class="shrink-0 rounded-none border-b border-default"
+        class="shrink-0 rounded-none"
         :ui="{ title: 'text-xs', description: 'text-xs' }"
         data-reader-arxiv
       />
@@ -575,6 +575,10 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
 <style>
 /* Overlays live inside PDF.js's page divs (not Vue-rendered), so these styles are global. Positions are in % of
    the page, so zoom never needs a redraw; PDF.js re-renders pages on zoom and `pagerendered` re-adds the layer. */
+/* The page is white paper in both color modes, so its marks are too. */
+[data-pm-reader] {
+  --pm-mark: var(--ui-color-neutral-900);
+}
 [data-pm-reader] .pdfViewer {
   padding-block: 0.75rem;
 }
@@ -595,31 +599,31 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
   transition: background-color 0.15s, box-shadow 0.15s;
 }
 .pm-box.is-hover {
-  background: color-mix(in oklab, var(--ui-primary) 7%, transparent);
+  background: color-mix(in oklab, var(--pm-mark) 7%, transparent);
 }
 .pm-box.part-statement.is-selected {
-  background: color-mix(in oklab, var(--ui-primary) 11%, transparent);
+  background: color-mix(in oklab, var(--pm-mark) 11%, transparent);
 }
 .pm-box.part-proof.is-selected {
-  background: color-mix(in oklab, var(--ui-primary) 4%, transparent);
+  background: color-mix(in oklab, var(--pm-mark) 4%, transparent);
 }
 .pm-box.pm-flash {
   animation: pm-flash 1.4s ease-out;
 }
 @keyframes pm-flash {
-  0% { background: color-mix(in oklab, var(--ui-primary) 28%, transparent); }
-  100% { background: color-mix(in oklab, var(--ui-primary) 11%, transparent); }
+  0% { background: color-mix(in oklab, var(--pm-mark) 28%, transparent); }
+  100% { background: color-mix(in oklab, var(--pm-mark) 11%, transparent); }
 }
 .pm-marker {
   position: absolute;
   pointer-events: auto;
   cursor: pointer;
   border-radius: 2px;
-  background: color-mix(in oklab, var(--ui-primary) 30%, transparent);
+  background: color-mix(in oklab, var(--pm-mark) 30%, transparent);
   transition: background-color 0.15s, transform 0.15s;
 }
 .pm-marker.is-claim {
-  background: color-mix(in oklab, var(--ui-primary) 16%, transparent);
+  background: color-mix(in oklab, var(--pm-mark) 16%, transparent);
 }
 /* A wider invisible hit area than the 4pt bar. */
 .pm-marker::before {
@@ -629,7 +633,7 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
 }
 .pm-marker:hover,
 .pm-marker.is-selected {
-  background: var(--ui-primary);
+  background: var(--pm-mark);
 }
 .pm-fig {
   position: absolute;
@@ -639,7 +643,7 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
 }
 .pm-fig:hover,
 .pm-fig.pm-flash {
-  outline-color: color-mix(in oklab, var(--ui-primary) 45%, transparent);
+  outline-color: color-mix(in oklab, var(--pm-mark) 45%, transparent);
 }
 .pm-fig-badge {
   position: absolute;
@@ -650,8 +654,8 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
   font: 500 11px/1.4 var(--font-sans, system-ui, sans-serif);
   padding: 1px 6px;
   border-radius: 9999px;
-  color: var(--ui-primary);
-  background: color-mix(in oklab, white 85%, var(--ui-primary));
+  color: var(--pm-mark);
+  background: color-mix(in oklab, white 85%, var(--pm-mark));
   opacity: 0.85;
 }
 .pm-fig-badge:hover {

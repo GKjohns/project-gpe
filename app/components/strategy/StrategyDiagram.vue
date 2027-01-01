@@ -81,7 +81,7 @@ watch(view.selected, reveal)
       <div
         v-for="m in layout.moves.filter(x => x.group)"
         :key="`frame-${m.id}`"
-        class="absolute rounded-sm border border-line-pencil/60"
+        class="absolute rounded-sm border border-default"
         :data-box="m.id"
         :style="{ left: `${m.x}px`, top: `${m.y}px`, width: `${m.w}px`, height: `${m.h}px` }"
       />
@@ -114,7 +114,7 @@ watch(view.selected, reveal)
           v-for="c in layout.connectors"
           :key="c.id"
           class="cursor-pointer fill-none transition-opacity motion-reduce:transition-none"
-          :class="[strong(c) ? 'stroke-primary' : 'stroke-line-pencil', dim(c.id) && 'opacity-45']"
+          :class="[strong(c) ? 'stroke-primary' : 'stroke-(--ui-text-dimmed)', dim(c.id) && 'opacity-45']"
           :stroke-width="strong(c) ? 2 : 1.2"
           :data-connector="c.id"
           @click="view.select(c.id)"
@@ -163,7 +163,7 @@ watch(view.selected, reveal)
                 class="text-base/6 font-semibold text-highlighted"
                 :class="view.selected.value === item.key && 'text-primary! underline decoration-2'"
               />
-              <span class="text-[13px] whitespace-nowrap text-ref-pencil">{{ moveOf(item.key)?.ref }}</span>
+              <span class="text-xs whitespace-nowrap text-muted">{{ moveOf(item.key)?.ref }}</span>
             </button>
             <UButton
               label="Collapse"
@@ -199,7 +199,7 @@ watch(view.selected, reveal)
             item.c.label.side ? '' : '-translate-x-1/2',
             transitionOf(item.key)!.kind === 'splits'
               ? 'text-base text-highlighted'
-              : transitionOf(item.key)!.matches ? 'border-b border-primary text-sm font-semibold text-primary' : 'text-[13px] text-ref-pencil',
+              : transitionOf(item.key)!.matches ? 'border-b border-primary text-sm font-semibold text-primary' : 'text-xs text-muted',
             strong(item.c) && 'text-primary!',
             active(item.c) && (transitionOf(item.key)!.matches ? 'border-b-2' : 'font-semibold underline decoration-2'),
             dim(item.key) && 'opacity-70'

@@ -61,7 +61,7 @@ const label = computed(() => [
       /><StrategyInline :text="move.title" /></span>
       <span
         v-if="(move.ref && !understood) || novel || stops || stopped"
-        class="flex items-baseline gap-1.5 text-[13px]/4 whitespace-nowrap text-ref-pencil"
+        class="flex items-baseline gap-1.5 text-xs/4 whitespace-nowrap text-muted"
       >
         <template v-if="move.ref && !understood">{{ stacked && !inner ? longRef(move.ref) : move.ref }}</template>
         <b

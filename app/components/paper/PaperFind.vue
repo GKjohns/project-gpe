@@ -30,20 +30,23 @@ const fuse = { fuseOptions: { threshold: 0, tokenize: /[\p{L}\p{N}][\p{L}\p{N}.]
 </script>
 
 <template>
-  <button
-    type="button"
-    class="flex cursor-pointer items-center gap-1.5 underline-offset-4 hover:underline max-lg:py-3"
+  <UButton
+    icon="i-lucide-search"
     aria-label="Find a statement"
+    color="neutral"
+    variant="ghost"
     data-find
     @click="open = true"
   >
-    Find<span class="-ms-0.5 max-md:hidden">a statement</span>
-    <UKbd
-      value="⌘K"
-      size="sm"
-      class="max-lg:hidden"
-    />
-  </button>
+    Find<span class="-ms-0.5 max-sm:hidden">a statement</span>
+    <template #trailing>
+      <UKbd
+        value="⌘K"
+        size="sm"
+        class="max-lg:hidden"
+      />
+    </template>
+  </UButton>
   <UDashboardSearch
     v-model:open="open"
     :groups="groups"

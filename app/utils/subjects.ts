@@ -16,3 +16,13 @@ export function papersBySubject(papers: PublicPaperItem[]): Subject[] {
   }
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
+
+/** The papers whose title, headline or subject contains every word of the query, in the order given. */
+export function matchPapers(papers: PublicPaperItem[], query: string): PublicPaperItem[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  return papers.filter((p) => {
+    const text = [p.title, p.headline, p.family?.title, p.family?.discipline].join(' ')
+    const hay = `${text} ${plainMath(text)}`.toLowerCase()
+    return words.every(w => hay.includes(w))
+  })
+}

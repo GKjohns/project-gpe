@@ -18,25 +18,33 @@ defineEmits<{ ask: [] }>()
 
 <template>
   <div>
-    <UContainer
+    <div
       class="flex flex-col"
       :class="fill === 'lg' ? 'min-h-dvh lg:h-dvh lg:overflow-hidden' : fill ? 'h-dvh overflow-hidden' : 'min-h-dvh'"
-      data-paper-shell
     >
-      <PaperMasthead
-        :slug="slug"
-        :active="active"
-        :node-id="nodeId"
-        :chat-open="chatOpen"
-        :fill="fill === true"
-        @ask="$emit('ask')"
+      <SiteHeader
+        shortcut="meta_shift_k"
+        class="shrink-0"
+      />
+      <UContainer
+        class="flex min-h-0 w-full flex-1 flex-col"
+        data-paper-shell
       >
-        <template #tools>
-          <slot name="tools" />
-        </template>
-      </PaperMasthead>
-      <slot />
-    </UContainer>
+        <PaperMasthead
+          :slug="slug"
+          :active="active"
+          :node-id="nodeId"
+          :chat-open="chatOpen"
+          :fill="fill === true"
+          @ask="$emit('ask')"
+        >
+          <template #tools>
+            <slot name="tools" />
+          </template>
+        </PaperMasthead>
+        <slot />
+      </UContainer>
+    </div>
     <SiteFooter v-if="!fill" />
   </div>
 </template>

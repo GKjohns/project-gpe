@@ -10,15 +10,15 @@ const stop = computed(() => props.trace.stops[i.value])
 <template>
   <section
     v-if="stop"
-    class="mb-4 flex flex-col gap-1.5 border-s-2 border-line-pencil ps-3 text-sm"
+    class="mb-4 flex flex-col gap-1.5 border-s-2 border-accented ps-3 text-sm"
     data-strategy-stop
   >
-    <h3 class="text-[13px] font-semibold text-ref-pencil">
+    <h3 class="text-xs font-semibold text-muted">
       {{ trace.name }} · stop {{ i + 1 }} of {{ trace.stops.length }}
     </h3>
     <NodeMathText
       :text="stop.note"
-      class="text-[15px]/6 text-highlighted"
+      class="text-sm/6 text-highlighted"
     />
     <StrategyEvidence
       :evidence="stop.evidence"
