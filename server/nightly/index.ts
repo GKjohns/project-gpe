@@ -8,6 +8,7 @@ import type { NightlyOptions } from '#shared/schemas'
 import type { NightlyGate, NightlyMeta } from '#shared/types'
 import { DROPPED_MAX, enqueueNew, isScored, loadQueue, paperDirs, saveQueue, settleQueue } from '../catalog/queue'
 import type { NightlyQueue, QueueDropped } from '../catalog/queue'
+import { sourceUrl } from '../catalog/query'
 import { syncCatalog } from '../catalog/sync'
 import { runnerMode } from '../utils/dispatch'
 import { familyRow, manuscriptRow } from '../utils/rows'
@@ -30,7 +31,6 @@ export const EXPECTED_DIGEST_SAMPLE = 5
 /** How many ranked entries the nightly response lists. */
 export const CANDIDATES_MAX = 20
 export const GONE_REASON = 'no longer in the catalog'
-const SOURCE_URL = (dir: string) => `https://github.com/openai/math/tree/main/preprints/${dir}/build`
 const ACTIVE = ['queued', 'running', 'waiting_review']
 const cents = (n: number) => Math.round(n * 100) / 100
 
@@ -284,7 +284,7 @@ async function startNightlyDigest(input: ScoreInput, o: { score: number, reason:
         title: input.title.slice(0, 300),
         slug,
         sourceKind: 'github',
-        ref: SOURCE_URL(input.dir),
+        ref: sourceUrl(input.dir),
         profile: 'careful',
         method: 'pipeline',
         budgetUsd: o.budgetUsd,

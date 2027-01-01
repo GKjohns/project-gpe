@@ -2,6 +2,7 @@
 // on relative imports (unit-tested without Nitro). Formats: docs/20261101_openai_explorer/
 // implementation_plan.md § Data model. Anything that doesn't fit is reported, never guessed at.
 
+/** `dir` is the manuscript's path under preprints/ without the PDF: one segment, or more for a series kept in one directory (`The-arithmetic-tensor-curve-December-30-2026/VII`). It is the manuscript's key everywhere. */
 export interface IndexManuscript { dir: string, pdfFile: string, title: string, abstract: string }
 export interface IndexFamily { number: number, title: string, description: string, members: IndexManuscript[] }
 export interface OverviewEntry { number: number, discipline: string, dirs: string[] }
@@ -31,7 +32,9 @@ export function normalizeIndexText(s: string): string {
 // carries no content, so any run of empty `<a name|id="…"></a>` anchors at the start of a cell is skipped.
 const LEADING_ANCHORS = /^(?:<a\s+(?:name|id)=(?:"[^"]*"|'[^']*')\s*>\s*<\/a>\s*)+/i
 const FAMILY_CELL = /^\*\*(\d{3})\. (.+?)\*\*\s*(.*)$/s
-const MEMBER_CELL = /^&emsp;\[(.+?)\]\(preprints\/([^/]+)\/([^)]+)\)\s*(.*)$/s
+const MEMBER_CELL = /^&emsp;\[(.+?)\]\(preprints\/(\S+)\/([^/)]+)\)\s*(.*)$/s
+// A paragraph of nothing but links joined by `·` (family 389's reading guide): navigation, not description.
+const LINKS_ONLY = /^(?:\*{0,2}\[[^\]]+\]\([^)\s]+\)\*{0,2}(?:\s*·\s*)?)+$/
 
 /** CONTENTS.md: a bold `NNN. Title.` cell (after any empty leading anchors) starts a family; each `&emsp;[title](preprints/<dir>/<pdf>)` cell after it is a member. */
 export function parseContents(md: string): { families: IndexFamily[], errors: string[] } {
@@ -45,7 +48,7 @@ export function parseContents(md: string): { families: IndexFamily[], errors: st
       families.push({
         number: Number(fam[1]),
         title: normalizeIndexText(fam[2]!).replace(/\.$/, ''),
-        description: normalizeIndexText(fam[3]!),
+        description: normalizeIndexText(fam[3]!).split('\n\n').filter(p => !LINKS_ONLY.test(p)).join('\n\n'),
         members: []
       })
     } else if (mem && families.length) {
@@ -57,22 +60,26 @@ export function parseContents(md: string): { families: IndexFamily[], errors: st
   return { families, errors }
 }
 
-const HREF_DIR = /\\href\{https:\/\/github\.com\/openai\/math\/blob\/main\/preprints\/([^/}]+)\/[^}]+\}/g
+const HREF_DIR = /\\href\{https:\/\/github\.com\/openai\/math\/blob\/main\/preprints\/([^}]+)\/[^/}]+\}/g
 
-/** overview.tex: `\cataloguesection{<Discipline>}` sets the discipline for the `\resultentry{NNN}…` lines after it. */
+/** overview.tex: `\cataloguesection{<Discipline>}` sets the discipline for the `\resultentry{NNN}…` entries after it. An entry's links may run over several lines; a series' `guide/` is not a manuscript. */
 export function parseOverview(tex: string): OverviewEntry[] {
   const entries: OverviewEntry[] = []
   let discipline = ''
+  let open: OverviewEntry | undefined
   for (const line of tex.split('\n')) {
     const section = /^\\cataloguesection\{([^}]+)\}/.exec(line)
     if (section) {
       discipline = section[1]!.trim()
+      open = undefined
       continue
     }
     const entry = /^\\resultentry\{(\d{3})\}/.exec(line)
     if (entry) {
-      entries.push({ number: Number(entry[1]), discipline, dirs: [...line.matchAll(HREF_DIR)].map(m => m[1]!) })
+      open = { number: Number(entry[1]), discipline, dirs: [] }
+      entries.push(open)
     }
+    open?.dirs.push(...[...line.matchAll(HREF_DIR)].map(m => m[1]!).filter(d => !d.endsWith('/guide')))
   }
   return entries
 }
@@ -82,7 +89,7 @@ export function parseLeanDirs(yaml: string): Set<string> {
   const start = yaml.search(/^sources:/m)
   const end = yaml.search(/^related_formalizations:/m)
   const block = start < 0 ? '' : yaml.slice(start, end > start ? end : undefined)
-  return new Set([...block.matchAll(/^\s*-?\s*id:\s*["']?\.\.\/preprints\/([^/\s"']+)\//gm)].map(m => m[1]!))
+  return new Set([...block.matchAll(/^\s*-?\s*id:\s*["']?\.\.\/preprints\/([^\s"']+)\/[^/\s"']+/gm)].map(m => m[1]!))
 }
 
 /** README.md's reasoning-trace table: family number → 'reasoning_traces/<file>.pdf'. */
@@ -92,9 +99,9 @@ export function parseReasoningTraces(md: string): Map<number, string> {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
-/** 'The-…-October-25-2026' → '2026-10-25'; null when the dir carries no date. */
+/** 'The-…-October-25-2026' (or a manuscript inside it, '…-2026/VII') → '2026-10-25'; null when the dir carries no date. */
 export function publishedOnFromDir(dir: string): string | null {
-  const m = /-([A-Z][a-z]+)-(\d{1,2})-(\d{4})$/.exec(dir)
+  const m = /-([A-Z][a-z]+)-(\d{1,2})-(\d{4})(?:\/|$)/.exec(dir)
   const month = m ? MONTHS.indexOf(m[1]!) + 1 : 0
   return m && month ? `${m[3]}-${String(month).padStart(2, '0')}-${m[2]!.padStart(2, '0')}` : null
 }

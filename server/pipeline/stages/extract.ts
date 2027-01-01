@@ -27,8 +27,8 @@ export function statementNodes(skeleton: Skeleton): ProofNode[] {
   const ids = statementIds(skeleton.statements)
   return skeleton.statements.map(s => ({
     id: ids.get(s.label)!,
-    name: s.title ?? `${s.env.replace(/\*$/, '').replace(/^./, c => c.toUpperCase())} ${s.number ?? s.label}`,
-    kind: envKind(s.env),
+    name: s.title ?? `${(s.printed ?? s.env).replace(/\*$/, '').replace(/^./, c => c.toUpperCase())} ${s.number ?? s.label}`,
+    kind: envKind(s.env, s.printed),
     statement_paper: s.body.trim(),
     statement_plain: '',
     explanation: '',

@@ -9,6 +9,7 @@ export interface Skeleton {
   statements: {
     label: string
     env: string
+    printed?: string // what \newtheorem prints for it, when that isn't the environment's name: principal → 'Theorem'
     title?: string
     number?: string // best-effort display number ('3.4', 'A.2') from emulated \newtheorem counters
     sectionId: string

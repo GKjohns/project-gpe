@@ -7,7 +7,7 @@ import * as h3 from 'h3' // the root h3 is pinned to Nitro's v1 (package.json)
 import { familyCode, disciplineSlug } from '../shared/catalog'
 import { FLAGSHIP } from '../shared/flagship'
 import { normalizeIndexText, parseContents, parseLeanDirs, parseOverview, parseReasoningTraces, publishedOnFromDir, validateCatalog } from '../server/catalog/parse'
-import { CatalogInvalidError, syncCatalog } from '../server/catalog/sync'
+import { CatalogInvalidError, manuscriptDirFor, syncCatalog } from '../server/catalog/sync'
 import { toyDigest } from '../server/fixtures/toy-digest'
 import { invalidateCatalog, listPublicPaperItems, loadCatalog } from '../server/utils/agentApi'
 import type { AgentRequestEntry } from '../server/utils/agentLog'
@@ -15,7 +15,7 @@ import { logAgentRequest, setAgentLogSink } from '../server/utils/agentLog'
 import { setSupabase } from '../server/utils/supabase'
 import { createFakeSupabase } from './helpers/fakeSupabase'
 import { familyRow, manuscriptRow } from '../server/utils/rows'
-import { buildCatalog, catalogStats, disciplineList, familyDetail, queryFamilies } from '../server/catalog/query'
+import { buildCatalog, catalogStats, disciplineList, familyDetail, queryFamilies, sourceUrl } from '../server/catalog/query'
 
 // Finished = has a strategy; here only the stable-coordinate manuscript does.
 vi.mock('#shared/strategies', () => ({ hasStrategy: (dir: string | null) => dir === 'A-stable-coordinate-that-is-not-a-coordinate-in-four-variables-October-5-2026', loadStrategy: async () => null }))
@@ -199,6 +199,62 @@ describe('sync', () => {
     expect(items.map(p => p.slug)).toEqual(['noncoordinate'])
     expect(items[0]).toMatchObject({ family: { number: 49, code: '049', disciplineSlug: 'algebraic-and-complex-geometry' }, hasLean: true, counts: { nodes: toyDigest.nodes.length } })
     expect(items[0]).not.toHaveProperty('run')
+  })
+})
+
+describe('a series of manuscripts nested in one directory (family 389, upstream Dec 31, 2026)', () => {
+  const SERIES = 'The-arithmetic-tensor-curve-December-30-2026'
+  const CAT0 = 'Sharp-fillings-in-CAT(0)-spaces-October-2-2026'
+  const cell = (body: string) => `<tbody><tr>\n<td>\n\n${body}\n\n</td>\n</tr></tbody>\n`
+  const href = (path: string) => `\\href{https://github.com/openai/math/blob/main/preprints/${path}}{x}`
+  const md = [
+    `<a name="family-389"></a>**389. The arithmetic tensor curve.** A curve. ([Lean](lean/docs/389.md))\n\n[**Reading guide (PDF)**](preprints/${SERIES}/guide/guide.pdf) · [Table of papers and sources](preprints/${SERIES}/guide/README.md)`,
+    `&emsp;[VII.A. Lattices](preprints/${SERIES}/VII.A/paper.pdf)\n\nAbstract A (see [VII](preprints/${SERIES}/VII/paper.pdf)).`,
+    `&emsp;[VII. The conjecture](preprints/${SERIES}/VII/paper.pdf)\n\nAbstract.`,
+    '**390. A flat family.** D.',
+    `&emsp;[Fillings in CAT(0) spaces](preprints/${CAT0}/paper.pdf)\n\nAbstract.`
+  ].map(cell).join('')
+  // The series' entry runs over several lines, and links its guide too.
+  const tex = [
+    '\\cataloguesection{Number theory}{2}',
+    '\\resultentry{389}{The arithmetic tensor curve}{A curve.}{%',
+    `${href(`${SERIES}/guide/guide.pdf`)}\\enspace${href(`${SERIES}/guide/README.md`)}\\par`,
+    `${href(`${SERIES}/VII.A/paper.pdf`)}\\allowbreak%`,
+    `${href(`${SERIES}/VII/paper.pdf`)}\\par`,
+    '}',
+    `\\resultentry{390}{A flat family}{D.}{${href(`${CAT0}/paper.pdf`)}}`
+  ].join('\n')
+  const yaml = `sources:\n  - title: VII\n    id: ../preprints/${SERIES}/VII/paper.pdf\n  - title: flat\n    id: ../preprints/${CAT0}/paper.pdf\nrelated_formalizations:\n`
+
+  it('keys each manuscript by its nested path, and leaves one-segment keys alone', () => {
+    const c = parseContents(md)
+    expect(c.errors).toEqual([])
+    expect(c.families.map(f => f.members.map(m => [m.dir, m.pdfFile]))).toEqual([
+      [[`${SERIES}/VII.A`, 'paper.pdf'], [`${SERIES}/VII`, 'paper.pdf']],
+      [[CAT0, 'paper.pdf']]
+    ])
+    expect(c.families[0]!.description).toBe('A curve. ([Lean](https://github.com/openai/math/blob/main/lean/docs/389.md))')
+    expect(parseOverview(tex).map(e => e.dirs)).toEqual([[`${SERIES}/VII.A`, `${SERIES}/VII`], [CAT0]])
+    expect(validateCatalog(c, parseOverview(tex))).toEqual({ ok: true, problems: [] })
+    expect([...parseLeanDirs(yaml)]).toEqual([`${SERIES}/VII`, CAT0])
+    expect(publishedOnFromDir(`${SERIES}/VII.A`)).toBe('2026-12-30')
+  })
+
+  it('points at the nested source directory, which has no build/', () => {
+    expect(sourceUrl(`${SERIES}/VII`)).toBe(`https://github.com/openai/math/tree/main/preprints/${SERIES}/VII`)
+    expect(sourceUrl(NONCOORD)).toBe(`https://github.com/openai/math/tree/main/preprints/${NONCOORD}/build`)
+  })
+
+  it('syncs one row each and links papers to the manuscript their source names', async () => {
+    const paper = (slug: string, dir: string) => ({ id: randomUUID(), slug, title: slug, authors: [], source_kind: 'github', source_ref: sourceUrl(dir), public: false, manuscript_dir: null, digest: null })
+    const fake = createFakeSupabase({ papers: [paper('vii', `${SERIES}/VII`), paper('series', SERIES), paper('flat', CAT0)] })
+    setSupabase(fake.client)
+    const report = await syncCatalog({ fetchImpl: fakeFetch({ 'CONTENTS.md': md, 'overview.tex': tex, 'lean/formalization.yaml': yaml }) })
+    expect(report).toMatchObject({ families: 2, manuscripts: 3, leanManuscripts: 2, linked: ['flat', 'vii'], warnings: [] })
+    expect(fake.tables.papers!.map(p => p.manuscript_dir)).toEqual([`${SERIES}/VII`, null, CAT0])
+    expect(await manuscriptDirFor(`https://github.com/openai/math/blob/main/preprints/${SERIES}/VII.A/paper.tex`)).toBe(`${SERIES}/VII.A`)
+    expect(await manuscriptDirFor(sourceUrl(CAT0))).toBe(CAT0)
+    expect(await manuscriptDirFor(`https://github.com/openai/math/tree/main/preprints/${SERIES}`)).toBeNull()
   })
 })
 

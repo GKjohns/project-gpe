@@ -40,10 +40,10 @@ const KINDS: [RegExp, NodeKind][] = [
   [/^(remark|rem|note|example)/, 'remark']
 ]
 
-/** Environment name → NodeKind; `\newtheorem` aliases ('thm', 'lem*') by prefix, unknown → lemma. */
-export function envKind(env: string): NodeKind {
-  const e = env.toLowerCase().replace(/\*$/, '')
-  return KINDS.find(([re]) => re.test(e))?.[1] ?? 'lemma'
+/** Environment name → NodeKind; `\newtheorem` aliases ('thm', 'lem*') by prefix ('namedtheorem' as 'theorem'), else by the name it prints, else lemma. */
+export function envKind(env: string, printed = ''): NodeKind {
+  const kind = (name: string) => KINDS.find(([re]) => re.test(name.toLowerCase().replace(/\*$/, '').replace(/^named/, '')))?.[1]
+  return kind(env) ?? kind(printed) ?? 'lemma'
 }
 
 export type SourceLines = Map<string, string[]>

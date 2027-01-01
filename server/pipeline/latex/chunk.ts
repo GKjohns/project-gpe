@@ -84,6 +84,7 @@ export function flatten(files: SourceFile[], mainFile: string, warnings: string[
     throw new Error(`main file ${mainFile} is not in the source`)
   }
   visit(main, [main.path])
+  expandWrappers(lines)
 
   const starts: number[] = []
   let offset = 0
@@ -92,6 +93,52 @@ export function flatten(files: SourceFile[], mainFile: string, warnings: string[
     offset += l.text.length + 1
   }
   return { text: lines.map(l => l.text).join('\n'), starts, locs: lines.map(l => l.loc) }
+}
+
+/** `n` brace groups on one line, each captured, with one level of braces inside. */
+const groups = (n: number) => String.raw`\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}`.repeat(n)
+
+/**
+ * Papers wrap the standard commands: `\newcommand\Block[2]{\section{#2}\label{sec:#1}…}`, or `\newenvironment{namedtheorem}[1]`
+ * around a theorem. A heading wrapper becomes the heading (and labels) it stands for, and a wrapped theorem's argument
+ * its title, in place, so every line keeps its number and every parser after this sees plain LaTeX.
+ */
+function expandWrappers(lines: { text: string }[]) {
+  const all = lines.map(l => l.text).join('\n')
+  const begin = /\\begin\s*\{document\}/.exec(all)
+  const preamble = begin ? all.slice(0, begin.index) : ''
+  const edits: [RegExp, (...args: string[]) => string][] = []
+  const re = /\\newcommand\*?\s*\{?\s*\\([A-Za-z]+)\s*\}?\s*\[(\d)\]\s*(?=\{)/g
+  for (let m = re.exec(preamble); m; m = re.exec(preamble)) {
+    const body = readGroup(preamble, m.index + m[0].length, '{')?.inner ?? ''
+    const heading = /\\(?:sub){0,2}section\*?\s*\{[^{}]*#\d[^{}]*\}/.exec(body)?.[0]
+    if (heading) {
+      const plain = heading + [...body.matchAll(/\\label\s*\{[^{}]*\}/g)].map(l => l[0]).join('')
+      edits.push([new RegExp(`\\\\${m[1]}(?![A-Za-z])${groups(Number(m[2]))}`, 'g'), (_, ...args) => plain.replace(/#(\d)/g, (_, k) => args[Number(k) - 1] ?? '')])
+    }
+  }
+  for (const name of wrappedTheorems(preamble).keys()) {
+    edits.push([new RegExp(`(\\\\begin\\s*\\{${name}\\})${groups(1)}`, 'g'), (_, open, title) => `${open}[{${title}}]`])
+  }
+  for (const line of edits.length ? lines : []) {
+    for (const [find, put] of edits) {
+      line.text = line.text.replace(find, put)
+    }
+  }
+}
+
+/** `\newenvironment{name}[1]{…\begin{env}}{…}` → name: env. */
+function wrappedTheorems(preamble: string): Map<string, string> {
+  const out = new Map<string, string>()
+  const theorems = new Set([...preamble.matchAll(/\\newtheorem\*?\s*\{([^}]+)\}/g)].map(m => m[1]!.trim()))
+  const re = /\\newenvironment\s*\{([A-Za-z]+)\}\s*\[1\]\s*(?=\{)/g
+  for (let m = re.exec(preamble); m; m = re.exec(preamble)) {
+    const inner = /\\begin\s*\{([^}]+)\}\s*$/.exec(readGroup(preamble, m.index + m[0].length, '{')?.inner ?? '')?.[1]?.trim()
+    if (inner && theorems.has(inner)) {
+      out.set(m[1]!, inner)
+    }
+  }
+  return out
 }
 
 export function locator(flat: Flat) {
@@ -238,30 +285,41 @@ export function parseMacros(source: string): Record<string, string> {
   return macros
 }
 
-interface EnvDef { counter?: string, numbered: boolean }
-interface CounterDef { within?: 'section' | 'subsection' | 'subsubsection' }
+interface EnvDef { counter?: string, numbered: boolean, printed?: string }
+interface CounterDef { within?: 'section' | 'subsection' | 'subsubsection', letters?: boolean }
 
 export function parseTheoremEnvs(preamble: string) {
   const envs = new Map<string, EnvDef>()
   const counters = new Map<string, CounterDef>()
-  const re = /\\newtheorem(\*?)\s*\{([^}]+)\}\s*(?:\[([^\]]+)\])?\s*\{[^}]*\}\s*(?:\[([^\]]+)\])?/g
+  const re = /\\newtheorem(\*?)\s*\{([^}]+)\}\s*(?:\[([^\]]+)\])?\s*\{([^}]*)\}\s*(?:\[([^\]]+)\])?/g
   let m = re.exec(preamble)
   while (m) {
-    const [, star, name, shared, within] = m
+    const [, star, name, shared, title, within] = m
+    const printed = /^[A-Za-z ]+$/.test(title!) ? title!.trim() : undefined
     if (star) {
-      envs.set(name!.trim(), { numbered: false })
+      envs.set(name!.trim(), { numbered: false, printed })
     } else if (shared) {
-      envs.set(name!.trim(), { counter: shared.trim(), numbered: true })
+      envs.set(name!.trim(), { counter: shared.trim(), numbered: true, printed })
     } else {
-      envs.set(name!.trim(), { counter: name!.trim(), numbered: true })
+      envs.set(name!.trim(), { counter: name!.trim(), numbered: true, printed })
       counters.set(name!.trim(), { within: within?.trim() as CounterDef['within'] })
     }
     m = re.exec(preamble)
+  }
+  for (const [name, inner] of wrappedTheorems(preamble)) {
+    envs.set(name, envs.get(inner)!)
   }
   const nw = /\\numberwithin\s*\{([^}]+)\}\s*\{([^}]+)\}/g
   for (let n = nw.exec(preamble); n; n = nw.exec(preamble)) {
     if (counters.has(n[1]!.trim())) {
       counters.set(n[1]!.trim(), { within: n[2]!.trim() as CounterDef['within'] })
+    }
+  }
+  // \renewcommand{\theprincipal}{\Alph{principal}}: Theorem A, B.
+  for (const m of preamble.matchAll(/\\renewcommand\s*\{?\\the([A-Za-z]+)\}?\s*\{\\Alph\s*\{\1\}\}/g)) {
+    const def = counters.get(m[1]!)
+    if (def && !def.within) {
+      def.letters = true
     }
   }
   return { envs, counters }
@@ -399,9 +457,9 @@ export function chunkLatex(files: SourceFile[], opts: { mainFile?: string, envs?
     if (def?.numbered && def.counter) {
       const value = (counterValues.get(def.counter) ?? 0) + 1
       counterValues.set(def.counter, value)
-      const within = counters.get(def.counter)?.within
+      const { within, letters } = counters.get(def.counter) ?? {}
       const level = within ? SECTION_LEVEL[within]! : 0
-      number = level && secNums[0] ? `${sectionNumber(level)}.${value}` : String(value)
+      number = level && secNums[0] ? `${sectionNumber(level)}.${value}` : letters ? letter(value) : String(value)
     }
 
     let label = topLevelLabel(body)
@@ -415,6 +473,7 @@ export function chunkLatex(files: SourceFile[], opts: { mainFile?: string, envs?
     statements.push({
       label,
       env,
+      ...(def?.printed && def.printed.toLowerCase() !== env.toLowerCase() ? { printed: def.printed } : {}),
       ...(opt ? { title: cleanTitle(opt.inner) } : {}),
       ...(number ? { number } : {}),
       sectionId,

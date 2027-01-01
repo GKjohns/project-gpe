@@ -246,12 +246,37 @@ export function automaticChecks(nodes: ProofNode[], skeleton: Skeleton, outline:
   return out.length ? out : ['None.']
 }
 
+/** Past this much LaTeX (about 700k tokens) the whole source no longer fits the model beside its reasoning. */
+export const WHOLE_SOURCE_CHARS = 1_500_000
+const AROUND_SPAN = 12
+
+/** The stretches a critique is about, with a little context: every statement, its proof, and every claim. */
+function excerpts(file: string, lines: number, skeleton: Skeleton, outline: Outline, src: ReturnType<typeof sourceLines>): string {
+  const spans = [...skeleton.statements.flatMap(s => s.proof ? [s, s.proof] : [s]), ...outline.claims.map(c => c.span)]
+    .filter(s => s.file === file)
+    .map(s => [Math.max(1, s.startLine - AROUND_SPAN), Math.min(lines, s.endLine + AROUND_SPAN)] as [number, number])
+    .sort((a, b) => a[0] - b[0])
+  const merged: [number, number][] = []
+  for (const [from, to] of spans) {
+    const last = merged.at(-1)
+    if (last && from <= last[1] + 1) {
+      last[1] = Math.max(last[1], to)
+    } else {
+      merged.push([from, to])
+    }
+  }
+  return merged.map(([from, to]) => sliceLines(src, file, from, to, true)).join('\n[… lines left out …]\n')
+}
+
 export function critiquePrompt(nodes: ProofNode[], skeleton: Skeleton, outline: Outline, src: ReturnType<typeof sourceLines>): string {
-  const files = skeleton.files
-    .filter(f => /\.tex$/i.test(f.path))
-    .map(f => `### File: ${f.path}\n\n${sliceLines(src, f.path, 1, f.lines, true)}`)
+  const tex = skeleton.files.filter(f => /\.tex$/i.test(f.path))
+  const size = tex.reduce((n, f) => n + sliceLines(src, f.path, 1, f.lines).length, 0)
+  const whole = size <= WHOLE_SOURCE_CHARS
+  const files = tex.map(f => `### File: ${f.path}\n\n${whole ? sliceLines(src, f.path, 1, f.lines, true) : excerpts(f.path, f.lines, skeleton, outline, src)}`)
   return [
-    '# Full LaTeX source (line-numbered)',
+    whole
+      ? '# Full LaTeX source (line-numbered)'
+      : '# LaTeX source (line-numbered; too long to give whole, so only the statements, proofs and claims, with the lines around them. Do not infer anything from what is left out.)',
     '',
     ...files,
     '',

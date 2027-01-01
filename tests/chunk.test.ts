@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chunkLatex, parseMacros, stripComment } from '../server/pipeline/latex/chunk'
+import { envKind } from '../server/pipeline/nodes'
 import { detectMainFile } from '../server/pipeline/sources/main'
 import { ensureEthFixture, readFixtureDir } from './fixtures/fetch-fixtures'
 
@@ -118,6 +119,47 @@ describe('chunker: a section titled "Proof of Lemma \\ref{x}" is x\'s proof (Spr
     expect(st('lem:a').proof).toMatchObject({ startLine: 8, endLine: 12 })
     expect(st('lem:c').proof?.startLine).toBe(11)
     expect(s.refs.map(r => `${r.fromLabel}>${r.toLabel}`).sort()).toEqual(['lem:a>lem:c', 'lem:b>lem:a', 'lem:c>lem:b'])
+  })
+})
+
+describe('chunker: headings and theorems behind the paper\'s own commands', () => {
+  const { skeleton: s } = chunkLatex([{ path: 'main.tex', content: String.raw`\documentclass{article}
+\newcommand\Block[2]{\section{#2}\label{sec:#1}\markboth{\thesection. #2}{}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem*{mainnamed}{\currentname}
+\newenvironment{namedtheorem}[1]{\setnamed{#1}\begin{mainnamed}}{\end{mainnamed}}
+\begin{document}
+\Block{1}{First}
+\begin{namedtheorem}{Theorem A (Support)}\label{A}
+x
+\end{namedtheorem}
+\Block{K}{The $L^{2}$ bound}
+\begin{theorem}\label{t}
+y
+\end{theorem}
+\end{document}` }])
+
+  it('reads the sections, numbers and names the PDF prints', () => {
+    expect(s.sections.map(x => [x.id, x.title, x.line])).toEqual([['1', 'First', 7], ['2', 'The $L^{2}$ bound', 11]])
+    expect(s.statements.map(x => [x.label, x.number, x.sectionId, x.startLine])).toEqual([['A', undefined, '1', 8], ['t', '2.1', '2', 12]])
+    expect(s.statements[0]!.title).toContain('Theorem A (Support)')
+  })
+})
+
+describe('chunker: an environment the paper names itself', () => {
+  const { skeleton: s } = chunkLatex([{ path: 'main.tex', content: String.raw`\newtheorem{principal}{Theorem}
+\renewcommand{\theprincipal}{\Alph{principal}}
+\begin{document}
+\begin{principal}\label{a}
+\end{principal}
+\begin{principal}\label{b}
+\end{principal}
+\end{document}` }])
+
+  it('keeps the printed name and the lettered numbers', () => {
+    expect(s.statements.map(x => [x.label, x.env, x.printed, x.number])).toEqual([['a', 'principal', 'Theorem', 'A'], ['b', 'principal', 'Theorem', 'B']])
+    expect(envKind('principal', 'Theorem')).toBe('theorem')
+    expect(envKind('thm', 'Satz')).toBe('theorem')
   })
 })
 
