@@ -10,13 +10,13 @@ const matched = computed(() => props.strategy.transitions.find(t => t.matches?.l
 
 <template>
   <section class="flex flex-col gap-3">
-    <p class="border-b border-default pb-2.5 text-xs font-semibold tracking-widest text-ref-pencil uppercase">
+    <p class="text-sm font-medium text-muted">
       The strategy
     </p>
-    <h2 class="font-serif text-2xl/[1.2] text-pretty text-highlighted">
+    <h2 class="text-lg font-semibold tracking-tight text-pretty text-highlighted">
       <StrategyInline :text="strategy.question" />
     </h2>
-    <p class="text-[15px]/6 text-highlighted">
+    <p class="text-sm/6 text-highlighted">
       <StrategyInline :text="strategy.summary" />
     </p>
     <template v-if="!compact">
@@ -26,7 +26,7 @@ const matched = computed(() => props.strategy.transitions.find(t => t.matches?.l
       <button
         v-if="matched"
         type="button"
-        class="flex cursor-pointer items-center gap-2.5 self-start text-left text-[15px] font-semibold text-primary underline-offset-4 hover:underline"
+        class="flex cursor-pointer items-center gap-2.5 self-start text-left text-sm font-medium text-primary underline-offset-4 hover:underline"
         @click="view.select(matched.id, $event)"
       >
         <span>Start at the decisive step: <StrategyInline :text="matched.question" /></span>
@@ -35,7 +35,7 @@ const matched = computed(() => props.strategy.transitions.find(t => t.matches?.l
           class="size-4 shrink-0"
         />
       </button>
-      <p class="text-[13px]/5 text-muted">
+      <p class="text-xs/5 text-muted">
         Model-written interpretation, not machine-checked. Every explanation links to the statements it rests on.
       </p>
     </template>

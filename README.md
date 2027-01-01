@@ -345,8 +345,8 @@ app/
   pages/            index (landing), papers/ (index by subject, [code] family), [paper]/ (index: overview and strategy;
                     [node]: statement, proof list, reader), login;
                     admin/ (operator: papers table, papers/new, papers/[slug]/run, corpus; admin.vue guards them)
-  layouts/          default (public: site bar, page, footer), admin (operator sidebar). A paper's pages use PaperShell instead
-  components/       site/ (SiteBar, SiteFooter, PaperRow), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, landing/, node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
+  layouts/          default (public: header, page, footer), admin (operator sidebar). A paper's pages use PaperShell instead
+  components/       site/ (SiteHeader, SiteFooter, PaperRow, PaperSearch), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
   composables/      useDigest (and usePreview), useSelection, useStrategyView, usePaperChat
   types/            database.types.ts (generated from Supabase)
 server/

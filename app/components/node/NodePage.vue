@@ -48,8 +48,8 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
       </div>
       <component
         :is="compact ? 'h2' : 'h1'"
-        class="font-serif text-pretty text-highlighted"
-        :class="compact ? 'text-2xl/[1.2]' : 'text-3xl/9 tracking-tight sm:text-4xl/11'"
+        class="font-semibold tracking-tight text-pretty text-highlighted"
+        :class="compact ? 'text-lg' : 'text-2xl'"
       >
         {{ node.name }}
       </component>
@@ -96,16 +96,16 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
     </header>
 
     <section>
-      <h2 class="eyebrow mb-2">
+      <h2 class="mb-1.5 text-sm font-semibold text-highlighted">
         Statement (paper)
       </h2>
-      <div class="overflow-x-auto overflow-y-hidden border-s border-line-pencil ps-4 text-highlighted">
+      <div class="overflow-x-auto overflow-y-hidden rounded-md bg-muted px-4 py-3 text-highlighted">
         <NodeMathText :text="node.statement_paper" />
       </div>
     </section>
 
     <section>
-      <h2 class="eyebrow mb-2">
+      <h2 class="mb-1.5 text-sm font-semibold text-highlighted">
         In plain English
       </h2>
       <!-- Annotate writes inline $…$ math in the prose fields. -->
@@ -122,7 +122,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
     </section>
 
     <section>
-      <h2 class="eyebrow mb-2">
+      <h2 class="mb-1.5 text-sm font-semibold text-highlighted">
         Why it's here
       </h2>
       <NodeMathText
@@ -151,7 +151,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
       class="grid grid-cols-1 gap-6 sm:grid-cols-2"
     >
       <section>
-        <h2 class="eyebrow mb-2">
+        <h2 class="mb-1.5 text-sm font-semibold text-highlighted">
           Uses
         </h2>
         <div
@@ -173,7 +173,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
         </p>
       </section>
       <section>
-        <h2 class="eyebrow mb-2">
+        <h2 class="mb-1.5 text-sm font-semibold text-highlighted">
           Used by
         </h2>
         <div
@@ -196,7 +196,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
     </div>
 
     <section v-if="claims.length">
-      <h2 class="eyebrow mb-2">
+      <h2 class="mb-1.5 text-sm font-semibold text-highlighted">
         Inside the proof
       </h2>
       <div class="flex flex-wrap gap-1.5">
@@ -212,7 +212,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
       v-if="figures.length"
       data-node-figures
     >
-      <h2 class="eyebrow mb-2">
+      <h2 class="mb-1.5 text-sm font-semibold text-highlighted">
         Figures
       </h2>
       <div class="flex flex-col gap-5">
@@ -226,13 +226,13 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
     </section>
 
     <section v-if="!compact">
-      <h2 class="eyebrow mb-2">
+      <h2 class="mb-1.5 text-sm font-semibold text-highlighted">
         Sources
       </h2>
       <div class="grid gap-3 sm:grid-cols-2">
         <UCard
           variant="outline"
-          :ui="{ root: 'rounded-none ring-0 border-t border-line-pencil', header: 'px-0 py-2.5 sm:px-0', body: 'px-0 py-3 sm:px-0 sm:py-3' }"
+          :ui="{ header: 'p-3 sm:px-4', body: 'p-3 sm:p-4' }"
         >
           <template #header>
             <div class="flex items-center gap-2">
@@ -278,7 +278,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
         <UCard
           v-if="node.lean_ref"
           variant="outline"
-          :ui="{ root: 'rounded-none ring-0 border-t border-line-pencil', header: 'px-0 py-2.5 sm:px-0', body: 'px-0 py-3 sm:px-0 sm:py-3' }"
+          :ui="{ header: 'p-3 sm:px-4', body: 'p-3 sm:p-4' }"
         >
           <template #header>
             <div class="flex items-center gap-2">

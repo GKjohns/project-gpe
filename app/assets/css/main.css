@@ -2,20 +2,18 @@
 @import "@nuxt/ui";
 @import "katex/dist/katex.min.css";
 
-/* Display headings on the public pages (landing, catalog, family, paper): STIX Two Text, the face of a typeset
-   paper. Everything else is sans. @nuxt/fonts fetches it. */
-/* The header wordmark is Geist Serif (Vercel, one weight), self-hosted from public/fonts/GeistSerif.woff2: @nuxt/fonts'
-   local provider keys files by filename slug, so the file is named without a `-Regular` suffix. */
+/* Stock Nuxt UI on zinc, with black (white in dark mode) as the primary color. Keep it that way: reach for a Nuxt UI
+   component or token before adding anything here. @nuxt/fonts fetches Geist. */
 @theme {
-  --font-serif: 'STIX Two Text', ui-serif, Georgia, serif;
-  --font-wordmark: 'Geist Serif', ui-serif, Georgia, serif;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
 
-  /* The wordmark settles in a beat after the chrome so the eye lands on the name. `both` keeps the from-state through the delay. */
-  --animate-wordmark: wordmark-reveal 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 180ms both;
-  @keyframes wordmark-reveal {
-    from { opacity: 0; transform: translateY(2px); filter: blur(2px); }
-    to { opacity: 1; transform: none; filter: none; }
-  }
+:root {
+  --ui-primary: black;
+  --ui-header-height: 3.5rem;
+}
+.dark {
+  --ui-primary: white;
 }
 
 /* Long display math scrolls inside its block instead of widening the page. */
@@ -25,46 +23,7 @@
   padding-block: 0.25rem;
 }
 
-/* One accent for the whole site: deep viridian on white, its light tint on dark. To change it, change the scale below
-   (app.config.ts names it as Nuxt UI's `primary`) and, if the contrast needs it, the step each mode uses. */
-@theme static {
-  --color-viridian-50: #eff8f5;
-  --color-viridian-100: #d8ede6;
-  --color-viridian-200: #b3dccf;
-  --color-viridian-300: #84c8b4;
-  --color-viridian-400: #57ae97;
-  --color-viridian-500: #35907a;
-  --color-viridian-600: #1f7563;
-  --color-viridian-700: #155e50;
-  --color-viridian-800: #124b41;
-  --color-viridian-900: #103e36;
-  --color-viridian-950: #07241f;
-}
-
-/* Square-ish corners, one page width, and slate for figure lines and locators. On :root because sheets and menus are
-   portaled out of the page. */
-:root {
-  --ui-primary: var(--color-viridian-700);
-  --ui-radius: 0.125rem;
-  --ui-container: 1340px;
-  --ui-header-height: 3rem;
-  --line-pencil: #7a8d98;
-  --ref-pencil: #45616f;
-}
-.dark {
-  --ui-primary: var(--color-viridian-300);
-  --line-pencil: #71848f;
-  --ref-pencil: #a3bac6;
-}
-@theme inline {
-  --color-line-pencil: var(--line-pencil);
-  --color-ref-pencil: var(--ref-pencil);
-}
-
-/* The small label over a panel or a section, and a link that is part of the text. */
-@utility eyebrow {
-  @apply text-xs font-semibold tracking-widest text-ref-pencil uppercase;
-}
+/* A link that is part of the text. */
 @utility text-link {
-  @apply cursor-pointer text-highlighted underline decoration-line-pencil underline-offset-4 hover:text-primary;
+  @apply cursor-pointer font-medium text-highlighted underline decoration-(--ui-border-accented) underline-offset-4 hover:decoration-current;
 }

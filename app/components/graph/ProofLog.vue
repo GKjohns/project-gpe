@@ -225,7 +225,7 @@ function rowClass(r: LogRow) {
           </template>
         </svg>
 
-        <div class="hidden grid-cols-[2.25rem_minmax(0,1fr)_3rem_2.25rem_5rem] gap-2 px-2 pe-3 text-xs text-ref-pencil sm:grid">
+        <div class="hidden grid-cols-[2.25rem_minmax(0,1fr)_3rem_2.25rem_5rem] gap-2 px-2 pe-3 text-xs text-muted sm:grid">
           <span />
           <span>Statement</span>
           <span>§</span>
@@ -237,7 +237,7 @@ function rowClass(r: LogRow) {
           v-for="b in bands"
           :key="b.band"
         >
-          <div class="flex items-center gap-2 px-2 pt-3 pb-1 pe-3 eyebrow">
+          <div class="flex items-center gap-2 px-2 pt-3 pb-1 pe-3 text-xs font-medium text-muted">
             <span>{{ BAND_LABEL[b.band] }} · {{ b.rows.length }}</span>
             <span class="h-px flex-1 bg-(--ui-border)" />
             <UButton

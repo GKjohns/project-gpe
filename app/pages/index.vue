@@ -1,144 +1,141 @@
 <script setup lang="ts">
-// Landing: the site shows its own work. A real figure from one of the papers, that paper's argument as the Strategy
-// view draws it, then the papers and the subject index as plain ruled lists.
+// Landing: search first, then every paper by subject.
 import type { PublicPaperItem } from '#shared/api'
-import { unitDistance } from '#shared/strategies/unit-distance'
 
 useSeoMeta({ title: 'Proofmap' })
 
-const STRATEGY_SLUG = 'unit-distance'
-const SHOWN = 6
+const SUGGESTIONS = ['prime', 'polytopes', 'circuit']
 
 // Lazy: a client navigation shows the page at once and skeletons fill in; SSR still renders the data.
-const { data: papers, status } = useFetch<PublicPaperItem[]>('/api/papers', { key: 'landing-papers', lazy: true })
-
+const { data, status } = useFetch<PublicPaperItem[]>('/api/papers', { key: 'landing-papers', lazy: true })
+const papers = computed(() => data.value ?? [])
 const loading = computed(() => status.value === 'idle' || status.value === 'pending')
-const subjects = computed(() => papersBySubject(papers.value ?? []))
-const H2 = 'font-serif text-3xl/9 tracking-tight text-balance text-highlighted sm:text-4xl/11'
+const subjects = computed(() => papersBySubject(papers.value))
+const recent = computed(() => [...papers.value].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 5))
+
+const total = (get: (p: PublicPaperItem) => number) => papers.value.reduce((n, p) => n + get(p), 0).toLocaleString('en-US')
+const stats = computed(() => [
+  { label: 'Papers', value: total(() => 1) },
+  { label: 'Statements', value: total(p => p.counts.nodes) },
+  { label: 'Pages', value: total(p => p.pages ?? 0) },
+  { label: 'With Lean files', value: total(p => p.hasLean ? 1 : 0) }
+])
+
+const search = useTemplateRef<{ search: (word: string) => void }>('search')
 </script>
 
 <template>
   <UContainer>
-    <section class="grid items-center gap-x-16 gap-y-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:py-14">
-      <div>
-        <h1 class="font-serif text-6xl tracking-tight text-highlighted sm:text-7xl xl:text-8xl">
-          Follow<br>the proof.
-        </h1>
-        <p class="mt-7 max-w-lg text-lg/8 text-pretty text-toned">
-          OpenAI has published hundreds of machine-written math manuscripts. Proofmap takes some of them apart, one statement at a time, so you can see what each result says and what it rests on.
-        </p>
-        <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-          <UButton
-            :to="`/${STRATEGY_SLUG}?view=strategy`"
-            label="See how one proof works"
-            trailing-icon="i-lucide-arrow-right"
-            size="xl"
-            color="neutral"
-            class="rounded-none"
-          />
-          <NuxtLink
-            to="/papers"
-            class="text-link"
-          >Browse the papers</NuxtLink>
-        </div>
-      </div>
-      <LandingUnitDistances class="w-full max-lg:max-w-xl" />
-    </section>
-
-    <section class="grid gap-x-12 gap-y-8 border-t border-inverted py-14 lg:grid-cols-[minmax(0,1fr)_40rem] lg:py-20">
-      <div>
-        <h2 :class="H2">
-          The argument first, then the details
-        </h2>
-        <p class="mt-5 max-w-md text-base/7 text-pretty text-toned">
-          This is the unit-distance proof: 53 pages in seven steps. Pick any step to see what it does. Pick an arrow to see why the next step is allowed.
-        </p>
-        <p class="mt-4 max-w-md text-base/7 text-pretty text-toned">
-          Underneath, every theorem, lemma and claim has a page of its own, with the paper's words, a plain-English version and a link to the source.
-        </p>
-      </div>
-      <LandingStrategyPreview
-        :strategy="unitDistance"
-        :slug="STRATEGY_SLUG"
-        class="min-w-0"
+    <section class="mx-auto flex max-w-2xl flex-col items-center py-16 text-center sm:py-24">
+      <h1 class="text-4xl font-semibold tracking-tight text-balance text-highlighted sm:text-5xl">
+        Look up a <span class="whitespace-nowrap">machine-written</span> proof
+      </h1>
+      <p class="mt-4 text-base text-pretty text-muted sm:text-lg">
+        OpenAI's math papers, one statement at a time: what each says in plain English, what it rests on, and where it is in the source.
+      </p>
+      <SitePaperSearch
+        ref="search"
+        :papers="papers"
+        class="mt-8"
       />
-    </section>
-
-    <section class="border-t border-inverted py-14 lg:py-20">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
-        <h2 :class="H2">
-          Papers you can read this way
-        </h2>
-        <NuxtLink
-          v-if="papers && papers.length > SHOWN"
-          to="/papers"
-          class="text-link"
-        >All {{ papers.length }} papers</NuxtLink>
-      </div>
-      <ul class="mt-8 border-t border-default">
-        <template v-if="loading">
-          <li
-            v-for="n in SHOWN"
-            :key="n"
-            class="border-b border-default py-5"
-          >
-            <USkeleton class="h-14" />
-          </li>
-        </template>
-        <SitePaperRow
-          v-for="p in papers?.slice(0, SHOWN)"
-          :key="p.slug"
-          :paper="p"
-          subject
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <UButton
+          v-for="word in SUGGESTIONS"
+          :key="word"
+          :label="word"
+          color="neutral"
+          variant="soft"
+          size="xs"
+          @click="search?.search(word)"
         />
-      </ul>
+        <UButton
+          to="/unit-distance?view=strategy"
+          label="See how one proof works"
+          trailing-icon="i-lucide-arrow-right"
+          color="neutral"
+          variant="link"
+          size="xs"
+        />
+      </div>
     </section>
 
-    <section
-      v-if="subjects.length"
-      id="disciplines"
-      class="scroll-mt-(--ui-header-height) border-t border-inverted py-14 lg:py-20"
-    >
-      <h2 :class="H2">
-        Index of subjects
-      </h2>
-      <p class="mt-4 max-w-xl text-base/7 text-pretty text-toned">
-        Every paper on Proofmap, by field.
-      </p>
-      <ul class="mt-8 gap-x-14 sm:columns-2 lg:columns-3">
-        <li
-          v-for="s in subjects"
-          :key="s.slug"
-          class="break-inside-avoid"
-        >
-          <NuxtLink
-            :to="`/papers#${s.slug}`"
-            class="flex items-baseline gap-2 py-1.5 text-highlighted hover:text-primary"
+    <div class="grid gap-x-16 gap-y-12 border-t border-default py-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <section
+        id="disciplines"
+        class="scroll-mt-20"
+      >
+        <h2 class="text-xl font-semibold tracking-tight text-highlighted">
+          Papers by subject
+        </h2>
+        <USkeleton
+          v-if="loading && !papers.length"
+          class="mt-6 h-96"
+        />
+        <div class="mt-6 gap-x-12 sm:columns-2">
+          <div
+            v-for="s in subjects"
+            :key="s.slug"
+            class="mb-10 break-inside-avoid"
           >
-            <span>{{ s.name }}</span>
-            <span
-              class="min-w-4 flex-1 border-b border-dotted border-line-pencil"
-              aria-hidden="true"
-            />
-            <span class="text-ref-pencil tabular-nums">{{ s.papers.length }}</span>
-          </NuxtLink>
-        </li>
-      </ul>
-    </section>
+            <h3 class="border-b border-default pb-2 font-semibold text-highlighted">
+              <NuxtLink
+                :to="`/papers#${s.slug}`"
+                class="flex items-baseline justify-between gap-4 underline-offset-4 hover:underline"
+              >{{ s.name }}<span class="text-sm font-normal text-muted tabular-nums">{{ s.papers.length }}</span></NuxtLink>
+            </h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li
+                v-for="p in s.papers"
+                :key="p.slug"
+              >
+                <NuxtLink
+                  :to="`/${p.slug}`"
+                  class="text-pretty text-toned underline-offset-4 hover:text-highlighted hover:underline"
+                >{{ plainMath(p.title) }}</NuxtLink>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
-    <section class="grid gap-x-12 gap-y-4 border-t border-inverted py-14 lg:grid-cols-2">
-      <h2 class="font-serif text-2xl/8 tracking-tight text-highlighted">
-        Reading with an AI?
-      </h2>
-      <p class="max-w-xl text-base/7 text-pretty text-toned">
-        Give it <a
-          href="/llms.txt"
-          class="text-link"
-        >proofmap.ink/llms.txt</a>. It can read the same maps, proofs and sources you can, over plain HTTP or <a
-          href="/api/mcp"
-          class="text-link"
-        >MCP</a>, with no key.
-      </p>
-    </section>
+      <aside class="space-y-10 lg:pt-13">
+        <section>
+          <h2 class="border-b border-default pb-2 font-semibold text-highlighted">
+            On Proofmap
+          </h2>
+          <dl class="mt-3 space-y-2 text-sm">
+            <div
+              v-for="s in stats"
+              :key="s.label"
+              class="flex justify-between gap-4"
+            >
+              <dt class="text-muted">
+                {{ s.label }}
+              </dt>
+              <dd class="font-medium text-highlighted tabular-nums">
+                {{ s.value }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+        <section>
+          <h2 class="border-b border-default pb-2 font-semibold text-highlighted">
+            Recently updated
+          </h2>
+          <ul class="mt-3 space-y-3 text-sm">
+            <li
+              v-for="p in recent"
+              :key="p.slug"
+            >
+              <NuxtLink
+                :to="`/${p.slug}`"
+                class="text-pretty text-toned underline-offset-4 hover:text-highlighted hover:underline"
+              >{{ plainMath(p.title) }}</NuxtLink>
+              <span class="block text-muted">{{ formatDay(p.updatedAt.slice(0, 10)) }}</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
   </UContainer>
 </template>

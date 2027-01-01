@@ -37,7 +37,7 @@ const full = ref(false)
 watch(() => props.id, () => {
   full.value = false
 })
-const PROSE = 'text-[15px]/6 text-highlighted'
+const PROSE = 'text-sm/6 text-highlighted'
 const HEAD = 'text-sm font-semibold text-highlighted'
 </script>
 
@@ -49,7 +49,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
   >
     <header class="flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2 border-b border-default pb-1.5">
-        <p class="text-xs font-semibold tracking-widest text-primary uppercase">
+        <p class="text-sm font-medium text-muted">
           {{ move ? MOVE_WORD[move.kind] : 'Selected transition' }}
         </p>
         <UButton
@@ -62,7 +62,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
           @click="$emit('close')"
         />
       </div>
-      <p class="text-sm text-ref-pencil">
+      <p class="text-sm text-muted">
         <template v-if="step.parent">
           Inside {{ name(step.parent.id) }}<template v-if="transition || move?.ref">
             ·
@@ -98,7 +98,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
         </template>
       </p>
       <h2
-        class="font-serif text-2xl/[1.2] text-pretty text-highlighted outline-none"
+        class="text-lg font-semibold tracking-tight text-pretty text-highlighted outline-none"
         tabindex="-1"
         data-inspector-heading
       >
@@ -122,7 +122,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
         </h3>
         <template v-if="statement">
           <div
-            class="overflow-x-auto overflow-y-hidden border-s border-line-pencil ps-3 text-[15px]/6"
+            class="overflow-x-auto overflow-y-hidden rounded-md bg-muted px-3 py-2 text-sm/6"
             :class="!full && 'max-h-24 mask-b-from-60%'"
           >
             <NodeMathText :text="statement.statement_paper" />
@@ -182,7 +182,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
       >
         <button
           type="button"
-          class="flex cursor-pointer items-center gap-2.5 self-start text-[15px] font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
+          class="flex cursor-pointer items-center gap-2.5 self-start text-sm font-semibold text-primary underline-offset-4 hover:underline max-lg:min-h-11"
           :aria-expanded="view.compare.value"
           data-strategy-compare
           @click="view.toggleCompare()"
@@ -198,8 +198,8 @@ const HEAD = 'text-sm font-semibold text-highlighted'
             class="w-full table-fixed border-collapse"
             data-strategy-matches
           >
-            <thead class="text-left text-[13px] text-ref-pencil">
-              <tr class="border-b border-line-pencil">
+            <thead class="text-left text-xs text-muted">
+              <tr class="border-b border-accented">
                 <th
                   scope="col"
                   class="py-1.5 pe-4 font-semibold"
@@ -320,7 +320,7 @@ const HEAD = 'text-sm font-semibold text-highlighted'
       </h3>
       <StrategyEvidence :evidence="evidence" />
     </section>
-    <p class="text-[13px]/5 text-muted">
+    <p class="text-xs/5 text-muted">
       Model-written interpretation, not machine-checked. Consult the linked statements for the precise hypotheses.
     </p>
   </article>
