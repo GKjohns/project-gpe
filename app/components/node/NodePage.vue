@@ -85,7 +85,7 @@ const nodeSourceUrl = computed(() => sourceUrl(paper.value, props.node.paper_ref
       <div v-if="chat">
         <UButton
           icon="i-lucide-message-circle-question"
-          label="Ask about this node"
+          label="Ask about this statement"
           color="neutral"
           variant="outline"
           size="xs"

@@ -13,6 +13,8 @@ const props = defineProps<{
 
 const ctx = injectDigest()
 const chat = injectPaperChat()
+const openCited = injectOpenCited()
+const route = useRoute()
 const { select } = useSelection()
 // Inside a node hover card refs stay plain: no card or equation popover on top of a card.
 const inCard = useInHoverCard()
@@ -23,8 +25,11 @@ const refs = computed(() => {
 })
 
 function go(id: string) {
+  if (openCited) {
+    return openCited(id)
+  }
+  chat?.makeRoom(route.query.view)
   select(id)
-  chat?.onCite()
 }
 
 function equationHtml(latex: string) {

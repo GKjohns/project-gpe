@@ -6,21 +6,17 @@ import type { BreadcrumbItem, NavigationMenuItem } from '@nuxt/ui'
 import type { PaperTab } from './PaperShell.vue'
 import { hasStrategy } from '#shared/strategies'
 
-// Vue reads an absent Boolean prop as false; `chatOpen` needs to stay undefined where no chat is wired.
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   slug: string
   active: PaperTab | null
   /** Where Proof and Paper land: the selected statement, else the main theorem. */
   nodeId: string
-  /** Set where the chat opens in place; elsewhere Ask says it's coming. */
-  chatOpen?: boolean
   /** The view fills the window, so phones get a one-line title. */
   fill?: boolean
-}>(), { chatOpen: undefined })
-defineEmits<{ ask: [] }>()
+}>()
 
 const route = useRoute()
-const toast = useToast()
+const chat = injectPaperChat()
 const { digest, catalog } = useDigestContext()
 const lastStrategy = useLastStrategy(props.slug)
 
@@ -96,25 +92,14 @@ const crumbs = computed<BreadcrumbItem[]>(() => family.value
         <slot name="tools" />
         <PaperFind />
         <UButton
-          v-if="chatOpen !== undefined"
+          v-if="chat"
           aria-label="Ask about this paper"
           icon="i-lucide-message-circle"
           color="neutral"
-          :variant="chatOpen ? 'soft' : 'ghost'"
-          :aria-pressed="chatOpen"
+          :variant="chat.open.value ? 'soft' : 'ghost'"
+          :aria-pressed="chat.open.value"
           data-ask
-          @click="$emit('ask')"
-        >
-          Ask<span class="-ms-0.5 max-sm:hidden">about this paper</span>
-        </UButton>
-        <UButton
-          v-else
-          aria-label="Ask about this paper"
-          icon="i-lucide-message-circle"
-          color="neutral"
-          variant="ghost"
-          data-ask
-          @click="toast.add({ title: 'Coming soon', description: 'Chat isn\'t ready on this page yet.', icon: 'i-lucide-message-circle' })"
+          @click="chat.open.value ? chat.close() : chat.show()"
         >
           Ask<span class="-ms-0.5 max-sm:hidden">about this paper</span>
         </UButton>

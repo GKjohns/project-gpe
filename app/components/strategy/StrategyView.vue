@@ -16,6 +16,7 @@ const props = defineProps<{
 const route = useRoute()
 const router = useRouter()
 const { index } = useDigestContext()
+const chat = injectPaperChat()
 
 const steps = computed(() => indexSteps(props.strategy))
 const state = computed(() => parseState(route.query, props.strategy, steps.value))
@@ -42,6 +43,8 @@ const focusHeading = () => document.querySelector<HTMLElement>('[data-inspector-
 
 const through = ref(new Set<string>())
 async function select(id: string, e?: Event) {
+  // The explanation and the chat share a column; the one just asked for wins.
+  chat?.close()
   through.value = new Set()
   const scope = steps.value.get(id)?.parent?.id
   await go({ step: id, compare: false, ...(scope ? { open: scope } : {}), ...(state.value.trace === 'support' ? { trace: undefined } : {}) })
@@ -142,7 +145,7 @@ onMounted(() => {
 })
 const isLg = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg')
 const sheet = computed({
-  get: () => mounted.value && !isLg.value && !!selected.value,
+  get: () => mounted.value && !isLg.value && !!selected.value && !chat?.open.value,
   set: (v: boolean) => {
     if (!v) {
       void close()
@@ -274,6 +277,14 @@ useEventListener('keydown', (e: KeyboardEvent) => {
         </div>
 
         <aside
+          v-if="chat?.docked.value"
+          class="flex w-72 shrink-0 flex-col border-s border-default ps-5 pb-4 xl:w-[404px] xl:ps-7"
+          aria-label="Ask about this paper"
+        >
+          <ChatPanel />
+        </aside>
+        <aside
+          v-show="!chat?.docked.value"
           class="hidden w-72 shrink-0 overflow-y-auto overscroll-contain border-s border-default ps-5 pe-1 xl:ps-7 pb-4 lg:block xl:w-[404px]"
           :aria-label="selected ? 'Explanation' : 'About this strategy'"
         >

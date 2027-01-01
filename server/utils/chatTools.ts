@@ -9,6 +9,7 @@ import { prerequisites } from '../pipeline/dag'
 import { stripComment } from '../pipeline/latex/chunk'
 import { slugifyLabel, statementIds } from '../pipeline/nodes'
 import type { SourceFile } from '../pipeline/sources/main'
+import { isLongDigest } from './chat'
 
 /** Characters of statement + proof text read_node returns at most. */
 export const READ_NODE_CHARS = 12_000
@@ -609,15 +610,38 @@ export type FigureImageLoader = (figure: PaperFigure) => Promise<{ data: Uint8Ar
 
 // --- the tool set ---
 
+/** Tool calls one question may make; a step can hold several, and each result is re-sent with every later step. */
+export const CHAT_TOOL_CALLS = 10
+
+/** What a long paper's instructions leave out of a claim's line (chat.ts): its notes, for read_node to return. */
+export function nodeNotes(digest: PaperDigest, rawId: string) {
+  const n = resolveNodeId(digest, rawId)
+  return {
+    plain: n.statement_plain,
+    why: n.explanation,
+    class: `${n.classification}${n.classification_cite ? ` (${n.classification_cite})` : ''}`
+  }
+}
+
 /** Tools for one chat request. `getSources` is called only when a tool needs the LaTeX, and should cache. */
 export function chatTools(digest: PaperDigest, getSources: () => Promise<ChatSources | null>, loadFigureImage?: FigureImageLoader) {
   // Image bytes by tool call, from execute to toModelOutput: the UI-facing output stays small JSON (no base64 in the stream).
   const images = new Map<string, { data: Uint8Array, mediaType: string }>()
+  const long = isLongDigest(digest)
+  let calls = 0
+  const count = () => {
+    if (++calls > CHAT_TOOL_CALLS) {
+      throw new Error('No more lookups for this question. Answer with what you have.')
+    }
+  }
   return {
     read_node: tool({
       description: 'Read one node: its verbatim LaTeX statement, the proof (or claim span) text from the paper\'s source with line numbers, its headline/role, what it uses and is used by, and the equations it references. Use it to quote a proof or check an exact step.',
       inputSchema: z.object({ id: z.string().describe('Node id from the digest, e.g. lem-greedy-hashes (a LaTeX label like lem:greedy-hashes also works)') }),
-      execute: async ({ id }) => readNode(digest, id, await getSources())
+      execute: async ({ id }) => {
+        count()
+        return { ...(long ? nodeNotes(digest, id) : {}), ...readNode(digest, id, await getSources()) }
+      }
     }),
     search_paper: tool({
       description: 'Case-insensitive search over the paper\'s LaTeX source (comments stripped). Matches the phrase, ignoring LaTeX punctuation (\\sqrt{\\log n} matches "sqrt log n"), then lines containing every word. Returns file:line, section, the node whose statement/proof contains the line, and ±2 lines. Use it to locate where something is defined, chosen or used.',
@@ -625,12 +649,18 @@ export function chatTools(digest: PaperDigest, getSources: () => Promise<ChatSou
         query: z.string().min(1).describe('Words or a LaTeX fragment, e.g. "sqrt log n" or "\\\\delta_0"'),
         max: z.number().int().min(1).max(SEARCH_MAX).optional().describe(`Hits to return (default ${SEARCH_DEFAULT}, max ${SEARCH_MAX})`)
       }),
-      execute: async ({ query, max }) => searchPaper(digest, await getSources(), query, max)
+      execute: async ({ query, max }) => {
+        count()
+        return searchPaper(digest, await getSources(), query, max)
+      }
     }),
     trace: tool({
       description: 'Shortest dependency paths (up to 3) from a supporting node to a result it feeds into, over cited and inferred dependencies plus claim → parent. Use for "how does X lead to Y". Says when no path exists (and whether the reverse holds).',
       inputSchema: z.object({ from: z.string().describe('The supporting node id'), to: z.string().describe('The result id') }),
-      execute: async ({ from, to }) => traceDeps(digest, from, to)
+      execute: async ({ from, to }) => {
+        count()
+        return traceDeps(digest, from, to)
+      }
     }),
     ancestors: tool({
       description: 'Transitive closure from one node by distance. direction "supported_by" = everything it rests on; "supports" = every result that rests on it.',
@@ -639,12 +669,16 @@ export function chatTools(digest: PaperDigest, getSources: () => Promise<ChatSou
         direction: z.enum(['supports', 'supported_by']),
         depth: z.number().int().min(1).max(6).optional().describe('Levels to follow (default 3)')
       }),
-      execute: async ({ id, direction, depth }) => depClosure(digest, id, direction, depth)
+      execute: async ({ id, direction, depth }) => {
+        count()
+        return depClosure(digest, id, direction, depth)
+      }
     }),
     view_figure: tool({
       description: 'View one figure: its LaTeX caption, the full description, the data summary for charts, page, section and the nodes it supports, plus the figure image when one was rendered. Use it for "what does Figure N show" or to check a detail the one-line summary leaves out.',
       inputSchema: z.object({ ref: z.string().describe('The figure\'s cite key from the digest (e.g. fig:intervals), "Figure 2", or just 2') }),
       execute: async ({ ref }, { toolCallId }) => {
+        count()
         const fig = resolveFigure(digest, ref)
         const img = loadFigureImage ? await loadFigureImage(fig).catch(() => null) : null
         if (img) {

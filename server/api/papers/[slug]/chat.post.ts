@@ -1,7 +1,7 @@
 /**
  * POST /api/papers/:slug/chat — the `useChat` transport for one paper (Sprint 7).
  *
- * No persistence: the whole digest rides in the instructions (gateway caching makes every turn after the first,
+ * No persistence: the digest rides in the instructions, shortened for the longest papers (gateway caching makes every turn after the first,
  * and every tool step, a cache read). Up to 4 tool rounds (read_node, search_paper, trace, ancestors, view_figure — which also hands the model the figure PNG; the paper's
  * sources load lazily, once, only when a tool needs them), then a forced answer. History is pruned once (old tool
  * calls dropped) and capped at CHAT_HISTORY_CHARS; provider errors reach the reader as one calm sentence.
@@ -9,15 +9,15 @@
  *
  * Public, but bounded for non-operators (server/utils/chatLimits.ts): turns per IP per hour and a daily spend
  * ceiling, both in memory per instance. A limited turn is a 429 before any model call; the client turns it into a sentence.
+ * The body is capped and reduced to user/assistant text before anything reads it (server/utils/chatInput.ts).
  */
-import type { UIMessage } from 'ai'
-import { convertToModelMessages, createUIMessageStreamResponse, isStepCount, pruneMessages, streamText, toUIMessageStream } from 'ai'
-import { z } from 'zod'
+import { convertToModelMessages, createUIMessageStreamResponse, isStepCount, streamText, toUIMessageStream } from 'ai'
 import type { ChatTurnMetadata } from '#shared/api'
 import { canSeePaper } from '../../../utils/agentApi'
 import { estimateCost, MODELS } from '../../../utils/aiModels'
 import { CHAT_UNAVAILABLE, chatInstructions, citedIds, trimHistory } from '../../../utils/chat'
-import { CHAT_RATE_LIMITED, chatLimiter } from '../../../utils/chatLimits'
+import { CHAT_BODY_BYTES, CHAT_QUESTION_CHARS, CHAT_TOO_LONG, chatBody, questionChars } from '../../../utils/chatInput'
+import { CHAT_RATE_LIMITED, chatLimiter, promptCacheLog } from '../../../utils/chatLimits'
 import { loadChatSources } from '../../../utils/chatSources'
 import type { ChatSources } from '../../../utils/chatTools'
 import { chatTools } from '../../../utils/chatTools'
@@ -32,12 +32,8 @@ const CHAT_STEPS = 5
 // tokens up to CHAT_STEPS times. The reasoning text stays server-side (sendReasoning: false).
 const CHAT_REASONING = 'low'
 
-const bodySchema = z.object({
-  id: z.string().optional(),
-  messages: z.array(z.custom<UIMessage>(m => typeof m === 'object' && m !== null && 'role' in m && 'parts' in m)).min(1).max(200),
-  trigger: z.string().optional(),
-  messageId: z.string().optional()
-})
+// Per step, thinking included. Answers run under 1,000 tokens; this stops a request for endless text.
+const CHAT_OUTPUT_TOKENS = 4_000
 
 function gatewayCost(meta: unknown): number | null {
   const raw = (meta as { gateway?: { cost?: unknown } } | undefined)?.gateway?.cost
@@ -47,7 +43,14 @@ function gatewayCost(meta: unknown): number | null {
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug') ?? ''
-  const body = await readValidatedBody(event, bodySchema.parse)
+  const tooLong = () => createError({ statusCode: 413, statusMessage: CHAT_TOO_LONG })
+  if (Number(getRequestHeader(event, 'content-length') ?? 0) > CHAT_BODY_BYTES) {
+    throw tooLong()
+  }
+  const messages = await readValidatedBody(event, chatBody.parse)
+  if (questionChars(messages) > CHAT_QUESTION_CHARS) {
+    throw tooLong()
+  }
   const row = must(await useSupabase().from('papers').select('public, manuscript_dir').eq('slug', slug).maybeSingle())
   const digest = await loadDigest(slug)
   // Same rule as the paper's page.
@@ -82,13 +85,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const model = MODELS.chat
-  const modelMessages = trimHistory(pruneMessages({
-    messages: await convertToModelMessages(body.messages.map(({ id: _id, ...m }) => m)),
-    reasoning: 'before-last-message',
-    // Earlier turns' tool calls/results are spent; their answers stay. Keeps history (and cost) flat.
-    toolCalls: 'before-last-message',
-    emptyMessages: 'remove'
-  }))
+  // Earlier turns are text only (chatInput.ts): their tool calls are spent and their answers stay.
+  const modelMessages = trimHistory(await convertToModelMessages(messages.map(({ id: _id, ...m }) => m)))
+  const instructions = chatInstructions(digest)
+  const warm = promptCacheLog.send(slug)
 
   // Stop button / tab close → the request closes → stop paying for tokens nobody reads.
   const abortController = new AbortController()
@@ -107,10 +107,11 @@ export default defineEventHandler(async (event) => {
 
   const result = streamText({
     model,
-    instructions: chatInstructions(digest),
+    instructions,
     messages: modelMessages,
     tools: chatTools(digest, getSources, loadFigureImage),
     reasoning: CHAT_REASONING,
+    maxOutputTokens: CHAT_OUTPUT_TOKENS,
     stopWhen: isStepCount(CHAT_STEPS),
     // Last step answers. toolChoice (not activeTools) so the tool list, and with it the cached prefix, stays the same.
     prepareStep: ({ stepNumber }) => stepNumber >= CHAT_STEPS - 1 ? { toolChoice: 'none' } : undefined,
@@ -125,15 +126,19 @@ export default defineEventHandler(async (event) => {
       console.info(`[chat ${slug}] ${steps.length} steps${tools.length ? ` (${tools.join(', ')})` : ''} · ${totalUsage.inputTokens ?? 0} in (${totalUsage.inputTokenDetails?.cacheReadTokens ?? 0} cached) · ${totalUsage.outputTokens ?? 0} out · ${cost} · ${Date.now() - t0} ms${unknown.length ? ` · unknown ids: ${unknown.join(', ')}` : ''}`)
     },
     onAbort: ({ steps }) => {
-      // An aborted turn still spent its finished steps (the step in flight is not reported; the Firewall rule covers that).
-      recordSpend(steps.reduce((a, st) => a + (gatewayCost(st.providerMetadata) ?? 0), 0))
+      // An aborted turn still spent its finished steps, plus the prompt of the step in flight, which the gateway never
+      // reports: estimated, or stopping every answer early would read the paper for free. ~2.5 characters a token.
+      const prompt = Math.round(instructions.length / 2.5)
+      const cached = warm || steps.length > 0
+      const inFlight = estimateCost({ input: prompt, output: 0, ...(cached ? { cacheRead: prompt } : { cacheWrite: prompt }) }, model)
+      recordSpend(steps.reduce((a, st) => a + (gatewayCost(st.providerMetadata) ?? 0), inFlight))
       console.info(`[chat ${slug}] aborted by client`)
     }
   })
 
   const stream = toUIMessageStream({
     stream: result.stream,
-    originalMessages: body.messages,
+    originalMessages: messages,
     sendReasoning: false,
     // Per-turn usage rides on the finish part so the operator can see what a turn cost.
     messageMetadata: ({ part }): ChatTurnMetadata | undefined => {

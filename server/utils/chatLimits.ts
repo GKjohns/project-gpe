@@ -97,6 +97,22 @@ export class ChatLimiter {
   }
 }
 
+/** Anthropic keeps a cached prompt about five minutes after its last use. */
+const PROMPT_CACHE_MS = 5 * 60 * 1000
+
+/** When each paper's instructions were last sent, to price a call that was cut off before the gateway reported its cost. */
+export class PromptCacheLog {
+  private sent = new Map<string, number>()
+
+  /** Records a send; returns whether the prompt should still have been cached. */
+  send(slug: string, now = Date.now()) {
+    const warm = now - (this.sent.get(slug) ?? Number.NEGATIVE_INFINITY) < PROMPT_CACHE_MS
+    this.sent.set(slug, now)
+    return warm
+  }
+}
+export const promptCacheLog = new PromptCacheLog()
+
 export const CHAT_TURNS_PER_HOUR = 20
 export const CHAT_DAILY_USD_DEFAULT = 5
 

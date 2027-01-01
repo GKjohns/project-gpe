@@ -58,9 +58,9 @@ onMounted(() => nextTick(() => {
 const citeOpen = ref(false)
 
 function go(query: Record<string, string | undefined>) {
-  const q = Object.fromEntries(Object.entries({ ...route.query, ...query }).filter(([, v]) => v !== undefined)) as Record<string, string>
+  const q = Object.fromEntries(Object.entries({ ...(route.params.node ? route.query : {}), ...query }).filter(([, v]) => v !== undefined)) as Record<string, string>
   emit('done')
-  chat?.onCite()
+  chat?.makeRoom(q.view)
   return navigateTo(linkTo(props.node.id, q))
 }
 function openNode() {
@@ -72,7 +72,7 @@ function ask() {
 }
 function followDep() {
   emit('done')
-  chat?.onCite()
+  chat?.makeRoom(route.query.view)
 }
 </script>
 
@@ -315,7 +315,7 @@ function followDep() {
       class="flex flex-wrap gap-1.5"
     >
       <UButton
-        label="Open node"
+        label="Open statement"
         icon="i-lucide-file-text"
         size="xs"
         color="primary"

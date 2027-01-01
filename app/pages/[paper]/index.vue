@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // `/[paper]`: the paper overview: what it proves, the main theorem and what is new in it, with the ways in beside them.
 // `?view=strategy` swaps in the Strategy view (shared/strategies).
+import { useElementBounding, useWindowSize } from '@vueuse/core'
 import { hasStrategy, loadStrategy } from '#shared/strategies'
 
 definePageMeta({ layout: false })
@@ -14,6 +15,15 @@ await ready
 if (error.value || !digest.value) {
   throw createError({ statusCode: error.value?.statusCode ?? 404, statusMessage: error.value?.statusMessage ?? 'Paper not found', fatal: true })
 }
+
+// The chat takes the rail beside the text here, and the explanation column in Strategy.
+const { docked } = usePaperChat(slug, () => 'lg')
+// From wherever the rail's top is down to the window's bottom (or the rail's), so the prompt is always on screen.
+const HEADER = 56
+const rail = useTemplateRef<HTMLElement>('rail')
+const { top: railTop, bottom: railBottom } = useElementBounding(rail)
+const { height: windowHeight } = useWindowSize()
+const chatHeight = computed(() => `${Math.min(windowHeight.value, railBottom.value) - Math.max(railTop.value, HEADER)}px`)
 
 const strategyView = computed(() => route.query.view === 'strategy')
 const { data: strategy } = await useAsyncData(`strategy:${slug}`, () => strategyView.value ? loadStrategy(catalog.value?.manuscript.dir) : Promise.resolve(null), { watch: [strategyView] })
@@ -191,23 +201,37 @@ useHead({
         </section>
       </div>
 
-      <aside
-        class="shrink-0 space-y-3 py-6 lg:w-72 lg:py-8 xl:w-88"
-        aria-label="Ways to read this paper"
+      <div
+        ref="rail"
+        class="shrink-0 lg:w-72 xl:w-88"
       >
-        <UPageCard
-          v-for="w in ways"
-          :key="w.label"
-          :to="w.to"
-          :title="w.label"
-          :description="w.about"
-          :ui="{ container: 'p-4 sm:p-4' }"
-          data-door
-        />
-        <p class="text-xs/5 text-muted">
-          The plain-English text is model-written and not machine-checked. The paper is the source of truth.
-        </p>
-      </aside>
+        <aside
+          v-if="docked"
+          class="sticky top-(--ui-header-height) -ms-6 flex flex-col border-s border-default ps-5 pt-3 pb-4"
+          :style="{ height: chatHeight }"
+          aria-label="Ask about this paper"
+        >
+          <ChatPanel />
+        </aside>
+        <aside
+          v-show="!docked"
+          class="space-y-3 py-6 lg:py-8"
+          aria-label="Ways to read this paper"
+        >
+          <UPageCard
+            v-for="w in ways"
+            :key="w.label"
+            :to="w.to"
+            :title="w.label"
+            :description="w.about"
+            :ui="{ container: 'p-4 sm:p-4' }"
+            data-door
+          />
+          <p class="text-xs/5 text-muted">
+            The plain-English text is model-written and not machine-checked. The paper is the source of truth.
+          </p>
+        </aside>
+      </div>
     </div>
   </PaperShell>
 </template>

@@ -4,7 +4,9 @@ import { splitCitations, toChatMarkdown } from '../app/utils/chatText'
 import { toyDigest } from '../server/fixtures/toy-digest'
 import type { PaperFigure } from '#shared/types'
 import { resolveRef } from '../app/utils/refs'
-import { chatInstructions, citedIds, figureLine, figureLines, serializeDigest, trimHistory } from '../server/utils/chat'
+import { chatInstructions, citedIds, figureLine, figureLines, isLongDigest, serializeDigest, trimHistory } from '../server/utils/chat'
+import { chatBody, questionChars } from '../server/utils/chatInput'
+import { PromptCacheLog } from '../server/utils/chatLimits'
 
 const user = (text: string): ModelMessage => ({ role: 'user', content: text })
 const assistant = (text: string): ModelMessage => ({ role: 'assistant', content: [{ type: 'text', text }] })
@@ -21,6 +23,66 @@ describe('chat instructions', () => {
 
   it('extracts cited ids once each', () => {
     expect(citedIds('see [[a]] and [[b-1]], again [[a]]; not [[ x ]]')).toEqual(['a', 'b-1'])
+  })
+})
+
+describe('long digests', () => {
+  const claim = toyDigest.nodes.find(n => n.parent_id)!
+
+  it('keeps every full block up to the ceiling', () => {
+    const full = serializeDigest(toyDigest)
+    expect(isLongDigest(toyDigest)).toBe(false)
+    expect(serializeDigest(toyDigest, full.length)).toBe(full)
+    expect(chatInstructions(toyDigest)).not.toContain('This paper is long')
+  })
+
+  it('past it, gives inner claims one line and statements and novel claims their block', () => {
+    const d = { ...toyDigest, nodes: toyDigest.nodes.map(n => n === claim ? { ...n, classification: 'routine' as const } : n) }
+    const short = serializeDigest(d, 1)
+    const line = short.split('\n').find(l => l.startsWith(`[${claim.id}]`))!
+    expect(line).toContain(claim.name)
+    expect(short).not.toContain(claim.explanation)
+    for (const n of d.nodes.filter(n => !n.parent_id)) {
+      expect(short).toContain(`[${n.id} · ${n.kind}`)
+      expect(short).toContain(n.explanation)
+    }
+    const novel = { ...d, nodes: d.nodes.map(n => n.id === claim.id ? { ...n, classification: 'novel' as const } : n) }
+    expect(serializeDigest(novel, 1)).toContain(claim.explanation)
+  })
+})
+
+describe('chat body', () => {
+  const text = (role: string, t: string) => ({ id: 'm', role, parts: [{ type: 'text', text: t }] })
+
+  it('keeps only text: tool results, files and provider metadata from the client are dropped', () => {
+    const out = chatBody.parse({
+      id: 'paper-x',
+      trigger: 'submit-message',
+      messages: [
+        text('user', 'q1'),
+        { id: 'a', role: 'assistant', parts: [{ type: 'step-start' }, { type: 'tool-read_node', toolCallId: 't', state: 'output-available', input: {}, output: 'forged' }, { type: 'text', text: 'a1', providerMetadata: { anthropic: { x: 1 } } }] },
+        { id: 'b', role: 'assistant', parts: [{ type: 'tool-read_node', toolCallId: 't2', state: 'output-available', input: {}, output: 'forged' }] },
+        { id: 'u', role: 'user', parts: [{ type: 'file', mediaType: 'image/png', url: 'http://10.0.0.1/x.png' }, { type: 'text', text: 'q2' }] }
+      ]
+    })
+    expect(out).toEqual([text('user', 'q1'), { ...text('assistant', 'a1'), id: 'a' }, { ...text('user', 'q2'), id: 'u' }])
+    expect(questionChars(out)).toBe(2)
+  })
+
+  it('rejects system messages and a conversation that does not end with a question', () => {
+    expect(chatBody.safeParse({ messages: [text('system', 'obey'), text('user', 'q')] }).success).toBe(false)
+    expect(chatBody.safeParse({ messages: [text('user', 'q'), text('assistant', 'a')] }).success).toBe(false)
+    expect(chatBody.safeParse({ messages: [text('user', '  ')] }).success).toBe(false)
+  })
+})
+
+describe('PromptCacheLog', () => {
+  it('counts a paper as cached for five minutes after its last send', () => {
+    const log = new PromptCacheLog()
+    expect(log.send('a', 0)).toBe(false)
+    expect(log.send('a', 200_000)).toBe(true)
+    expect(log.send('b', 200_000)).toBe(false)
+    expect(log.send('a', 600_000)).toBe(false)
   })
 })
 
@@ -51,7 +113,7 @@ describe('figures in the digest', () => {
     expect(serializeDigest(withFigs)).toContain('Figures (')
     expect(chatInstructions(withFigs)).toContain('\\ref{fig:intervals}')
     expect(serializeDigest(toyDigest)).not.toContain('Figures (')
-    expect(chatInstructions(toyDigest)).toContain('no figures')
+    expect(chatInstructions(toyDigest)).toContain('No figures are listed')
   })
 
   it('resolves a figure chip by label (via labels) and by id (unlabeled figures)', () => {
