@@ -1,8 +1,8 @@
 export default defineAppConfig({
   ui: {
     colors: {
-      // The highlight. main.css picks the shade for each mode.
-      primary: 'blue',
+      // main.css sets the primary shade itself to black/white; this only fills in the scale.
+      primary: 'zinc',
       neutral: 'zinc'
     }
   }
