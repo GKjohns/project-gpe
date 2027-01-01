@@ -582,6 +582,11 @@ const runLink = computed(() => `/admin/papers/${paper.value?.slug}/run`)
 [data-pm-reader] .pdfViewer {
   padding-block: 0.75rem;
 }
+/* PDF.js draws the selection itself, in blue; draw it in the site's highlighter, with the page's text black under it. */
+[data-pm-reader] .pdfViewer .canvasWrapper .selection {
+  background: --alpha(var(--color-yellow-300) / 60%);
+  mix-blend-mode: multiply;
+}
 [data-pm-reader] .pdfViewer .page {
   --page-border: 0 solid transparent;
   margin-bottom: 0.75rem;
