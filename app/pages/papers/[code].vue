@@ -28,7 +28,8 @@ const facts = (m: FamilyDetail['manuscripts'][number]) => [
   m.hasLean ? 'Lean formalization' : ''
 ].filter(Boolean).join(', ')
 
-const seoTitle = computed(() => plainMath(indexProse(f.value.title)))
+// Numbered, since a family often shares its title with its one paper.
+const seoTitle = computed(() => `Family ${code}: ${plainMath(indexProse(f.value.title))}`)
 const seoDescription = computed(() => metaDescription(indexProse(f.value.description)))
 useSeoMeta({
   title: seoTitle,

@@ -1,12 +1,12 @@
 {
   "name": "Proofmap",
   "short_name": "Proofmap",
-  "description": "Step-by-step proof maps of OpenAI's math papers, in plain English.",
+  "description": "OpenAI's AI-written math papers, explained in plain English.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#14100b",
-  "background_color": "#14100b",
+  "theme_color": "#18181b",
+  "background_color": "#18181b",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

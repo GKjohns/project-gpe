@@ -1,16 +1,17 @@
 <script setup lang="ts">
 const title = 'Proofmap'
-const fullTitle = 'Proofmap · OpenAI\'s math papers, made readable'
+const fullTitle = 'Proofmap · AI-written math papers, explained'
 // Count-free on purpose: the catalog syncs from openai/math, so a number here goes stale. Keep it under ~160 characters.
-const description = 'Step-by-step proof maps of OpenAI\'s machine-written math papers: every theorem and lemma in plain English, linked to the typeset paper. Follow the proof.'
+const description = 'OpenAI\'s machine-written math papers, explained. Every theorem and lemma is put in plain English and linked to the typeset paper.'
 // Crawlers need absolute URLs; appUrl is the public origin (NUXT_PUBLIC_APP_URL in prod).
-// og.jpg is the 1200×630 share card (docs/20261231_strategy_view/og_card.cjs renders it); JPEG because some unfurlers skip WebP.
+// og.jpg is the 1200×630 share card (docs/20270101_logo/og_card.cjs renders it); JPEG because some unfurlers skip WebP.
 const origin = useRuntimeConfig().public.appUrl.replace(/\/$/, '')
 const route = useRoute()
-const pageUrl = computed(() => `${origin}${route.path === '/' ? '' : route.path}`)
-const ogImageAlt = 'Proofmap: follow the proof. OpenAI\'s math papers, taken apart step by step. A grid of points with a circle through sixteen of them.'
+// Path only, no trailing slash: `?view=` variants and `/x/` share one canonical, the URL the sitemap lists.
+const pageUrl = computed(() => `${origin}${route.path.replace(/\/+$/, '') || '/'}`)
+const ogImageAlt = 'Proofmap: AI-written math papers, explained. Beside it, four wire figures drawn for four of the papers.'
 
-// Icons and manifest are rendered by docs/20261106_proofmap/brand_icons.py. Nuxt already emits charset and viewport.
+// Icons and manifest are rendered by docs/20270101_logo/icons.py. Nuxt already emits charset and viewport.
 useHead({
   htmlAttrs: { lang: 'en' },
   link: [

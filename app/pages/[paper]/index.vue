@@ -47,15 +47,51 @@ const ways = computed(() => {
 })
 
 const headlineText = computed(() => plainMath(digest.value?.summary?.headline ?? ''))
-const seoDescription = computed(() => metaDescription(headlineText.value || proves.value.text || catalog.value?.family.description || '') || undefined)
+const seoTitle = computed(() => plainMath(digest.value?.title ?? slug))
+const seoDescription = computed(() => {
+  const text = metaDescription(headlineText.value || proves.value.text || catalog.value?.family.description || '')
+  const full = `${text.replace(/\.$/, '')}. OpenAI's paper, explained in plain English.`
+  return (text && catalog.value && full.length <= 160 ? full : text) || undefined
+})
 useSeoMeta({
-  title: () => digest.value?.title ?? slug,
+  title: seoTitle,
   description: seoDescription,
-  ogTitle: () => `${digest.value?.title ?? slug} · Proofmap`,
+  ogTitle: () => `${seoTitle.value} · Proofmap`,
   ogDescription: seoDescription,
   ogType: 'article',
-  twitterTitle: () => `${digest.value?.title ?? slug} · Proofmap`,
+  twitterTitle: () => `${seoTitle.value} · Proofmap`,
   twitterDescription: seoDescription
+})
+
+// Two works: this page is Proofmap's explanation, the paper it is based on is OpenAI's.
+const origin = useRuntimeConfig().public.appUrl.replace(/\/$/, '')
+useHead({
+  script: [{
+    key: 'ld-paper',
+    type: 'application/ld+json',
+    innerHTML: () => {
+      const m = catalog.value?.manuscript
+      return JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        'headline': `${seoTitle.value}, explained`,
+        'description': seoDescription.value,
+        'url': `${origin}/${slug}`,
+        'image': `${origin}/og.jpg`,
+        'inLanguage': 'en',
+        'dateModified': digest.value?.generated_at,
+        'author': { '@type': 'Organization', 'name': 'Proofmap', 'url': `${origin}/` },
+        'publisher': { '@type': 'Organization', 'name': 'Monument Labs', 'url': 'https://www.monumentlabs.io' },
+        'isBasedOn': m && {
+          '@type': 'ScholarlyArticle',
+          'name': plainMath(m.title),
+          'url': m.pdfUrl,
+          'datePublished': m.publishedOn,
+          'author': { '@type': 'Organization', 'name': 'OpenAI', 'url': 'https://openai.com' }
+        }
+      })
+    }
+  }]
 })
 </script>
 
