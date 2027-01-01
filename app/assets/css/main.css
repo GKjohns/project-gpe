@@ -2,7 +2,7 @@
 @import "@nuxt/ui";
 @import "katex/dist/katex.min.css";
 
-/* Stock Nuxt UI on zinc, with blue as the primary (highlight) color. Keep it that way: reach for a Nuxt UI
+/* Stock Nuxt UI on zinc, with black (white in dark mode) as the primary color. Keep it that way: reach for a Nuxt UI
    component or token before adding anything here. @nuxt/fonts fetches Geist. */
 @theme {
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
@@ -11,15 +11,19 @@
 }
 
 :root {
-  --ui-primary: var(--ui-color-primary-600);
+  --ui-primary: black;
   --ui-header-height: 3.5rem;
 }
 .dark {
-  --ui-primary: var(--ui-color-primary-400);
+  --ui-primary: white;
 }
 
+/* Selected text, as if marked with a highlighter: the site's one color. */
 ::selection {
-  background: color-mix(in oklab, var(--ui-primary) 30%, transparent);
+  background: --alpha(var(--color-yellow-300) / 60%);
+}
+.dark ::selection {
+  background: --alpha(var(--color-yellow-400) / 35%);
 }
 
 /* Long display math scrolls inside its block instead of widening the page. */
