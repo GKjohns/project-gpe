@@ -1,5 +1,4 @@
 <script lang="ts">
-export type PaperTab = 'overview' | 'strategy' | 'proof' | 'paper'
 </script>
 
 <script setup lang="ts">
@@ -7,6 +6,8 @@ export type PaperTab = 'overview' | 'strategy' | 'proof' | 'paper'
 // Paper) take the window and scroll inside it; the rest scroll as a page and end in the colophon. The chat is a
 // slideover here wherever the view doesn't dock it in its own right-hand column.
 import { useEventListener } from '@vueuse/core'
+
+export type PaperTab = 'overview' | 'strategy' | 'proof' | 'paper'
 
 defineProps<{
   slug: string

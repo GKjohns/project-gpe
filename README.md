@@ -24,7 +24,7 @@ operator (in dev, for everyone). Nothing is deleted: adding the strategy entry m
 
 Public pages: `/` (landing), `/papers` (the finished papers by subject), `/papers/<code>` (a result family), `/<slug>` (a
 paper's overview; `?view=strategy` its strategy), `/<slug>/<node>` (one statement; `?view=proof` the proof list,
-`?view=paper` the typeset paper). A paper's chat opens from every one of its views). Everything an operator does is under `/admin` (sign in at `/login`): the
+`?view=paper` the typeset paper). A paper's chat opens from all of these views. Everything an operator does is under `/admin` (sign in at `/login`): the
 papers table (`/admin`: family, run state, cost, Public switch, Sync catalog), `/admin/papers/new` (paste a GitHub
 directory or arXiv id, or upload `.tex`), the run page (`/admin/papers/<slug>/run`: stepper, live log, spend, review
 queue, Render paper / Re-render) and `/admin/corpus`.
