@@ -8,25 +8,16 @@ const props = defineProps<{ papers: PublicPaperItem[] }>()
 const term = ref('')
 const open = ref(false)
 const picked = ref<InputMenuItem>()
-const input = useTemplateRef<{ inputRef: HTMLInputElement | null }>('input')
 
 const items = computed<InputMenuItem[]>(() => matchPapers(props.papers, term.value).map(p => ({
   label: plainMath(p.title),
   description: p.family?.discipline,
   onSelect: () => navigateTo(`/${p.slug}`)
 })))
-
-function search(word: string) {
-  term.value = word
-  open.value = true
-  input.value?.inputRef?.focus()
-}
-defineExpose({ search })
 </script>
 
 <template>
   <UInputMenu
-    ref="input"
     v-model="picked"
     v-model:search-term="term"
     v-model:open="open"

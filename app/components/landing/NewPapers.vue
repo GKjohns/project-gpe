@@ -16,13 +16,13 @@ const active = ref<string>()
     <div class="flex items-baseline justify-between gap-4">
       <h2
         id="new-papers"
-        class="text-sm font-medium text-highlighted"
+        class="text-xl font-semibold tracking-tight text-highlighted"
       >
         New from OpenAI
       </h2>
       <span class="text-sm text-muted">{{ formatDay(NEW_PAPERS_DATE) }}</span>
     </div>
-    <ul class="mt-3 grid grid-cols-2 gap-3">
+    <ul class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
       <li
         v-for="t in tiles"
         :key="t.slug"

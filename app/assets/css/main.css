@@ -13,17 +13,19 @@
 :root {
   --ui-primary: black;
   --ui-header-height: 3.5rem;
+  /* The site's one color: selected text, and the phrases and names marked on the landing. */
+  --highlighter: --alpha(var(--color-yellow-300) / 60%);
+  --highlighter-faint: --alpha(var(--color-yellow-300) / 22%);
 }
 .dark {
   --ui-primary: white;
+  --highlighter: --alpha(var(--color-yellow-400) / 35%);
+  --highlighter-faint: --alpha(var(--color-yellow-400) / 14%);
 }
 
-/* Selected text, as if marked with a highlighter: the site's one color. */
+/* Selected text, as if marked with a highlighter. */
 ::selection {
-  background: --alpha(var(--color-yellow-300) / 60%);
-}
-.dark ::selection {
-  background: --alpha(var(--color-yellow-400) / 35%);
+  background: var(--highlighter);
 }
 
 /* Long display math scrolls inside its block instead of widening the page. */

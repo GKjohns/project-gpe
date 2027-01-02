@@ -1,10 +1,8 @@
 <script setup lang="ts">
-// Landing: search beside the newest papers, then every paper by subject.
+// Landing: search beside an excerpt explained, the newest papers, then every paper by subject.
 import type { PublicPaperItem } from '#shared/api'
 
 useSeoMeta({ title: 'Proofmap' })
-
-const SUGGESTIONS = ['prime', 'polytopes', 'circuit']
 
 // Lazy: a client navigation shows the page at once and skeletons fill in; SSR still renders the data.
 const { data, status } = useFetch<PublicPaperItem[]>('/api/papers', { key: 'landing-papers', lazy: true })
@@ -20,8 +18,6 @@ const stats = computed(() => [
   { label: 'Pages', value: total(p => p.pages ?? 0) },
   { label: 'With Lean files', value: total(p => p.hasLean ? 1 : 0) }
 ])
-
-const search = useTemplateRef<{ search: (word: string) => void }>('search')
 </script>
 
 <template>
@@ -35,32 +31,21 @@ const search = useTemplateRef<{ search: (word: string) => void }>('search')
           Every theorem and lemma in OpenAI's papers, put in plain English and linked to the original.
         </p>
         <SitePaperSearch
-          ref="search"
           :papers="papers"
           class="mt-8 max-w-xl"
         />
-        <div class="mt-3 flex flex-wrap items-center gap-2">
-          <UButton
-            v-for="word in SUGGESTIONS"
-            :key="word"
-            :label="word"
-            color="neutral"
-            variant="soft"
-            size="xs"
-            @click="search?.search(word)"
-          />
-          <UButton
-            to="/unit-distance?view=strategy"
-            label="See how one proof works"
-            trailing-icon="i-lucide-arrow-right"
-            color="neutral"
-            variant="link"
-            size="xs"
-          />
-        </div>
+        <LandingHotPapers
+          :papers="papers"
+          class="mt-3"
+        />
       </div>
-      <LandingNewPapers :papers="papers" />
+      <LandingMarkedPage />
     </section>
+
+    <LandingNewPapers
+      :papers="papers"
+      class="border-t border-default py-12"
+    />
 
     <div class="grid gap-x-16 gap-y-12 border-t border-default py-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <section

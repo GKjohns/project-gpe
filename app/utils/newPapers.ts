@@ -9,3 +9,5 @@ export const NEW_PAPERS: { slug: string, figure: FigureName, name: string, line:
   { slug: 'cosmic-censorship', figure: 'focus', name: 'Cosmic censorship fails', line: 'Gravitational waves can collapse into a singularity with no black hole around it' },
   { slug: 'newtonian-explosions', figure: 'escape', name: 'Newtonian explosions', line: 'From six bodies up, flying off to infinity in finite time is no fluke' }
 ]
+// Named under the landing's search.
+export const HOT_PAPERS = ['grand-riemann-hypothesis', 'navier-stokes-blowup']

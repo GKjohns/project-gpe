@@ -350,7 +350,7 @@ app/
                     [node]: statement, proof list, reader), login;
                     admin/ (operator: papers table, papers/new, papers/[slug]/run, corpus; admin.vue guards them)
   layouts/          default (public: header, page, footer), admin (operator sidebar). A paper's pages use PaperShell instead
-  components/       site/ (SiteHeader, SiteFooter, PaperRow, PaperSearch), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, landing/ (NewPapers: the newest papers' tiles), node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
+  components/       site/ (SiteHeader, SiteFooter, PaperRow, PaperSearch), paper/ (PaperShell, PaperMasthead, PaperFind), strategy/, landing/ (MarkedPage: the hero's excerpt, HotPapers, NewPapers: the newest papers' tiles), node/, graph/ (ProofLog, the proof list), reader/ (PDF.js + SyncTeX overlays), figure/, chat/, run/
   composables/      useDigest (and usePreview), useSelection, useStrategyView, usePaperChat
   lib/              figures/ (a wire figure per new paper, three.js; the tiles are listed in utils/newPapers.ts)
   types/            database.types.ts (generated from Supabase)
